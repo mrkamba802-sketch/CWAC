@@ -106,12 +106,12 @@ jobs:
 
           root = Path(sys.argv[1])
 
-          # Repair CheckData annotations that lost a comma before description.
+          # Normalize CheckData fields: all annotation members must be comma-separated.
           for java_file in (root / "common/src/main/java").rglob("*.java"):
               java_text = java_file.read_text(encoding="utf-8")
               fixed_text = re.sub(
-                  r"(experimental\s*=\s*(?:true|false))(\s+description\s*=)",
-                  r"\1,\2",
+                  r"(experimental\s*=\s*(?:true|false)),?\s*(?=(?:description|configName|alternativeName|setback|decay)\s*=)",
+                  r"\1, ",
                   java_text,
               )
               if fixed_text != java_text:
@@ -258,7 +258,8 @@ jobs:
               private static String normalizeAuraPunishmentGroups(String configString) {
                   String selected = extractAuraPunishmentGroup(configString, "Aura");
                   if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraA");
-                  if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraB");\n                  if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraC");
+                  if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraB");
+                  if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraC");
                   if (selected == null) return configString;
 
                   selected = selected.replaceFirst(
