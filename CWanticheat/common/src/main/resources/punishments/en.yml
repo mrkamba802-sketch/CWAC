@@ -291,6 +291,17 @@ Punishments:
       - "10:10 [log]"
       - "20:20 [webhook]"
       - "20:20 [proxy]"
+  AutoTotem:
+    remove-violations-after: 300
+    checks:
+      - "AutoTotemA"
+      - "AutoTotemB"
+      - "AutoTotemC"
+    commands:
+      - "10:5 [alert]"
+      - "1:1 [log]"
+      - "20:10 [webhook]"
+      - "20:10 [proxy]"
   AutoSwapA:
     remove-violations-after: 300
     checks:
@@ -498,6 +509,7 @@ Punishments:
     checks:
       - "AuraA"
       - "AuraB"
+      - "AuraC"
     commands:
       - "10:5 [alert]"
       - "1:1 [log]"

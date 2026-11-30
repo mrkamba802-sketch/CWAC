@@ -106,6 +106,17 @@ jobs:
 
           root = Path(sys.argv[1])
 
+          # Repair CheckData annotations that lost a comma before description.
+          for java_file in (root / "common/src/main/java").rglob("*.java"):
+              java_text = java_file.read_text(encoding="utf-8")
+              fixed_text = re.sub(
+                  r"(experimental\s*=\s*(?:true|false))(\s+description\s*=)",
+                  r"\1,\2",
+                  java_text,
+              )
+              if fixed_text != java_text:
+                  java_file.write_text(fixed_text, encoding="utf-8")
+
           # Set the first CWanticheat release version.
           version_build = root / "build.gradle.kts"
           version_text = version_build.read_text(encoding="utf-8")
@@ -129,7 +140,7 @@ jobs:
 
           manager = root / "common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
-              "import ac.grim.grimac.checks.impl.aim.AimA;\nimport ac.grim.grimac.checks.impl.aim.AimB;\nimport ac.grim.grimac.checks.impl.aim.AimF;\nimport ac.grim.grimac.checks.impl.baritone.BaritoneA;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
+              "import ac.grim.grimac.checks.impl.aim.AimA;\nimport ac.grim.grimac.checks.impl.aim.AimB;\nimport ac.grim.grimac.checks.impl.aim.AimF;\nimport ac.grim.grimac.checks.impl.baritone.BaritoneA;\nimport ac.grim.grimac.checks.impl.aim.AuraC;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
               "import ac.grim.grimac.checks.impl.combat.AuraB;\nimport ac.grim.grimac.checks.impl.combat.KillAuraD;\nimport ac.grim.grimac.checks.impl.combat.CriticalsA;\nimport ac.grim.grimac.checks.impl.combat.InvHitA;\nimport ac.grim.grimac.checks.impl.combat.TriggerBotA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimB;\nimport ac.grim.grimac.checks.impl.ronex.RonexAdvancedChecks;\nimport ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;",
@@ -155,10 +166,10 @@ jobs:
           replace_once(manager, ".put(RotationPlace.class, new RotationPlace(player))",
               ".put(RotationPlace.class, new RotationPlace(player))\n                .put(ScaffoldA.class, new ScaffoldA(player))")
           replace_once(manager, ".put(InventoryG.class, new InventoryG(player))",
-              ".put(InventoryG.class, new InventoryG(player))\n                .put(AutoSwapA.class, new AutoSwapA(player))\n                .put(AutoSwapC.class, new AutoSwapC(player))\n                .put(GhostHandA.class, new GhostHandA(player))")
+              ".put(InventoryG.class, new InventoryG(player))\n                .put(AutoTotemA.class, new AutoTotemA(player))\n                .put(AutoTotemB.class, new AutoTotemB(player))\n                .put(AutoTotemC.class, new AutoTotemC(player))\n                .put(AutoSwapA.class, new AutoSwapA(player))\n                .put(AutoSwapC.class, new AutoSwapC(player))\n                .put(GhostHandA.class, new GhostHandA(player))")
 
           replace_once(manager, ".put(KillAuraC.class, new KillAuraC(player))",
-              ".put(KillAuraC.class, new KillAuraC(player))\n                .put(CriticalsA.class, new CriticalsA(player))\n                .put(TriggerBotA.class, new TriggerBotA(player))\n                .put(InvHitA.class, new InvHitA(player))\n                .put(RonexExtraChecks.AutoCrystalA.class, new RonexExtraChecks.AutoCrystalA(player))\n                .put(RonexExtraChecks.BlockReach.class, new RonexExtraChecks.BlockReach(player))\n                .put(RonexNewChecks.AutoClickerA.class, new RonexNewChecks.AutoClickerA(player))\n                .put(RonexNewChecks.MaceSwapA.class, new RonexNewChecks.MaceSwapA(player))\n                .put(RonexNewChecks.MorePacketsA.class, new RonexNewChecks.MorePacketsA(player))\n                .put(RonexNewChecks.AuraA.class, new RonexNewChecks.AuraA(player))\n                .put(AuraB.class, new AuraB(player))\n                .put(KillAuraD.class, new KillAuraD(player))")
+              ".put(KillAuraC.class, new KillAuraC(player))\n                .put(CriticalsA.class, new CriticalsA(player))\n                .put(TriggerBotA.class, new TriggerBotA(player))\n                .put(InvHitA.class, new InvHitA(player))\n                .put(RonexExtraChecks.AutoCrystalA.class, new RonexExtraChecks.AutoCrystalA(player))\n                .put(RonexExtraChecks.BlockReach.class, new RonexExtraChecks.BlockReach(player))\n                .put(RonexNewChecks.AutoClickerA.class, new RonexNewChecks.AutoClickerA(player))\n                .put(RonexNewChecks.MaceSwapA.class, new RonexNewChecks.MaceSwapA(player))\n                .put(RonexNewChecks.MorePacketsA.class, new RonexNewChecks.MorePacketsA(player))\n                .put(RonexNewChecks.AuraA.class, new RonexNewChecks.AuraA(player))\n                .put(AuraB.class, new AuraB(player))\n                .put(AuraC.class, new AuraC(player))\n                .put(KillAuraD.class, new KillAuraD(player))")
           replace_once(manager, ".put(BaritoneA.class, new BaritoneA(player))",
               ".put(BaritoneA.class, new BaritoneA(player))\n                .put(RonexExtraChecks.BaritoneB.class, new RonexExtraChecks.BaritoneB(player))\n                .put(ElytraAimA.class, new ElytraAimA(player))\n                .put(ElytraAimB.class, new ElytraAimB(player))")
           replace_once(manager, ".put(ScaffoldA.class, new ScaffoldA(player))",
@@ -214,13 +225,13 @@ jobs:
                           {"AutoFishA", "AutoFishA"},
                           {"BadDig", "BadDig"},
                           {"InvHitA", "InvHitA"},
-                          {"AutoSwapA", "AutoSwapA"},
+                          {"AutoTotem", "AutoTotemA", "AutoTotemB", "AutoTotemC"},\n                          {"AutoSwapA", "AutoSwapA"},
                           {"AutoSwapC", "AutoSwapC"},
                           {"GhostHandA", "GhostHandA"},
                           {"AutoClickerA", "AutoClickerA"},
                           {"MaceSwapA", "MaceSwapA"},
                           {"MorePacketsA", "MorePacketsA"},
-                          {"Aura", "AuraA", "AuraB"}
+                          {"Aura", "AuraA", "AuraB", "AuraC"}
                   };
 
                   String result = normalizeAuraPunishmentGroups(configString);
@@ -246,16 +257,16 @@ jobs:
               private static String normalizeAuraPunishmentGroups(String configString) {
                   String selected = extractAuraPunishmentGroup(configString, "Aura");
                   if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraA");
-                  if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraB");
+                  if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraB");\n                  if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraC");
                   if (selected == null) return configString;
 
                   selected = selected.replaceFirst(
-                          "(?m)^  (?:Aura|AuraA|AuraB):\\s*$", "  Aura:");
+                          "(?m)^  (?:Aura|AuraA|AuraB|AuraC):\\s*$", "  Aura:");
                   Matcher checksHeader = Pattern.compile("(?m)^    checks:\\s*$").matcher(selected);
                   if (!checksHeader.find()) return configString;
 
                   StringBuilder additions = new StringBuilder();
-                  for (String checkName : new String[]{"AuraA", "AuraB"}) {
+                  for (String checkName : new String[]{"AuraA", "AuraB", "AuraC"}) {
                       Pattern checkPattern = Pattern.compile(
                               "(?m)^      -\\s*[\"']?" + Pattern.quote(checkName) + "[\"']?\\s*$");
                       if (!checkPattern.matcher(selected).find()) {
@@ -265,7 +276,7 @@ jobs:
                   String merged = selected.substring(0, checksHeader.end())
                           + additions + selected.substring(checksHeader.end());
 
-                  Pattern family = Pattern.compile("(?m)^  (?:Aura|AuraA|AuraB):\\s*$");
+                  Pattern family = Pattern.compile("(?m)^  (?:Aura|AuraA|AuraB|AuraC):\\s*$");
                   Matcher group = family.matcher(configString);
                   StringBuilder result = new StringBuilder();
                   int cursor = 0;
@@ -441,7 +452,7 @@ jobs:
               "AirStuckB": "AirStuckB:\n    predicted-y-threshold: 0.10\n    maximum-actual-y: 0.035\n    minimum-offset: 0.0025\n    window: 8\n    required-samples: 6",
               "HighJumpA": "HighJumpA:\n    vertical-excess-threshold: 0.12",
               "ScaffoldA": "ScaffoldA:\n    evidence-to-flag: 6",
-              "AutoSwapA": "AutoSwapA:\n    cycle-window-ms: 350",
+              "AutoSwapA": "AutoSwapA:\n    cycle-window-ms: 350",\n              "AutoTotem": "AutoTotem:\n    a:\n        threshold: 100\n        debug: false\n    b:\n        min-samples: 3\n        max-sd: 50.0\n        max-mean: 500\n        debug: false\n    c:\n        debug: false",
               "AutoSwap": "AutoSwap:\n    c:\n        debug: false",
               "GhostHandA": "GhostHandA:\n    evidence-to-cancel: 2",
               "AimB": "AimB:\n    snap-threshold: 50.0\n    gcd-tolerance: 0.08\n    required-evidence: 5",
@@ -476,7 +487,7 @@ jobs:
               "MaceSwapA": "MaceSwapA:\n    maximum-cycle-ms: 700\n    maximum-attack-delay-ms: 350\n    cycle-window-ms: 5000\n    required-cycles: 3",
               "MorePacketsA": "MorePacketsA:\n    window-ms: 1000\n    maximum-packets: 34\n    required-windows: 3",
               "AuraA": "AuraA:\n    window: 7\n    required-evidence: 3\n    maximum-distance: 5.5",
-              "AuraB": "AuraB:\n    minimum-interval-ms: 75\n    maximum-interval-ms: 500\n    sample-count: 20\n    maximum-cv: 0.012\n    minimum-target-switches: 5\n    required-windows: 3",
+              "AuraB": "AuraB:\n    minimum-interval-ms: 75\n    maximum-interval-ms: 500\n    sample-count: 20\n    maximum-cv: 0.012\n    minimum-target-switches: 5\n    required-windows: 3",\n              "AuraC": "AuraC:\n    snap-threshold: 30.0\n    return-tolerance: 3.0\n    return-window: 3",
           }
           for lang in ("en", "ru"):
               config_path = root / "common/src/main/resources/config" / f"{lang}.yml"
@@ -495,7 +506,7 @@ jobs:
 
               # Replace existing sections by top-level YAML section boundaries; append them when absent.
               config_lines = config_text.splitlines()
-              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "AutoClickerA", "MaceSwapA", "MorePacketsA", "AuraA", "AuraB"):
+              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "AutoClickerA", "MaceSwapA", "MorePacketsA", "AuraA", "AuraB", "AutoTotem", "AuraC"):
                   starts = [i for i, line in enumerate(config_lines) if line == key + ":"]
                   if len(starts) > 1:
                       raise SystemExit(f"Found duplicate {key} config sections in {config_path}")
@@ -530,7 +541,7 @@ jobs:
                       if locale_file.stem not in ("en", "ru"):
                           locale_file.unlink()
 
-          print("Applied renamed checks, grouped Aura punishments, non-experimental custom checks, version 1.0.0, AirStuck watchdog, config defaults, unbolded alerts, and ru/en-only locales.")
+          print("Applied AutoTotem and AuraC checks, grouped Aura punishments, non-experimental custom checks, version 1.0.0, AirStuck watchdog, config defaults, unbolded alerts, and ru/en-only locales.")
           PY
 
       - name: Build only the Bukkit/Paper plugin
@@ -574,6 +585,9 @@ jobs:
             ac/grim/grimac/checks/impl/movement/AirStuckB.class \
             ac/grim/grimac/checks/impl/movement/HighJumpA.class \
             ac/grim/grimac/checks/impl/inventory/AutoSwapA.class \
+            ac/grim/grimac/checks/impl/inventory/AutoTotemA.class \
+            ac/grim/grimac/checks/impl/inventory/AutoTotemB.class \
+            ac/grim/grimac/checks/impl/inventory/AutoTotemC.class \
             ac/grim/grimac/checks/impl/inventory/GhostHandA.class \
             ac/grim/grimac/checks/impl/scaffolding/ScaffoldA.class \
             ac/grim/grimac/checks/impl/baritone/BaritoneA.class \
@@ -604,6 +618,7 @@ jobs:
             ac/grim/grimac/checks/impl/ronex/RonexNewChecks\$AuraA.class \
             ac/grim/grimac/checks/impl/aim/AimF.class \
             ac/grim/grimac/checks/impl/combat/AuraB.class \
+            ac/grim/grimac/checks/impl/aim/AuraC.class \
             ac/grim/grimac/checks/impl/combat/KillAuraD.class \
             ac/grim/grimac/manager/tick/impl/AirStuckWatchdog.class; do
             if ! grep -q "^$class$" "$RUNNER_TEMP/plugin-entries.txt"; then
