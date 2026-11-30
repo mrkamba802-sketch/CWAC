@@ -79,7 +79,7 @@ public class AutoTotemA extends Check implements PacketReceiveListener, PacketSe
 
         if (adjustedDelta < threshold) {
             if (++buffer > 1) {
-                if (flagAndAlert("delta=" + delta + "ms adjusted=" + adjustedDelta + "ms") && shouldModifyPackets()) {
+                if (flag("delta=" + delta + "ms adjusted=" + adjustedDelta + "ms") && shouldModifyPackets()) {
                     event.setCancelled(true);
                     player.onPacketCancel();
                 }

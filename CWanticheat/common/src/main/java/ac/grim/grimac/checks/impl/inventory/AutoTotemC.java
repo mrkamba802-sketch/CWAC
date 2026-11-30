@@ -100,7 +100,7 @@ public class AutoTotemC extends Check implements PacketReceiveListener, PacketSe
                 }
 
                 if (buffer > 2) {
-                    flagAndAlert("swaps=" + swapCount);
+                    flag("swaps=" + swapCount);
                     buffer = 0;
                 }
             } else {

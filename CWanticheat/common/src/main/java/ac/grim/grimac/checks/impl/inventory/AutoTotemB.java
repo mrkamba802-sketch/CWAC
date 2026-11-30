@@ -103,7 +103,7 @@ public class AutoTotemB extends Check implements PacketReceiveListener, PacketSe
 
         if (sd < maxSD && mean < maxMean) {
             if (++buffer > 2) {
-                if (flagAndAlert("sd=" + String.format("%.1f", sd) + "ms mean=" + String.format("%.0f", mean) + "ms") && shouldModifyPackets()) {
+                if (flag("sd=" + String.format("%.1f", sd) + "ms mean=" + String.format("%.0f", mean) + "ms") && shouldModifyPackets()) {
                     event.setCancelled(true);
                     player.onPacketCancel();
                 }
