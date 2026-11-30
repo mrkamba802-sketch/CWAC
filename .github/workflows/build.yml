@@ -452,7 +452,8 @@ jobs:
               "AirStuckB": "AirStuckB:\n    predicted-y-threshold: 0.10\n    maximum-actual-y: 0.035\n    minimum-offset: 0.0025\n    window: 8\n    required-samples: 6",
               "HighJumpA": "HighJumpA:\n    vertical-excess-threshold: 0.12",
               "ScaffoldA": "ScaffoldA:\n    evidence-to-flag: 6",
-              "AutoSwapA": "AutoSwapA:\n    cycle-window-ms: 350",\n              "AutoTotem": "AutoTotem:\n    a:\n        threshold: 100\n        debug: false\n    b:\n        min-samples: 3\n        max-sd: 50.0\n        max-mean: 500\n        debug: false\n    c:\n        debug: false",
+              "AutoSwapA": "AutoSwapA:\n    cycle-window-ms: 350",
+              "AutoTotem": "AutoTotem:\n    a:\n        threshold: 100\n        debug: false\n    b:\n        min-samples: 3\n        max-sd: 50.0\n        max-mean: 500\n        debug: false\n    c:\n        debug: false",
               "AutoSwap": "AutoSwap:\n    c:\n        debug: false",
               "GhostHandA": "GhostHandA:\n    evidence-to-cancel: 2",
               "AimB": "AimB:\n    snap-threshold: 50.0\n    gcd-tolerance: 0.08\n    required-evidence: 5",
@@ -487,7 +488,8 @@ jobs:
               "MaceSwapA": "MaceSwapA:\n    maximum-cycle-ms: 700\n    maximum-attack-delay-ms: 350\n    cycle-window-ms: 5000\n    required-cycles: 3",
               "MorePacketsA": "MorePacketsA:\n    window-ms: 1000\n    maximum-packets: 34\n    required-windows: 3",
               "AuraA": "AuraA:\n    window: 7\n    required-evidence: 3\n    maximum-distance: 5.5",
-              "AuraB": "AuraB:\n    minimum-interval-ms: 75\n    maximum-interval-ms: 500\n    sample-count: 20\n    maximum-cv: 0.012\n    minimum-target-switches: 5\n    required-windows: 3",\n              "AuraC": "AuraC:\n    snap-threshold: 30.0\n    return-tolerance: 3.0\n    return-window: 3",
+              "AuraB": "AuraB:\n    minimum-interval-ms: 75\n    maximum-interval-ms: 500\n    sample-count: 20\n    maximum-cv: 0.012\n    minimum-target-switches: 5\n    required-windows: 3",
+              "AuraC": "AuraC:\n    snap-threshold: 30.0\n    return-tolerance: 3.0\n    return-window: 3",
           }
           for lang in ("en", "ru"):
               config_path = root / "common/src/main/resources/config" / f"{lang}.yml"
