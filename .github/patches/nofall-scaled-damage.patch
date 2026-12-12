@@ -449,7 +449,7 @@ index 0000000..26a20b4
 diff --git a/common/src/main/java/ac/grim/grimac/checks/impl/inventory/InventoryH.java b/common/src/main/java/ac/grim/grimac/checks/impl/inventory/InventoryH.java
 --- a/common/src/main/java/ac/grim/grimac/checks/impl/inventory/InventoryH.java
 +++ b/common/src/main/java/ac/grim/grimac/checks/impl/inventory/InventoryH.java
-@@ -23,1 +23,7 @@
+@@ -23,1 +23,6 @@
 -    public InventoryH(GrimPlayer player) { super(player); }
 +    public InventoryH(GrimPlayer player) {
 +        super(player);
@@ -457,7 +457,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/checks/impl/inventory/Inventory
 +        // Reload again after field initialization to preserve configured thresholds.
 +        reload();
 +    }
-@@ -85,7 +91,9 @@
+@@ -85,5 +90,7 @@
      private void clearEvidence() {
 -        clicks.clear(); movingPackets.clear(); sprintToggles.clear();
 +        if (clicks != null) clicks.clear();
