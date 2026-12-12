@@ -136,7 +136,7 @@ index 0000000..2b7833e
 +
 +    /** Resets the shared latch only after the server-side player has landed or started a new fall. */
 +    public static void resetForNextFall(GrimPlayer player) {
-+        if (player.onGround || !Double.isFinite(player.fallDistance) || player.fallDistance <= 0.001) {
++        if (player.onGround) {
 +            player.noFallDamageAppliedForCurrentFall.set(false);
 +        }
 +    }
