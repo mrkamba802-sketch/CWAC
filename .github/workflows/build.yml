@@ -1,0 +1,59 @@
+name: CWguard 1.0.0 Build
+
+on:
+  push:
+    branches:
+      - cwguard-1.0.0-build
+  pull_request:
+    branches:
+      - cwguard-1.0.0-build
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Reassemble and verify source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat source-parts/*.b64 | base64 --decode > CWguard-1.0.0-sources.tar.xz
+          echo "fad3b81e61b618bcac922304b07c38b64fcf0ec4fcbd3800171dc655d4d92b90  CWguard-1.0.0-sources.tar.xz" | sha256sum --check -
+          tar -xJf CWguard-1.0.0-sources.tar.xz -C .
+          test -f CWguard-1.0.0/pom.xml
+      - name: Run tests and package plugin
+        run: mvn --batch-mode --no-transfer-progress -f CWguard-1.0.0/pom.xml clean verify
+      - name: Stage distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp CWguard-1.0.0/target/CWguard-1.0.0.jar dist/
+          cp CWguard-1.0.0-sources.tar.xz dist/
+          test -s dist/CWguard-1.0.0.jar
+          ls -lh dist/
+      - name: Upload JAR and sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: CWguard-1.0.0-Distribution
+          path: |
+            dist/CWguard-1.0.0.jar
+            dist/CWguard-1.0.0-sources.tar.xz
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit distributable files to this build branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/cwguard-1.0.0-build'
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: 'build: publish CWguard 1.0.0 distribution'
+          file_pattern: dist/
