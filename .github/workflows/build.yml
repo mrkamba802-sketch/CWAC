@@ -622,7 +622,8 @@ jobs:
             ac/grim/grimac/checks/impl/movement/AirStuckC.class \
             ac/grim/grimac/checks/impl/groundspoof/NoFallA.class \
             ac/grim/grimac/checks/impl/groundspoof/NoFallB.class \
-            ac/grim/grimac/checks/impl/groundspoof/NoFallDamage.class \            ac/grim/grimac/checks/impl/inventory/InventoryH.class \
+            ac/grim/grimac/checks/impl/groundspoof/NoFallDamage.class \
+            ac/grim/grimac/checks/impl/inventory/InventoryH.class \
             ac/grim/grimac/checks/impl/movement/AirStuckA.class \
             ac/grim/grimac/checks/impl/movement/AirStuckB.class \
             ac/grim/grimac/checks/impl/movement/HighJumpA.class \
