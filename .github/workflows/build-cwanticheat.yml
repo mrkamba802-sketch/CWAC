@@ -1,0 +1,123 @@
+name: Build CWanticheat
+
+on:
+  push:
+    branches:
+      - main
+      - "fix/**"
+    paths:
+      - "CWanticheat-source.zip"
+      - ".github/patches/**"
+      - ".github/workflows/build-cwanticheat.yml"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cwanticheat-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GRIM_GIT_ORG: ${{ github.repository_owner }}
+      GRIM_MAIN_BRANCH: main
+    steps:
+      - name: Checkout source bundle and patch
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Extract project archive
+        id: extract
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f "$GITHUB_WORKSPACE/CWanticheat-source.zip" ]]; then
+            echo "::error::CWanticheat-source.zip is missing from the repository root."
+            exit 1
+          fi
+
+          root="$RUNNER_TEMP/cwanticheat"
+          mkdir -p "$root"
+          archive="$GITHUB_WORKSPACE/CWanticheat-source.zip"
+          project_dir=""
+
+          for layer in 1 2 3 4; do
+            layer_dir="$root/layer-$layer"
+            mkdir -p "$layer_dir"
+            unzip -q "$archive" -d "$layer_dir"
+
+            gradlew="$(find "$layer_dir" -type f -name gradlew -print -quit || true)"
+            if [[ -n "$gradlew" ]]; then
+              project_dir="$(dirname "$gradlew")"
+              break
+            fi
+
+            next_archive="$(find "$layer_dir" -type f -iname '*.zip' -print -quit || true)"
+            if [[ -z "$next_archive" ]]; then
+              echo "::error::Could not find gradlew or another nested ZIP archive."
+              find "$layer_dir" -maxdepth 3 -type f | head -80
+              exit 1
+            fi
+            archive="$next_archive"
+          done
+
+          if [[ -z "$project_dir" ]]; then
+            echo "::error::Could not locate the Gradle project after extracting nested ZIP archives."
+            exit 1
+          fi
+
+          chmod +x "$project_dir/gradlew"
+          echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
+          echo "Using project root: $project_dir"
+
+      - name: Apply NoFall and initialization fixes
+        env:
+          PROJECT_DIR: ${{ steps.extract.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/nofall-scaled-damage.patch"
+
+      - name: Run tests and build Bukkit/Paper JAR
+        working-directory: ${{ steps.extract.outputs.project_dir }}
+        run: ./gradlew --no-daemon :common:test :bukkit:shadowJar -Prelease=true --stacktrace
+
+      - name: Prepare distribution
+        env:
+          PROJECT_DIR: ${{ steps.extract.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          jar_file="$(find "$PROJECT_DIR/bukkit/build/libs" -maxdepth 1 -type f -name 'cwanticheat-bukkit-*.jar' ! -name '*-sources.jar' -print -quit)"
+          if [[ -z "$jar_file" ]]; then
+            echo "::error::The Bukkit shadow JAR was not produced."
+            find "$PROJECT_DIR/bukkit/build/libs" -maxdepth 1 -type f -print || true
+            exit 1
+          fi
+          cp "$jar_file" "$GITHUB_WORKSPACE/dist/CWanticheat.jar"
+          (cd "$PROJECT_DIR" && zip -qr "$GITHUB_WORKSPACE/dist/CWanticheat-source-fixed.zip" . -x '**/build/**' '**/.gradle/**' '.git/**')
+          (
+            cd "$GITHUB_WORKSPACE/dist"
+            sha256sum CWanticheat.jar CWanticheat-source-fixed.zip | tee SHA256SUMS.txt
+          )
+
+      - name: Upload JAR and source ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: CWanticheat-Distribution
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
