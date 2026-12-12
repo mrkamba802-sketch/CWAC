@@ -1,0 +1,279 @@
+diff --git a/MODIFICATIONS_RU.md b/MODIFICATIONS_RU.md
+index 83d8c23..bf09665 100644
+--- a/MODIFICATIONS_RU.md
++++ b/MODIFICATIONS_RU.md
+@@ -31,3 +31,16 @@ JAR в этом архиве не приложен: в окружении под
+ ```
+ 
+ Готовый Bukkit/Paper JAR появится в `bukkit/build/libs/`.
++
++## Исправление инициализации проверок
++
++- `NoFallB` и `AirStuckC` защищены от раннего вызова `onReload()` из конструктора базового `Check`: очистка очереди пропускается, пока поле ещё не инициализировано.
++- Обе проверки повторно загружают конфигурацию в конце собственного конструктора. Это сохраняет пользовательские значения настроек, которые иначе перезаписывались бы инициализаторами полей после возврата из конструктора `Check`.
++
++## Урон за NoFall
++
++- При подтверждённом нарушении `NoFallA` или `NoFallB` игрок получает урон, зависящий от расчётной серверной высоты падения.
++- Используется формула `ceil(высота падения - 3)`: падения до 3 блоков не наносят урон, дальше урон растёт вместе с высотой.
++- Общий атомарный флаг в `GrimPlayer` не позволяет двум проверкам нанести урон дважды за одно падение. Флаг сбрасывается после приземления/начала нового падения.
++- На Bukkit/Paper урон применяется через Bukkit API в entity scheduler, включая совместимость с Folia. Creative и Spectator исключены.
++- Добавлены unit-тесты формулы урона.
+diff --git a/bukkit/src/main/java/ac/grim/grimac/platform/bukkit/player/BukkitPlatformPlayer.java b/bukkit/src/main/java/ac/grim/grimac/platform/bukkit/player/BukkitPlatformPlayer.java
+index 3a2748b..f4628de 100644
+--- a/bukkit/src/main/java/ac/grim/grimac/platform/bukkit/player/BukkitPlatformPlayer.java
++++ b/bukkit/src/main/java/ac/grim/grimac/platform/bukkit/player/BukkitPlatformPlayer.java
+@@ -116,6 +116,13 @@ public class BukkitPlatformPlayer extends BukkitGrimEntity implements PlatformPl
+         bukkitPlayer.updateInventory();
+     }
+ 
++    @Override
++    public void damage(double amount) {
++        if (Double.isFinite(amount) && amount > 0.0 && bukkitPlayer.isOnline() && !bukkitPlayer.isDead()) {
++            bukkitPlayer.damage(amount);
++        }
++    }
++
+     @Override
+     public Vector3d getPosition() {
+         if (CAN_USE_DIRECT_GETTERS) {
+diff --git a/common/src/main/java/ac/grim/grimac/checks/impl/groundspoof/NoFallA.java b/common/src/main/java/ac/grim/grimac/checks/impl/groundspoof/NoFallA.java
+index 05f6bfa..8f7a1ac 100644
+--- a/common/src/main/java/ac/grim/grimac/checks/impl/groundspoof/NoFallA.java
++++ b/common/src/main/java/ac/grim/grimac/checks/impl/groundspoof/NoFallA.java
+@@ -18,6 +18,7 @@ public class NoFallA extends Check implements PostPredictionListener {
+ 
+     @Override
+     public void onPredictionComplete(PredictionComplete predictionComplete) {
++        NoFallDamage.resetForNextFall(player);
+         if (!predictionComplete.isChecked() || predictionComplete.getData() == null
+                 || predictionComplete.getData().isTeleport()
+                 || player.exemptOnGround()
+@@ -36,9 +37,12 @@ public class NoFallA extends Check implements PostPredictionListener {
+         if (suspicious) {
+             suspiciousTicks++;
+             if (suspiciousTicks >= 2) {
++                double fallDistance = player.fallDistance;
+                 player.checkManager.getNoFall().flipPlayerGroundStatus = true;
+-                flagWithSetback(V.write(verbose()).f64(player.fallDistance)
+-                        .f64(player.actualMovement.getY()).bool(player.clientClaimsLastOnGround));
++                if (flagWithSetback(V.write(verbose()).f64(fallDistance)
++                        .f64(player.actualMovement.getY()).bool(player.clientClaimsLastOnGround))) {
++                    NoFallDamage.applyForConfirmedViolation(player, fallDistance);
++                }
+                 suspiciousTicks = 0;
+             }
+         } else {
+diff --git a/common/src/main/java/ac/grim/grimac/checks/impl/groundspoof/NoFallB.java b/common/src/main/java/ac/grim/grimac/checks/impl/groundspoof/NoFallB.java
+index c13c93f..077f347 100644
+--- a/common/src/main/java/ac/grim/grimac/checks/impl/groundspoof/NoFallB.java
++++ b/common/src/main/java/ac/grim/grimac/checks/impl/groundspoof/NoFallB.java
+@@ -19,10 +19,16 @@ public class NoFallB extends Check implements PostPredictionListener {
+     private int window = 8, requiredSamples = 4, maximumPing = 250;
+     private double minimumFallDistance = 1.75, minimumOffset = 0.0025;
+ 
+-    public NoFallB(GrimPlayer player) { super(player); }
++    public NoFallB(GrimPlayer player) {
++        super(player);
++        // Check's constructor invokes onReload() before this class's fields are initialized.
++        // Reload once more here so configured values are not overwritten by field initializers.
++        reload();
++    }
+ 
+     @Override
+     public void onPredictionComplete(PredictionComplete complete) {
++        NoFallDamage.resetForNextFall(player);
+         if (!complete.isChecked() || complete.getData() == null || complete.getData().isTeleport()
+                 || player.exemptOnGround() || player.getSetbackTeleportUtil().blockOffsets
+                 || player.packetStateData.lastPacketWasTeleport || player.inVehicle() || player.isFlying
+@@ -44,9 +50,12 @@ public class NoFallB extends Check implements PostPredictionListener {
+         int evidence = 0;
+         for (boolean sample : samples) if (sample) evidence++;
+         if (samples.size() == window && evidence >= requiredSamples) {
++            double fallDistance = player.fallDistance;
+             player.checkManager.getNoFall().flipPlayerGroundStatus = true;
+-            flagWithSetback(V.write(verbose()).f64(player.fallDistance).f64(predictedY)
+-                    .f64(actualY).f64(complete.getOffset()).uint(evidence));
++            if (flagWithSetback(V.write(verbose()).f64(fallDistance).f64(predictedY)
++                    .f64(actualY).f64(complete.getOffset()).uint(evidence))) {
++                NoFallDamage.applyForConfirmedViolation(player, fallDistance);
++            }
+             samples.clear();
+         } else if (!falseGround) {
+             reward();
+@@ -60,6 +69,7 @@ public class NoFallB extends Check implements PostPredictionListener {
+         minimumFallDistance = Math.max(1.0, config.getDoubleElse(getConfigName() + ".minimum-fall-distance", 1.75));
+         minimumOffset = Math.max(0.0005, config.getDoubleElse(getConfigName() + ".minimum-offset", 0.0025));
+         maximumPing = Math.max(100, config.getIntElse(getConfigName() + ".maximum-ping-ms", 250));
+-        samples.clear();
++        // The first onReload() call comes from Check's constructor, before this field initializer runs.
++        if (samples != null) samples.clear();
+     }
+ }
+diff --git a/common/src/main/java/ac/grim/grimac/checks/impl/groundspoof/NoFallDamage.java b/common/src/main/java/ac/grim/grimac/checks/impl/groundspoof/NoFallDamage.java
+new file mode 100644
+index 0000000..2b7833e
+--- /dev/null
++++ b/common/src/main/java/ac/grim/grimac/checks/impl/groundspoof/NoFallDamage.java
+@@ -0,0 +1,67 @@
++package ac.grim.grimac.checks.impl.groundspoof;
++
++import ac.grim.grimac.GrimAPI;
++import ac.grim.grimac.player.GrimPlayer;
++import ac.grim.grimac.platform.api.player.PlatformPlayer;
++import com.github.retrooper.packetevents.protocol.player.GameMode;
++
++/**
++ * Applies fall-height damage when either prediction-based NoFall check confirms a violation.
++ * The shared per-player latch prevents NoFallA and NoFallB from damaging for the same fall twice.
++ */
++public final class NoFallDamage {
++    private static final double SAFE_FALL_DISTANCE = 3.0;
++    private static final double MAX_DAMAGE = 2048.0;
++
++    private NoFallDamage() {
++    }
++
++    /** Resets the shared latch only after the server-side player has landed or started a new fall. */
++    public static void resetForNextFall(GrimPlayer player) {
++        if (player.onGround || !Double.isFinite(player.fallDistance) || player.fallDistance <= 0.001) {
++            player.noFallDamageAppliedForCurrentFall.set(false);
++        }
++    }
++
++    /**
++     * Uses the vanilla fall-damage height threshold and scaling: ceil(distance - 3 blocks).
++     * The Bukkit implementation is scheduled on the player's entity thread (including Folia).
++     */
++    public static void applyForConfirmedViolation(GrimPlayer player, double fallDistance) {
++        double damage = calculateDamage(fallDistance);
++        if (damage <= 0.0 || player.platformPlayer == null
++                || player.gamemode == GameMode.CREATIVE || player.gamemode == GameMode.SPECTATOR) {
++            return;
++        }
++
++        PlatformPlayer platformPlayer = player.platformPlayer;
++        if (!player.noFallDamageAppliedForCurrentFall.compareAndSet(false, true)) {
++            return;
++        }
++
++        try {
++            GrimAPI.INSTANCE.getScheduler().getEntityScheduler().execute(
++                    platformPlayer,
++                    GrimAPI.INSTANCE.getGrimPlugin(),
++                    () -> {
++                        if (platformPlayer.isOnline() && !platformPlayer.isDead()) {
++                            platformPlayer.damage(damage);
++                        }
++                    },
++                    () -> player.noFallDamageAppliedForCurrentFall.set(false),
++                    1L
++            );
++        } catch (RuntimeException exception) {
++            player.noFallDamageAppliedForCurrentFall.set(false);
++            throw exception;
++        }
++    }
++
++    /** Pure formula exposed for regression tests. Falls of three blocks or less cause no damage. */
++    public static double calculateDamage(double fallDistance) {
++        if (!Double.isFinite(fallDistance) || fallDistance <= SAFE_FALL_DISTANCE) {
++            return 0.0;
++        }
++        return Math.min(MAX_DAMAGE, Math.ceil(fallDistance - SAFE_FALL_DISTANCE));
++    }
++}
+diff --git a/common/src/main/java/ac/grim/grimac/checks/impl/movement/AirStuckC.java b/common/src/main/java/ac/grim/grimac/checks/impl/movement/AirStuckC.java
+index 7b7c1c7..fc72f87 100644
+--- a/common/src/main/java/ac/grim/grimac/checks/impl/movement/AirStuckC.java
++++ b/common/src/main/java/ac/grim/grimac/checks/impl/movement/AirStuckC.java
+@@ -19,7 +19,12 @@ public class AirStuckC extends Check implements PostPredictionListener {
+     private int window = 7, requiredSamples = 5, maximumPing = 250;
+     private double predictedYThreshold = 0.12, maximumActualY = 0.025, minimumOffset = 0.003;
+ 
+-    public AirStuckC(GrimPlayer player) { super(player); }
++    public AirStuckC(GrimPlayer player) {
++        super(player);
++        // Check's constructor invokes onReload() before this class's fields are initialized.
++        // Reload again after field initialization to preserve configured thresholds.
++        reload();
++    }
+ 
+     @Override
+     public void onPredictionComplete(PredictionComplete complete) {
+@@ -62,6 +67,7 @@ public class AirStuckC extends Check implements PostPredictionListener {
+         maximumActualY = Math.max(0.005, config.getDoubleElse(getConfigName() + ".c-maximum-actual-y", 0.025));
+         minimumOffset = Math.max(0.0005, config.getDoubleElse(getConfigName() + ".c-minimum-offset", 0.003));
+         maximumPing = Math.max(100, config.getIntElse(getConfigName() + ".maximum-ping-ms", 250));
+-        samples.clear();
++        // The first onReload() call comes from Check's constructor, before this field initializer runs.
++        if (samples != null) samples.clear();
+     }
+ }
+diff --git a/common/src/main/java/ac/grim/grimac/platform/api/player/PlatformPlayer.java b/common/src/main/java/ac/grim/grimac/platform/api/player/PlatformPlayer.java
+index c0826b8..ebffa1a 100644
+--- a/common/src/main/java/ac/grim/grimac/platform/api/player/PlatformPlayer.java
++++ b/common/src/main/java/ac/grim/grimac/platform/api/player/PlatformPlayer.java
+@@ -22,6 +22,13 @@ public interface PlatformPlayer extends GrimEntity, OfflinePlatformPlayer {
+ 
+     void updateInventory();
+ 
++    /**
++     * Applies damage using the platform's normal entity damage pipeline.
++     * Platforms that do not expose a damage implementation may retain the no-op default.
++     */
++    default void damage(double amount) {
++    }
++
+     Vector3d getPosition();
+ 
+     PlatformInventory getInventory();
+diff --git a/common/src/main/java/ac/grim/grimac/player/GrimPlayer.java b/common/src/main/java/ac/grim/grimac/player/GrimPlayer.java
+index 1d759f2..24850dd 100644
+--- a/common/src/main/java/ac/grim/grimac/player/GrimPlayer.java
++++ b/common/src/main/java/ac/grim/grimac/player/GrimPlayer.java
+@@ -183,6 +183,7 @@ public class GrimPlayer implements GrimUser {
+     public boolean wasGliding;
+     public boolean isRiptidePose;
+     public double fallDistance;
++    public final AtomicBoolean noFallDamageAppliedForCurrentFall = new AtomicBoolean(false);
+     public @NotNull SimpleCollisionBox boundingBox = GetBoundingBox.getBoundingBoxFromPosAndSizeRaw(x, y, z, 0.6f, 1.8f);
+     public @NotNull Pose pose = Pose.STANDING;
+     public @NotNull Pose lastPose = Pose.STANDING;
+diff --git a/common/src/test/java/ac/grim/grimac/checks/impl/groundspoof/NoFallDamageTest.java b/common/src/test/java/ac/grim/grimac/checks/impl/groundspoof/NoFallDamageTest.java
+new file mode 100644
+index 0000000..26a20b4
+--- /dev/null
++++ b/common/src/test/java/ac/grim/grimac/checks/impl/groundspoof/NoFallDamageTest.java
+@@ -0,0 +1,31 @@
++package ac.grim.grimac.checks.impl.groundspoof;
++
++import org.junit.jupiter.api.Test;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++class NoFallDamageTest {
++    @Test
++    void fallsOfThreeBlocksOrLessDoNotCauseDamage() {
++        assertEquals(0.0, NoFallDamage.calculateDamage(0.0), 0.0);
++        assertEquals(0.0, NoFallDamage.calculateDamage(2.0), 0.0);
++        assertEquals(0.0, NoFallDamage.calculateDamage(3.0), 0.0);
++    }
++
++    @Test
++    void damageScalesWithFallHeightUsingVanillaThreshold() {
++        assertEquals(1.0, NoFallDamage.calculateDamage(3.01), 0.0);
++        assertEquals(1.0, NoFallDamage.calculateDamage(4.0), 0.0);
++        assertEquals(2.0, NoFallDamage.calculateDamage(4.01), 0.0);
++        assertEquals(7.0, NoFallDamage.calculateDamage(10.0), 0.0);
++        assertEquals(17.0, NoFallDamage.calculateDamage(20.0), 0.0);
++    }
++
++    @Test
++    void invalidAndExtremeDistancesAreHandledSafely() {
++        assertEquals(0.0, NoFallDamage.calculateDamage(Double.NaN), 0.0);
++        assertEquals(0.0, NoFallDamage.calculateDamage(Double.NEGATIVE_INFINITY), 0.0);
++        assertEquals(2048.0, NoFallDamage.calculateDamage(1.0e12), 0.0);
++        assertEquals(2048.0, NoFallDamage.calculateDamage(5000.0), 0.0);
++    }
++}
