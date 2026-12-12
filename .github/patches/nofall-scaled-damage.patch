@@ -446,4 +446,23 @@ index 0000000..26a20b4
 +            LogUtil.info("Loaded " + loadedGroups + " punishment groups for " + enabledChecks.size() + " checks.");
          }
      }
- 
+diff --git a/common/src/main/java/ac/grim/grimac/checks/impl/inventory/InventoryH.java b/common/src/main/java/ac/grim/grimac/checks/impl/inventory/InventoryH.java
+--- a/common/src/main/java/ac/grim/grimac/checks/impl/inventory/InventoryH.java
++++ b/common/src/main/java/ac/grim/grimac/checks/impl/inventory/InventoryH.java
+@@ -23,1 +23,7 @@
+-    public InventoryH(GrimPlayer player) { super(player); }
++    public InventoryH(GrimPlayer player) {
++        super(player);
++        // Check's constructor invokes onReload() before this class's fields are initialized.
++        // Reload again after field initialization to preserve configured thresholds.
++        reload();
++    }
+@@ -85,7 +91,9 @@
+     private void clearEvidence() {
+-        clicks.clear(); movingPackets.clear(); sprintToggles.clear();
++        if (clicks != null) clicks.clear();
++        if (movingPackets != null) movingPackets.clear();
++        if (sprintToggles != null) sprintToggles.clear();
+         suspiciousWindows = 0;
+         lastEvaluationAt = 0L;
+     }
