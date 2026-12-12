@@ -288,7 +288,7 @@ index 0000000..26a20b4
          experimentalSymbol = config.getStringElse("experimental-symbol", "*");
  
          alertString = config.getStringElse(
-@@ -49,62 +48,119 @@
+@@ -49,61 +48,118 @@
                  "%prefix% <dark_gray>[proxy]</dark_gray> <gradient:#35D583:#B8F7D0>%player%</gradient> <dark_gray>failed</dark_gray> <gradient:#35D583:#B8F7D0>%check_name%%experimental%</gradient> <dark_gray>(x</dark_gray><gradient:#16A34A:#86EFAC>%vl%</gradient><dark_gray>)</dark_gray> <gray>%verbose%</gray>"
          );
  
