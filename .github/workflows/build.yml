@@ -117,6 +117,39 @@ jobs:
               if fixed_text != java_text:
                   java_file.write_text(fixed_text, encoding="utf-8")
 
+          # Lower setback VL thresholds by 20% for movement, ground, timers and vehicle checks.
+          checks_root = root / "common/src/main/java/ac/grim/grimac/checks/impl"
+          setback_packages = {"movement", "groundspoof", "timer", "vehicle", "scaffolding", "elytra", "prediction"}
+          movement_prefixes = (
+              "AirStuck", "NoFall", "Timer", "NegativeTimer", "TickTimer", "VehicleTimer",
+              "HighJump", "VoidClip", "Strafe", "Scaffold", "Elytra", "NoSlow", "NoWeb",
+              "GroundSpoof", "Speed", "Flight", "Fly", "Phase", "Step", "Prediction"
+          )
+          for java_file in checks_root.rglob("*.java"):
+              parts = java_file.relative_to(checks_root).parts
+              in_movement_package = bool(parts and parts[0] in setback_packages)
+              java_text = java_file.read_text(encoding="utf-8")
+
+              def tighten_setback(match):
+                  annotation = match.group(0)
+                  named = re.search(r'name\s*=\s*"([^"]+)"', annotation)
+                  check_name = named.group(1) if named else ""
+                  if not in_movement_package and not check_name.startswith(movement_prefixes):
+                      return annotation
+                  existing = re.search(r'\bsetback\s*=\s*(-?\d+(?:\.\d+)?)', annotation)
+                  if existing:
+                      old_value = float(existing.group(1))
+                      if old_value <= 0:
+                          return annotation
+                      new_value = max(0.5, round(old_value * 0.8, 2))
+                      return re.sub(r'\bsetback\s*=\s*-?\d+(?:\.\d+)?',
+                                    f"setback = {new_value:g}", annotation, count=1)
+                  return annotation[:-1].rstrip() + ", setback = 20)"
+
+              tightened = re.sub(r"@CheckData\([^)]*\)", tighten_setback, java_text, flags=re.DOTALL)
+              if tightened != java_text:
+                  java_file.write_text(tightened, encoding="utf-8")
+
           # Set the first CWanticheat release version.
           version_build = root / "build.gradle.kts"
           version_text = version_build.read_text(encoding="utf-8")
@@ -142,21 +175,21 @@ jobs:
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
               "import ac.grim.grimac.checks.impl.aim.AimA;\nimport ac.grim.grimac.checks.impl.aim.AimB;\nimport ac.grim.grimac.checks.impl.aim.AimF;\nimport ac.grim.grimac.checks.impl.baritone.BaritoneA;\nimport ac.grim.grimac.checks.impl.aim.AuraC;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
-              "import ac.grim.grimac.checks.impl.combat.AuraB;\nimport ac.grim.grimac.checks.impl.combat.KillAuraD;\nimport ac.grim.grimac.checks.impl.combat.CriticalsA;\nimport ac.grim.grimac.checks.impl.combat.InvHitA;\nimport ac.grim.grimac.checks.impl.combat.TriggerBotA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimB;\nimport ac.grim.grimac.checks.impl.ronex.RonexAdvancedChecks;\nimport ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
+              "import ac.grim.grimac.checks.impl.combat.AuraB;\nimport ac.grim.grimac.checks.impl.combat.KillAuraD;\nimport ac.grim.grimac.checks.impl.combat.CriticalsA;\nimport ac.grim.grimac.checks.impl.combat.TriggerBotA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimB;\nimport ac.grim.grimac.checks.impl.ronex.RonexAdvancedChecks;\nimport ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;",
               "import ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;\nimport ac.grim.grimac.checks.impl.ronex.RonexNewChecks;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.groundspoof.NoFall;",
-              "import ac.grim.grimac.checks.impl.groundspoof.NoFall;\nimport ac.grim.grimac.checks.impl.groundspoof.NoFallA;")
+              "import ac.grim.grimac.checks.impl.groundspoof.NoFall;\nimport ac.grim.grimac.checks.impl.groundspoof.NoFallA;\nimport ac.grim.grimac.checks.impl.groundspoof.NoFallB;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.movement.NoSlow;",
-              "import ac.grim.grimac.checks.impl.movement.AirStuck;\nimport ac.grim.grimac.checks.impl.movement.AirStuckA;\nimport ac.grim.grimac.checks.impl.movement.AirStuckB;\nimport ac.grim.grimac.checks.impl.movement.HighJumpA;\nimport ac.grim.grimac.checks.impl.movement.NoSlow;\nimport ac.grim.grimac.checks.impl.movement.StrafeA;\nimport ac.grim.grimac.checks.impl.movement.StrafeB;\nimport ac.grim.grimac.checks.impl.movement.VoidClip;\nimport ac.grim.grimac.checks.impl.movement.NoSlowA;\nimport ac.grim.grimac.checks.impl.movement.NoSlowB;\nimport ac.grim.grimac.checks.impl.movement.NoSlowC;\nimport ac.grim.grimac.checks.impl.movement.NoWebA;\nimport ac.grim.grimac.checks.impl.movement.NoWebB;")
+              "import ac.grim.grimac.checks.impl.movement.AirStuck;\nimport ac.grim.grimac.checks.impl.movement.AirStuckA;\nimport ac.grim.grimac.checks.impl.movement.AirStuckB;\nimport ac.grim.grimac.checks.impl.movement.AirStuckC;\nimport ac.grim.grimac.checks.impl.inventory.InventoryH;\nimport ac.grim.grimac.checks.impl.movement.HighJumpA;\nimport ac.grim.grimac.checks.impl.movement.NoSlow;\nimport ac.grim.grimac.checks.impl.movement.StrafeA;\nimport ac.grim.grimac.checks.impl.movement.StrafeB;\nimport ac.grim.grimac.checks.impl.movement.VoidClip;\nimport ac.grim.grimac.checks.impl.movement.NoSlowA;\nimport ac.grim.grimac.checks.impl.movement.NoSlowB;\nimport ac.grim.grimac.checks.impl.movement.NoSlowC;\nimport ac.grim.grimac.checks.impl.movement.NoWebA;\nimport ac.grim.grimac.checks.impl.movement.NoWebB;")
           replace_once(manager, ".put(Reach.class, new Reach(player))",
               ".put(Reach.class, new Reach(player))\n                .put(KillAuraA.class, new KillAuraA(player))\n                .put(KillAuraB.class, new KillAuraB(player))\n                .put(KillAuraC.class, new KillAuraC(player))")
           replace_once(manager, ".put(NoFall.class, new NoFall(player))",
-              ".put(NoFall.class, new NoFall(player))\n                .put(NoFallA.class, new NoFallA(player))")
+              ".put(NoFall.class, new NoFall(player))\n                .put(NoFallA.class, new NoFallA(player))\n                .put(NoFallB.class, new NoFallB(player)))
           replace_once(manager, ".put(AimProcessor.class, new AimProcessor(player))",
               ".put(AimProcessor.class, new AimProcessor(player))\n                .put(AimA.class, new AimA(player))\n                .put(AimB.class, new AimB(player))\n                .put(RonexNewChecks.AimC.class, new RonexNewChecks.AimC(player))\n                .put(RonexNewChecks.AimD.class, new RonexNewChecks.AimD(player))\n                .put(RonexNewChecks.AimE.class, new RonexNewChecks.AimE(player))\n                .put(AimF.class, new AimF(player))\n                .put(BaritoneA.class, new BaritoneA(player))")
           replace_once(manager, ".put(NoSlow.class, new NoSlow(player))",
-              ".put(NoSlow.class, new NoSlow(player))\n                .put(NoSlowA.class, new NoSlowA(player))\n                .put(NoSlowB.class, new NoSlowB(player))\n                .put(NoSlowC.class, new NoSlowC(player))\n                .put(NoWebA.class, new NoWebA(player))\n                .put(NoWebB.class, new NoWebB(player))\n                .put(AirStuck.class, new AirStuck(player))\n                .put(AirStuckA.class, new AirStuckA(player))\n                .put(AirStuckB.class, new AirStuckB(player))\n                .put(HighJumpA.class, new HighJumpA(player))\n                .put(VoidClip.class, new VoidClip(player))\n                .put(StrafeA.class, new StrafeA(player))\n                .put(StrafeB.class, new StrafeB(player))")
+              ".put(NoSlow.class, new NoSlow(player))\n                .put(NoSlowA.class, new NoSlowA(player))\n                .put(NoSlowB.class, new NoSlowB(player))\n                .put(NoSlowC.class, new NoSlowC(player))\n                .put(NoWebA.class, new NoWebA(player))\n                .put(NoWebB.class, new NoWebB(player))\n                .put(AirStuck.class, new AirStuck(player))\n                .put(AirStuckA.class, new AirStuckA(player))\n                .put(AirStuckB.class, new AirStuckB(player))\n                .put(AirStuckC.class, new AirStuckC(player))\n                .put(HighJumpA.class, new HighJumpA(player))\n                .put(VoidClip.class, new VoidClip(player))\n                .put(StrafeA.class, new StrafeA(player))\n                .put(StrafeB.class, new StrafeB(player))")
 
           ground_spoof = root / "common/src/main/java/ac/grim/grimac/checks/impl/prediction/GroundSpoof.java"
           replace_once(ground_spoof,
@@ -166,10 +199,10 @@ jobs:
           replace_once(manager, ".put(RotationPlace.class, new RotationPlace(player))",
               ".put(RotationPlace.class, new RotationPlace(player))\n                .put(ScaffoldA.class, new ScaffoldA(player))")
           replace_once(manager, ".put(InventoryG.class, new InventoryG(player))",
-              ".put(InventoryG.class, new InventoryG(player))\n                .put(AutoTotemA.class, new AutoTotemA(player))\n                .put(AutoTotemB.class, new AutoTotemB(player))\n                .put(AutoTotemC.class, new AutoTotemC(player))\n                .put(AutoSwapA.class, new AutoSwapA(player))\n                .put(AutoSwapC.class, new AutoSwapC(player))\n                .put(GhostHandA.class, new GhostHandA(player))")
+              ".put(InventoryG.class, new InventoryG(player))\n                .put(InventoryH.class, new InventoryH(player))\n                .put(AutoTotemA.class, new AutoTotemA(player))\n                .put(AutoTotemB.class, new AutoTotemB(player))\n                .put(AutoTotemC.class, new AutoTotemC(player))\n                .put(AutoSwapA.class, new AutoSwapA(player))\n                .put(AutoSwapC.class, new AutoSwapC(player))\n                .put(GhostHandA.class, new GhostHandA(player))")
 
           replace_once(manager, ".put(KillAuraC.class, new KillAuraC(player))",
-              ".put(KillAuraC.class, new KillAuraC(player))\n                .put(CriticalsA.class, new CriticalsA(player))\n                .put(TriggerBotA.class, new TriggerBotA(player))\n                .put(InvHitA.class, new InvHitA(player))\n                .put(RonexExtraChecks.AutoCrystalA.class, new RonexExtraChecks.AutoCrystalA(player))\n                .put(RonexExtraChecks.BlockReach.class, new RonexExtraChecks.BlockReach(player))\n                .put(RonexNewChecks.AutoClickerA.class, new RonexNewChecks.AutoClickerA(player))\n                .put(RonexNewChecks.MaceSwapA.class, new RonexNewChecks.MaceSwapA(player))\n                .put(RonexNewChecks.MorePacketsA.class, new RonexNewChecks.MorePacketsA(player))\n                .put(RonexNewChecks.AuraA.class, new RonexNewChecks.AuraA(player))\n                .put(AuraB.class, new AuraB(player))\n                .put(AuraC.class, new AuraC(player))\n                .put(KillAuraD.class, new KillAuraD(player))")
+              ".put(KillAuraC.class, new KillAuraC(player))\n                .put(CriticalsA.class, new CriticalsA(player))\n                .put(TriggerBotA.class, new TriggerBotA(player))\n                .put(RonexExtraChecks.AutoCrystalA.class, new RonexExtraChecks.AutoCrystalA(player))\n                .put(RonexExtraChecks.BlockReach.class, new RonexExtraChecks.BlockReach(player))\n                .put(RonexNewChecks.AutoClickerA.class, new RonexNewChecks.AutoClickerA(player))\n                .put(RonexNewChecks.MorePacketsA.class, new RonexNewChecks.MorePacketsA(player))\n                .put(RonexNewChecks.AuraA.class, new RonexNewChecks.AuraA(player))\n                .put(AuraB.class, new AuraB(player))\n                .put(AuraC.class, new AuraC(player))\n                .put(KillAuraD.class, new KillAuraD(player))")
           replace_once(manager, ".put(BaritoneA.class, new BaritoneA(player))",
               ".put(BaritoneA.class, new BaritoneA(player))\n                .put(RonexExtraChecks.BaritoneB.class, new RonexExtraChecks.BaritoneB(player))\n                .put(ElytraAimA.class, new ElytraAimA(player))\n                .put(ElytraAimB.class, new ElytraAimB(player))")
           replace_once(manager, ".put(ScaffoldA.class, new ScaffoldA(player))",
@@ -209,10 +242,10 @@ jobs:
                           {"Scaffold", "ScaffoldA", "ScaffoldB", "ScaffoldC", "ScaffoldD"},
                           {"Baritone", "BaritoneA", "BaritoneB"},
                           {"ElytraAim", "ElytraAimA", "ElytraAimB"},
-                          {"NoFall", "NoFallA"},
+                          {"NoFall", "NoFallA", "NoFallB"},
                           {"NoSlow", "NoSlowA", "NoSlowB", "NoSlowC"},
                           {"NoWeb", "NoWebA", "NoWebB"},
-                          {"AirStuck", "AirStuck", "AirStuckA", "AirStuckB"},
+                          {"AirStuck", "AirStuck", "AirStuckA", "AirStuckB", "AirStuckC"},
                           {"HighJump", "HighJumpA"},
                           {"VoidClip", "VoidClip"},
                           {"Strafe", "StrafeA", "StrafeB"},
@@ -224,13 +257,12 @@ jobs:
                           {"ChestStealerA", "ChestStealerA"},
                           {"AutoFishA", "AutoFishA"},
                           {"BadDig", "BadDig"},
-                          {"InvHitA", "InvHitA"},
+                          {"Inventory", "InventoryA", "InventoryB", "InventoryC", "InventoryD", "InventoryE", "InventoryF", "InventoryG", "InventoryH"},
                           {"AutoTotem", "AutoTotemA", "AutoTotemB", "AutoTotemC"},
                           {"AutoSwapA", "AutoSwapA"},
                           {"AutoSwapC", "AutoSwapC"},
                           {"GhostHandA", "GhostHandA"},
                           {"AutoClickerA", "AutoClickerA"},
-                          {"MaceSwapA", "MaceSwapA"},
                           {"MorePacketsA", "MorePacketsA"},
                           {"Aura", "AuraA", "AuraB", "AuraC"}
                   };
@@ -477,7 +509,6 @@ jobs:
               "BaritoneB": "BaritoneB:\n    required-turns: 6\n    minimum-turn-degrees: 12.0\n    maximum-turn-degrees: 90.0\n    maximum-angle-variation: 0.10\n    maximum-interval-variation: 0.15\n    minimum-speed: 0.08",
               "AutoFishA": "AutoFishA:\n    minimum-interval-ms: 35\n    maximum-interval-ms: 280\n    required-intervals: 5\n    maximum-variation: 0.75",
               "BadDig": "BadDig:\n    minimum-duration-ms: 45\n    window: 7\n    required: 5",
-              "InvHitA": "InvHitA:\n    window-ms: 1200\n    open-grace-ms: 180\n    required-attacks: 2",
               "ElytraAimA": "ElytraAimA:\n    minimum-snap-degrees: 13.0\n    maximum-aim-error: 1.2\n    required-hits: 3\n    hit-window: 6",
               "ElytraAimB": "ElytraAimB:\n    minimum-target-movement: 0.10\n    maximum-spatial-error: 0.16\n    required-hits: 4\n    hit-window: 7",
               "AimA": "AimA:\n    minimum-samples: 10\n    maximum-cv: 0.16\n    minimum-direction-consistency: 0.95\n    maximum-aim-error: 1.4\n    attack-window: 6\n    required-attacks: 3",
@@ -487,7 +518,6 @@ jobs:
               "AimF": "AimF:\n    minimum-rotation-degrees: 12.0\n    minimum-reaction-ms: 20\n    maximum-reaction-ms: 140\n    maximum-aim-error: 0.9\n    maximum-reaction-cv: 0.20\n    window: 8\n    required-switches: 5",
               "ScaffoldD": "ScaffoldD:\n    minimum-down-snap: 24.0\n    minimum-return-snap: 18.0\n    window: 6\n    required-evidence: 3",
               "AutoClickerA": "AutoClickerA:\n    sample-count: 16\n    required-windows: 3\n    minimum-interval-ms: 35\n    maximum-interval-ms: 160\n    maximum-cv: 0.025",
-              "MaceSwapA": "MaceSwapA:\n    maximum-cycle-ms: 700\n    maximum-attack-delay-ms: 350\n    cycle-window-ms: 5000\n    required-cycles: 3",
               "MorePacketsA": "MorePacketsA:\n    window-ms: 1000\n    maximum-packets: 34\n    required-windows: 3",
               "AuraA": "AuraA:\n    window: 7\n    required-evidence: 3\n    maximum-distance: 5.5",
               "AuraB": "AuraB:\n    minimum-interval-ms: 75\n    maximum-interval-ms: 500\n    sample-count: 20\n    maximum-cv: 0.012\n    minimum-target-switches: 5\n    required-windows: 3",
@@ -510,7 +540,7 @@ jobs:
 
               # Replace existing sections by top-level YAML section boundaries; append them when absent.
               config_lines = config_text.splitlines()
-              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "AutoClickerA", "MaceSwapA", "MorePacketsA", "AuraA", "AuraB", "AutoTotem", "AuraC"):
+              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "AutoClickerA", "MorePacketsA", "AuraA", "AuraB", "AutoTotem", "AuraC"):
                   starts = [i for i, line in enumerate(config_lines) if line == key + ":"]
                   if len(starts) > 1:
                       raise SystemExit(f"Found duplicate {key} config sections in {config_path}")
@@ -585,6 +615,10 @@ jobs:
           fi
 
           for class in \
+            ac/grim/grimac/checks/impl/movement/AirStuck.class \
+            ac/grim/grimac/checks/impl/movement/AirStuckC.class \
+            ac/grim/grimac/checks/impl/groundspoof/NoFallB.class \
+            ac/grim/grimac/checks/impl/inventory/InventoryH.class \
             ac/grim/grimac/checks/impl/movement/AirStuckA.class \
             ac/grim/grimac/checks/impl/movement/AirStuckB.class \
             ac/grim/grimac/checks/impl/movement/HighJumpA.class \
@@ -608,12 +642,10 @@ jobs:
             ac/grim/grimac/checks/impl/ronex/RonexAdvancedChecks\$AutoFishA.class \
             ac/grim/grimac/checks/impl/combat/CriticalsA.class \
             ac/grim/grimac/checks/impl/combat/TriggerBotA.class \
-            ac/grim/grimac/checks/impl/combat/InvHitA.class \
             ac/grim/grimac/checks/impl/aim/ElytraAimA.class \
             ac/grim/grimac/checks/impl/aim/ElytraAimB.class \
             ac/grim/grimac/checks/impl/aim/AimA.class \
             ac/grim/grimac/checks/impl/ronex/RonexNewChecks\$AutoClickerA.class \
-            ac/grim/grimac/checks/impl/ronex/RonexNewChecks\$MaceSwapA.class \
             ac/grim/grimac/checks/impl/ronex/RonexNewChecks\$MorePacketsA.class \
             ac/grim/grimac/checks/impl/ronex/RonexNewChecks\$ScaffoldD.class \
             ac/grim/grimac/checks/impl/ronex/RonexNewChecks\$AimC.class \

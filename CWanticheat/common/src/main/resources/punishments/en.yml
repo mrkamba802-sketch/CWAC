@@ -32,6 +32,7 @@ Punishments:
     checks:
       - "NoFall"
       - "NoFallA"
+      - "NoFallB"
     commands:
       - "100:40 [alert]"
       - "1:1 [log]"
@@ -157,6 +158,7 @@ Punishments:
       - "AirStuck"
       - "AirStuckA"
       - "AirStuckB"
+      - "AirStuckC"
     commands:
       - "10:5 [alert]"
       - "1:1 [log]"
@@ -286,6 +288,7 @@ Punishments:
       - "InventoryE"
       - "InventoryF"
       - "InventoryG"
+      - "InventoryH"
     commands:
       - "10:10 [alert]"
       - "10:10 [log]"
@@ -486,15 +489,6 @@ Punishments:
       - "1:1 [log]"
       - "20:10 [webhook]"
       - "20:10 [proxy]"
-  MaceSwapA:
-    remove-violations-after: 300
-    checks:
-      - "MaceSwapA"
-    commands:
-      - "10:5 [alert]"
-      - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
   MorePacketsA:
     remove-violations-after: 300
     checks:
@@ -601,15 +595,6 @@ Punishments:
     remove-violations-after: 300
     checks:
       - "BadDig"
-    commands:
-      - "10:5 [alert]"
-      - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
-  InvHitA:
-    remove-violations-after: 300
-    checks:
-      - "InvHitA"
     commands:
       - "10:5 [alert]"
       - "1:1 [log]"

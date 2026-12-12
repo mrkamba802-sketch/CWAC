@@ -28,7 +28,8 @@ public class AirStuck extends Check implements PostPredictionListener {
                 || player.inVehicle() || player.isFlying || player.isGliding
                 || player.wasTouchingWater || player.wasTouchingLava || player.isClimbing
                 || player.isSlowMovement || player.onGround
-                || player.uncertaintyHandler.wasAffectedByStuckSpeed()) {
+                || player.uncertaintyHandler.wasAffectedByStuckSpeed()
+                || !player.isTickingReliablyFor(3) || player.getTransactionPing() > 250) {
             stagnantTicks = 0;
             return;
         }

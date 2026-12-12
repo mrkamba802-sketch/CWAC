@@ -40,7 +40,8 @@ public class AirStuckB extends Check implements PostPredictionListener {
                 || player.isSlowMovement || player.isInBed
                 || player.uncertaintyHandler.wasAffectedByStuckSpeed()
                 || player.predictedVelocity.isKnockback() || player.predictedVelocity.isExplosion()
-                || player.predictedVelocity.isTrident() || !player.isTickingReliablyFor(3)) {
+                || player.predictedVelocity.isTrident() || !player.isTickingReliablyFor(3)
+                || player.getTransactionPing() > 250) {
             samples.clear();
             reward();
             return;

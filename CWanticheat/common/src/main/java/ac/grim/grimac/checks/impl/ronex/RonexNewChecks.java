@@ -22,7 +22,6 @@ import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientAnimation;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientAttack;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEntityAction;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientHeldItemChange;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerFlying;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
@@ -141,95 +140,6 @@ public final class RonexNewChecks {
             if (intervals != null) intervals.clear();
             lastSwingAt = 0L;
             regularWindows = 0;
-        }
-    }
-
-    @CheckData(name = "MaceSwapA", stableKey = "cwanticheat.inventory.mace_swap_a", experimental = false
-            description = "Repeated rapid mace hotbar swap, attack, and return cycles")
-    public static class MaceSwapA extends Check implements PacketReceiveListener {
-        private final Deque<Long> cycles = new ArrayDeque<>();
-        private int lastObservedSlot = -1;
-        private int originalSlot = -1;
-        private int maceSlot = -1;
-        private long maceSelectedAt;
-        private boolean attackedWithMace;
-        private long attackAt;
-        private long maximumCycleNanos, maximumAttackDelayNanos, cycleWindowNanos;
-        private int requiredCycles;
-
-        public MaceSwapA(GrimPlayer player) {
-            super(player);
-            lastObservedSlot = player.packetStateData.lastSlotSelected;
-        }
-
-        @Override
-        public void onPacketReceive(PacketReceiveEvent event) {
-            long now = System.nanoTime();
-            if (event.getPacketType() == PacketType.Play.Client.HELD_ITEM_CHANGE) {
-                int selectedSlot = new WrapperPlayClientHeldItemChange(event).getSlot();
-                if (selectedSlot < 0 || selectedSlot > 8) return;
-                if (maceSlot >= 0 && selectedSlot == originalSlot) {
-                    long cycle = now - maceSelectedAt;
-                    long attackAge = attackedWithMace ? now - attackAt : Long.MAX_VALUE;
-                    if (attackedWithMace && cycle <= maximumCycleNanos
-                            && attackAge <= maximumAttackDelayNanos) {
-                        while (!cycles.isEmpty() && now - cycles.peekFirst() > cycleWindowNanos) {
-                            cycles.removeFirst();
-                        }
-                        cycles.addLast(now);
-                        if (cycles.size() >= requiredCycles) {
-                            flag("mace-swap-cycles=" + cycles.size()
-                                    + " cycle-ms=" + (cycle / 1_000_000L)
-                                    + " attack-age-ms=" + (attackAge / 1_000_000L));
-                            cycles.clear();
-                        }
-                    } else {
-                        while (!cycles.isEmpty() && now - cycles.peekFirst() > cycleWindowNanos) {
-                            cycles.removeFirst();
-                        }
-                    }
-                    resetCycle();
-                } else if (maceSlot >= 0 && selectedSlot != maceSlot) {
-                    resetCycle();
-                } else if (maceSlot < 0 && selectedSlot != lastObservedSlot
-                        && isItem(player.inventory.getHeldItem(), "mace")) {
-                    originalSlot = lastObservedSlot;
-                    maceSlot = selectedSlot;
-                    maceSelectedAt = now;
-                    attackedWithMace = false;
-                    attackAt = 0L;
-                }
-                lastObservedSlot = selectedSlot;
-                return;
-            }
-
-            if (attackedEntityId(event) >= 0 && maceSlot >= 0 && !attackedWithMace
-                    && now - maceSelectedAt <= maximumAttackDelayNanos
-                    && isItem(player.inventory.getHeldItem(), "mace")) {
-                attackedWithMace = true;
-                attackAt = now;
-            }
-        }
-
-        private void resetCycle() {
-            originalSlot = -1;
-            maceSlot = -1;
-            maceSelectedAt = 0L;
-            attackedWithMace = false;
-            attackAt = 0L;
-        }
-
-        @Override
-        public void onReload(@NotNull ConfigManager config) {
-            maximumCycleNanos = Math.max(180L,
-                    config.getIntElse(getConfigName() + ".maximum-cycle-ms", 700)) * 1_000_000L;
-            maximumAttackDelayNanos = Math.max(100L,
-                    config.getIntElse(getConfigName() + ".maximum-attack-delay-ms", 350)) * 1_000_000L;
-            cycleWindowNanos = Math.max(1500L,
-                    config.getIntElse(getConfigName() + ".cycle-window-ms", 5000)) * 1_000_000L;
-            requiredCycles = Math.max(2, config.getIntElse(getConfigName() + ".required-cycles", 3));
-            if (cycles != null) cycles.clear();
-            resetCycle();
         }
     }
 

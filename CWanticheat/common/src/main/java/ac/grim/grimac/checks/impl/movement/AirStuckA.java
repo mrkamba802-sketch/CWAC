@@ -70,7 +70,8 @@ public class AirStuckA extends Check implements PacketReceiveListener, PostPredi
                 || isExemptAirState() || player.getSetbackTeleportUtil().blockOffsets
                 || player.packetStateData.lastPacketWasTeleport
                 || player.uncertaintyHandler.wasAffectedByStuckSpeed()
-                || player.predictedVelocity.isKnockback() || player.predictedVelocity.isExplosion()) {
+                || player.predictedVelocity.isKnockback() || player.predictedVelocity.isExplosion()
+                || !player.isTickingReliablyFor(3) || player.getTransactionPing() > 250) {
             stagnantPredictionTicks = 0;
             if (player.onGround) clearActionSuppression();
             reward();
@@ -114,7 +115,8 @@ public class AirStuckA extends Check implements PacketReceiveListener, PostPredi
         if (isExemptAirState() || player.getSetbackTeleportUtil().blockOffsets
                 || player.packetStateData.lastPacketWasTeleport
                 || player.uncertaintyHandler.wasAffectedByStuckSpeed()
-                || player.predictedVelocity.isKnockback() || player.predictedVelocity.isExplosion()) {
+                || player.predictedVelocity.isKnockback() || player.predictedVelocity.isExplosion()
+                || player.getTransactionPing() > 250) {
             if (player.onGround) clearActionSuppression();
             return;
         }
