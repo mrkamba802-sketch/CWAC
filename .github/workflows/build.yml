@@ -96,6 +96,9 @@ jobs:
           mkdir -p "$PROJECT_DIR/common/src/main/java"
           cp -a "$SOURCE_OVERLAY/." "$PROJECT_DIR/common/src/main/java/"
           echo "Applied new check source files from the repository."
+
+          echo "Applying NoFall damage + constructor initialization fix."
+          patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/nofall-scaled-damage.patch"
           grep -q 'stableKey = "grim.inventory.auto_swap_c"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/inventory/AutoSwapC.java"
           grep -q 'name = "AutoClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
 
@@ -617,8 +620,9 @@ jobs:
           for class in \
             ac/grim/grimac/checks/impl/movement/AirStuck.class \
             ac/grim/grimac/checks/impl/movement/AirStuckC.class \
+            ac/grim/grimac/checks/impl/groundspoof/NoFallA.class \
             ac/grim/grimac/checks/impl/groundspoof/NoFallB.class \
-            ac/grim/grimac/checks/impl/inventory/InventoryH.class \
+            ac/grim/grimac/checks/impl/groundspoof/NoFallDamage.class \            ac/grim/grimac/checks/impl/inventory/InventoryH.class \
             ac/grim/grimac/checks/impl/movement/AirStuckA.class \
             ac/grim/grimac/checks/impl/movement/AirStuckB.class \
             ac/grim/grimac/checks/impl/movement/HighJumpA.class \
