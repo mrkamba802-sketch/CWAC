@@ -277,3 +277,173 @@ index 0000000..26a20b4
 +        assertEquals(2048.0, NoFallDamage.calculateDamage(5000.0), 0.0);
 +    }
 +}
+
+--- a/common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java
++++ b/common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java
+@@ -34,7 +34,6 @@
+ 
+     @Override
+     public void reload(ConfigManager config) {
+-        List<String> punish = config.getStringListElse("Punishments", new ArrayList<>());
+         experimentalSymbol = config.getStringElse("experimental-symbol", "*");
+ 
+         alertString = config.getStringElse(
+@@ -49,62 +48,119 @@
+                 "%prefix% <dark_gray>[proxy]</dark_gray> <gradient:#35D583:#B8F7D0>%player%</gradient> <dark_gray>failed</dark_gray> <gradient:#35D583:#B8F7D0>%check_name%%experimental%</gradient> <dark_gray>(x</dark_gray><gradient:#16A34A:#86EFAC>%vl%</gradient><dark_gray>)</dark_gray> <gray>%verbose%</gray>"
+         );
+ 
++        groups.clear();
++
++        // Reset before parsing so removed or invalid config entries do not leave checks enabled.
++        for (AbstractCheck check : player.getChecks()) {
++            check.setEnabled(false);
++        }
++
++        // punishments.yml stores named groups under a YAML map (Punishments: NoFall: ...).
++        // Older configurations may still use a list of group maps, so support both layouts.
++        final Object configuredPunishments;
+         try {
+-            groups.clear();
++            configuredPunishments = config.get("Punishments");
++        } catch (RuntimeException exception) {
++            LogUtil.error("Unable to read Punishments from punishments.yml", exception);
++            return;
++        }
+ 
+-            // To support reloading
+-            for (AbstractCheck check : player.getChecks()) {
+-                check.setEnabled(false);
+-            }
++        final Collection<?> configuredGroups;
++        if (configuredPunishments instanceof Map<?, ?> map) {
++            configuredGroups = map.values();
++        } else if (configuredPunishments instanceof List<?> list) {
++            configuredGroups = list;
++        } else {
++            LogUtil.warn("No punishment groups found: Punishments must be a YAML map or list");
++            return;
++        }
+ 
+-            for (Object s : punish) {
+-                LinkedHashMap<String, Object> map = (LinkedHashMap<String, Object>) s;
++        int loadedGroups = 0;
++        Set<AbstractCheck> enabledChecks = new HashSet<>();
++        int groupIndex = 0;
++        for (Object rawGroup : configuredGroups) {
++            groupIndex++;
++            if (!(rawGroup instanceof Map<?, ?> map)) {
++                LogUtil.warn("Skipping invalid punishment group #" + groupIndex + ": expected a YAML map");
++                continue;
++            }
+ 
+-                List<String> checks = (List<String>) map.getOrDefault("checks", new ArrayList<>());
+-                List<String> commands = (List<String>) map.getOrDefault("commands", new ArrayList<>());
+-                int removeViolationsAfter = (int) map.getOrDefault("remove-violations-after", 300);
++            try {
++                Object rawChecks = map.get("checks");
++                List<?> checkRules = rawChecks instanceof List<?> list ? list : Collections.emptyList();
++                Object rawCommands = map.get("commands");
++                List<?> commands = rawCommands instanceof List<?> list ? list : Collections.emptyList();
++                Object rawRemoveAfter = map.get("remove-violations-after");
++                int removeViolationsAfter = rawRemoveAfter instanceof Number number
++                        ? Math.max(0, number.intValue()) : 300;
+ 
+                 List<ParsedCommand> parsed = new ArrayList<>();
++                for (Object rawCommand : commands) {
++                    if (!(rawCommand instanceof String command)) continue;
++                    String trimmed = command.trim();
++                    int firstSpace = trimmed.indexOf(' ');
++                    int colon = trimmed.indexOf(':');
++                    if (colon <= 0 || firstSpace <= colon + 1 || firstSpace == trimmed.length() - 1) {
++                        LogUtil.warn("Skipping invalid punishment command: " + command);
++                        continue;
++                    }
++
++                    try {
++                        int threshold = Integer.parseInt(trimmed.substring(0, colon).trim());
++                        int interval = Integer.parseInt(trimmed.substring(colon + 1, firstSpace).trim());
++                        if (threshold < 0 || interval < 0) {
++                            LogUtil.warn("Skipping punishment command with negative threshold/interval: " + command);
++                            continue;
++                        }
++                        String commandString = trimmed.substring(firstSpace + 1).trim();
++                        parsed.add(new ParsedCommand(threshold, interval, commandString));
++                    } catch (NumberFormatException exception) {
++                        LogUtil.warn("Skipping punishment command with invalid threshold/interval: " + command);
++                    }
++                }
++
+                 List<AbstractCheck> checksList = new ArrayList<>();
+                 List<AbstractCheck> excluded = new ArrayList<>();
+-                for (String command : checks) {
+-                    command = command.toLowerCase(Locale.ROOT);
+-                    boolean exclude = false;
+-                    if (command.startsWith("!")) {
+-                        exclude = true;
+-                        command = command.substring(1);
+-                    }
+-                    for (AbstractCheck check : player.getChecks()) { // o(n) * o(n)?
+-                        if (check.getCheckName().toLowerCase(Locale.ROOT).contains(command)
+-                                || check.getAlternativeName().toLowerCase(Locale.ROOT).contains(command)) { // Some checks have equivalent names like AntiKB and AntiKnockback
+-                            if (exclude) {
+-                                excluded.add(check);
+-                            } else {
+-                                checksList.add(check);
+-                            }
++                for (Object rawRule : checkRules) {
++                    if (!(rawRule instanceof String ruleValue)) continue;
++                    String rule = ruleValue.trim().toLowerCase(Locale.ROOT);
++                    if (rule.isEmpty()) continue;
++
++                    boolean exclude = rule.startsWith("!");
++                    String search = exclude ? rule.substring(1) : rule;
++                    if (search.isEmpty()) continue;
++
++                    for (AbstractCheck check : player.getChecks()) {
++                        boolean matches = check.getCheckName().toLowerCase(Locale.ROOT).contains(search)
++                                || check.getAlternativeName().toLowerCase(Locale.ROOT).contains(search);
++                        if (!matches) continue;
++
++                        if (exclude) {
++                            excluded.add(check);
++                            checksList.remove(check);
++                        } else if (!excluded.contains(check) && !checksList.contains(check)) {
++                            checksList.add(check);
+                         }
+                     }
+-                    for (AbstractCheck check : excluded) checksList.remove(check);
+                 }
++
+                 for (AbstractCheck check : checksList) {
+                     check.setEnabled(true);
+-                }
+-
+-                for (String command : commands) {
+-                    String firstNum = command.substring(0, command.indexOf(":"));
+-                    String secondNum = command.substring(command.indexOf(":"), command.indexOf(" "));
+-
+-                    int threshold = Integer.parseInt(firstNum);
+-                    int interval = Integer.parseInt(secondNum.substring(1));
+-                    String commandString = command.substring(command.indexOf(" ") + 1);
+-
+-                    parsed.add(new ParsedCommand(threshold, interval, commandString));
++                    enabledChecks.add(check);
+                 }
+ 
+                 groups.add(new PunishGroup(checksList, parsed, removeViolationsAfter * 1000));
++                loadedGroups++;
++            } catch (RuntimeException exception) {
++                LogUtil.error("Failed to load punishment group #" + groupIndex + "; other groups will still load", exception);
+             }
+-        } catch (Exception e) {
+-            LogUtil.error("Error while loading punishments.yml! This is likely your fault!", e);
++        }
++
++        if (loadedGroups == 0 || enabledChecks.isEmpty()) {
++            LogUtil.warn("Loaded " + loadedGroups + " punishment groups and enabled " + enabledChecks.size()
++                    + " checks. Verify that punishments.yml contains named check groups and matching check names.");
++        } else {
++            LogUtil.info("Loaded " + loadedGroups + " punishment groups for " + enabledChecks.size() + " checks.");
+         }
+     }
+ 
