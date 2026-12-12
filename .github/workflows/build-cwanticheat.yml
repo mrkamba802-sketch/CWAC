@@ -84,6 +84,15 @@ jobs:
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
           echo "Using project root: $project_dir"
 
+      - name: Show NoFall source layout
+        env:
+          PROJECT_DIR: ${{ steps.extract.outputs.project_dir }}
+        run: |
+          echo "NoFall/AirStuck files from the repository's archived source:"
+          find "$PROJECT_DIR" -type f \( -iname 'NoFall*.java' -o -iname 'AirStuckC.java' \) -print
+          echo "Directories near groundspoof package:"
+          find "$PROJECT_DIR" -type d -path '*groundspoof*' -print
+
       - name: Apply NoFall and initialization fixes
         env:
           PROJECT_DIR: ${{ steps.extract.outputs.project_dir }}
