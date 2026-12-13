@@ -179,8 +179,8 @@ jobs:
           manager = root / "common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
           # Remove stale references from the base archive.
           manager_text = manager.read_text(encoding="utf-8")
-          manager_text = manager_text.replace("import ac.grim.grimac.checks.impl.inventory.AutoSwapA;\\n", "")
-          manager_text = manager_text.replace("                .put(AutoSwapA.class, new AutoSwapA(player))\\n", "")
+          manager_text = manager_text.replace("import ac.grim.grimac.checks.impl.inventory.AutoSwapA;\n", "")
+          manager_text = manager_text.replace("                .put(AutoSwapA.class, new AutoSwapA(player))\n", "")
           manager.write_text(manager_text, encoding="utf-8")
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
               "import ac.grim.grimac.checks.impl.aim.AimA;\nimport ac.grim.grimac.checks.impl.aim.AimB;\nimport ac.grim.grimac.checks.impl.aim.AimF;\nimport ac.grim.grimac.checks.impl.baritone.BaritoneA;\nimport ac.grim.grimac.checks.impl.aim.AuraC;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
@@ -269,7 +269,6 @@ jobs:
                           {"BadDig", "BadDig"},
                           {"Inventory", "InventoryA", "InventoryB", "InventoryC", "InventoryD", "InventoryE", "InventoryF", "InventoryG", "InventoryH"},
                           {"AutoTotem", "AutoTotemA", "AutoTotemB", "AutoTotemC"},
-                          {"AutoSwapA", "AutoSwapA"},
                           {"AutoSwapC", "AutoSwapC"},
                           {"GhostHandA", "GhostHandA"},
                           {"AutoClickerA", "AutoClickerA"},
