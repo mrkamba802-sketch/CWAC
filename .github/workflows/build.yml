@@ -535,6 +535,21 @@ jobs:
               config_path = root / "common/src/main/resources/config" / f"{lang}.yml"
               config_text = config_path.read_text(encoding="utf-8")
               config_text = re.sub(r"(?m)^Simulation:", "Prediction:", config_text, count=1)
+              # Remove the retired AutoSwapA settings section from both packaged locale configs.
+              config_lines = config_text.splitlines()
+              swap_starts = [i for i, line in enumerate(config_lines) if line == "AutoSwapA:"]
+              if len(swap_starts) > 1:
+                  raise SystemExit(f"Duplicate AutoSwapA config sections in {config_path}")
+              if swap_starts:
+                  start = swap_starts[0]
+                  end = start + 1
+                  while end < len(config_lines):
+                      line = config_lines[end]
+                      if line and not line[0].isspace():
+                          break
+                      end += 1
+                  del config_lines[start:end]
+                  config_text = "\\n".join(config_lines) + "\\n"
 
               # Lower the actual NoSlow threshold, not unrelated thresholds elsewhere in the config.
               match = re.search(r"(?ms)^NoSlow:\n(.*?)(?=^[A-Za-z][A-Za-z0-9_-]*:\n|\Z)", config_text)
