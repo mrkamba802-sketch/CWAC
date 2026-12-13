@@ -95,6 +95,8 @@ jobs:
           fi
           mkdir -p "$PROJECT_DIR/common/src/main/java"
           cp -a "$SOURCE_OVERLAY/." "$PROJECT_DIR/common/src/main/java/"
+          # AutoSwapA is retired; remove any copy that may still exist in the source archive or overlay.
+          rm -f "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/inventory/AutoSwapA.java"
           echo "Applied new check source files from the repository."
 
           echo "Applying NoFall damage + constructor initialization fix."
@@ -175,6 +177,11 @@ jobs:
               path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
           manager = root / "common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
+          # Remove stale references from the base archive.
+          manager_text = manager.read_text(encoding="utf-8")
+          manager_text = manager_text.replace("import ac.grim.grimac.checks.impl.inventory.AutoSwapA;\\n", "")
+          manager_text = manager_text.replace("                .put(AutoSwapA.class, new AutoSwapA(player))\\n", "")
+          manager.write_text(manager_text, encoding="utf-8")
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
               "import ac.grim.grimac.checks.impl.aim.AimA;\nimport ac.grim.grimac.checks.impl.aim.AimB;\nimport ac.grim.grimac.checks.impl.aim.AimF;\nimport ac.grim.grimac.checks.impl.baritone.BaritoneA;\nimport ac.grim.grimac.checks.impl.aim.AuraC;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
@@ -202,7 +209,7 @@ jobs:
           replace_once(manager, ".put(RotationPlace.class, new RotationPlace(player))",
               ".put(RotationPlace.class, new RotationPlace(player))\n                .put(ScaffoldA.class, new ScaffoldA(player))")
           replace_once(manager, ".put(InventoryG.class, new InventoryG(player))",
-              ".put(InventoryG.class, new InventoryG(player))\n                .put(InventoryH.class, new InventoryH(player))\n                .put(AutoTotemA.class, new AutoTotemA(player))\n                .put(AutoTotemB.class, new AutoTotemB(player))\n                .put(AutoTotemC.class, new AutoTotemC(player))\n                .put(AutoSwapA.class, new AutoSwapA(player))\n                .put(AutoSwapC.class, new AutoSwapC(player))\n                .put(GhostHandA.class, new GhostHandA(player))")
+              ".put(InventoryG.class, new InventoryG(player))\n                .put(InventoryH.class, new InventoryH(player))\n                .put(AutoTotemA.class, new AutoTotemA(player))\n                .put(AutoTotemB.class, new AutoTotemB(player))\n                .put(AutoTotemC.class, new AutoTotemC(player))\n                                .put(AutoSwapC.class, new AutoSwapC(player))\n                .put(GhostHandA.class, new GhostHandA(player))")
 
           replace_once(manager, ".put(KillAuraC.class, new KillAuraC(player))",
               ".put(KillAuraC.class, new KillAuraC(player))\n                .put(CriticalsA.class, new CriticalsA(player))\n                .put(TriggerBotA.class, new TriggerBotA(player))\n                .put(RonexExtraChecks.AutoCrystalA.class, new RonexExtraChecks.AutoCrystalA(player))\n                .put(RonexExtraChecks.BlockReach.class, new RonexExtraChecks.BlockReach(player))\n                .put(RonexNewChecks.AutoClickerA.class, new RonexNewChecks.AutoClickerA(player))\n                .put(RonexNewChecks.MorePacketsA.class, new RonexNewChecks.MorePacketsA(player))\n                .put(RonexNewChecks.AuraA.class, new RonexNewChecks.AuraA(player))\n                .put(AuraB.class, new AuraB(player))\n                .put(AuraC.class, new AuraC(player))\n                .put(KillAuraD.class, new KillAuraD(player))")
@@ -489,7 +496,6 @@ jobs:
               "AirStuckB": "AirStuckB:\n    predicted-y-threshold: 0.10\n    maximum-actual-y: 0.035\n    minimum-offset: 0.0025\n    window: 8\n    required-samples: 6",
               "HighJumpA": "HighJumpA:\n    vertical-excess-threshold: 0.12",
               "ScaffoldA": "ScaffoldA:\n    evidence-to-flag: 6",
-              "AutoSwapA": "AutoSwapA:\n    cycle-window-ms: 350",
               "AutoTotem": "AutoTotem:\n    a:\n        threshold: 100\n        debug: false\n    b:\n        min-samples: 3\n        max-sd: 50.0\n        max-mean: 500\n        debug: false\n    c:\n        debug: false",
               "AutoSwap": "AutoSwap:\n    c:\n        debug: false",
               "GhostHandA": "GhostHandA:\n    evidence-to-cancel: 2",
@@ -627,7 +633,6 @@ jobs:
             ac/grim/grimac/checks/impl/movement/AirStuckA.class \
             ac/grim/grimac/checks/impl/movement/AirStuckB.class \
             ac/grim/grimac/checks/impl/movement/HighJumpA.class \
-            ac/grim/grimac/checks/impl/inventory/AutoSwapA.class \
             ac/grim/grimac/checks/impl/inventory/AutoTotemA.class \
             ac/grim/grimac/checks/impl/inventory/AutoTotemB.class \
             ac/grim/grimac/checks/impl/inventory/AutoTotemC.class \
