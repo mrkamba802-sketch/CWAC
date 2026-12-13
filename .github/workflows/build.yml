@@ -549,7 +549,7 @@ jobs:
                           break
                       end += 1
                   del config_lines[start:end]
-                  config_text = "\\n".join(config_lines) + "\\n"
+                  config_text = "\n".join(config_lines) + "\n"
 
               # Lower the actual NoSlow threshold, not unrelated thresholds elsewhere in the config.
               match = re.search(r"(?ms)^NoSlow:\n(.*?)(?=^[A-Za-z][A-Za-z0-9_-]*:\n|\Z)", config_text)
