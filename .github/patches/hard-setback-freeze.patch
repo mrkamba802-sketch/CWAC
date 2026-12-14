@@ -1,0 +1,142 @@
+diff --git a/common/src/main/java/ac/grim/grimac/checks/Check.java b/common/src/main/java/ac/grim/grimac/checks/Check.java
+--- a/common/src/main/java/ac/grim/grimac/checks/Check.java
++++ b/common/src/main/java/ac/grim/grimac/checks/Check.java
+@@ -246,7 +246,7 @@ public boolean setbackIfAboveSetbackVL() {
+     public boolean setbackIfAboveSetbackVL() {
+         if (shouldSetback()) {
+-            return player.getSetbackTeleportUtil().executeViolationSetback();
++            return player.getSetbackTeleportUtil().executeViolationSetback(this);
+         }
+         return false;
+     }
+diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java b/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java
+--- a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java
++++ b/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java
+@@ -3,6 +3,7 @@
+ import ac.grim.grimac.GrimAPI;
+ import ac.grim.grimac.api.event.events.GrimPlayerSetbackEvent;
+ import ac.grim.grimac.api.event.events.GrimTeleportEvent;
++import ac.grim.grimac.checks.Check;
+ import ac.grim.grimac.checks.GrimProcessor;
+ import ac.grim.grimac.checks.impl.badpackets.BadPacketsN;
+ import ac.grim.grimac.checks.type.PostPredictionListener;
+@@ -68,6 +69,11 @@ public class SetbackTeleportUtil extends GrimProcessor implements PostPredictionListener {
+     @Getter
+     private SetBackData requiredSetBack = null;
+     private long lastWorldResync = 0;
++    private static final long HARD_FREEZE_DURATION_NANOS = 5_000_000_000L;
++    private static final double HARD_FREEZE_MOVEMENT_EPSILON = 0.001;
++    private volatile long hardFreezeUntilNanos;
++    private volatile Vector3d hardFreezePosition;
++    private volatile Check hardFreezeSource;
++    private volatile int hardFreezeLastFlagTick = Integer.MIN_VALUE;
+ 
+     public SetbackTeleportUtil(GrimPlayer player) {
+         super(player);
+@@ -120,6 +126,44 @@ public boolean executeViolationSetback() {
+         return true;
+     }
+ 
++    /**
++     * Hard setback used after a check crosses its setback VL. The player is
++     * pinned to the last known-good position for five seconds.
++     */
++    public boolean executeViolationSetback(Check source) {
++        if (isExempt()) return false;
++
++        hardFreezeSource = source;
++        hardFreezePosition = lastKnownGoodPosition.pos;
++        hardFreezeUntilNanos = System.nanoTime() + HARD_FREEZE_DURATION_NANOS;
++        hardFreezeLastFlagTick = Integer.MIN_VALUE;
++        blockMovementsUntilResync(false, false);
++        return true;
++    }
++
++    public boolean isHardFrozen() {
++        long until = hardFreezeUntilNanos;
++        if (until == 0L) return false;
++        if (System.nanoTime() >= until) {
++            hardFreezeUntilNanos = 0L;
++            hardFreezePosition = null;
++            hardFreezeSource = null;
++            hardFreezeLastFlagTick = Integer.MIN_VALUE;
++            return false;
++        }
++        return true;
++    }
++
++    /**
++     * Cancels every position update while frozen. A displacement of 0.001
++     * blocks or more is counted as another violation and immediately resynced.
++     */
++    public void handleHardFreezeMovementAttempt(Vector3d attemptedPosition) {
++        if (!isHardFrozen() || hardFreezePosition == null || attemptedPosition == null) return;
++        double dx = attemptedPosition.getX() - hardFreezePosition.getX();
++        double dy = attemptedPosition.getY() - hardFreezePosition.getY();
++        double dz = attemptedPosition.getZ() - hardFreezePosition.getZ();
++        double distanceSquared = dx * dx + dy * dy + dz * dz;
++        if (distanceSquared < HARD_FREEZE_MOVEMENT_EPSILON * HARD_FREEZE_MOVEMENT_EPSILON) return;
++
++        int now = GrimAPI.INSTANCE.getTickManager().currentTick;
++        if (hardFreezeSource != null
++                && (hardFreezeLastFlagTick == Integer.MIN_VALUE || now - hardFreezeLastFlagTick >= 10)) {
++            hardFreezeSource.flag("hard-setback freeze movement attempt, delta=" + Math.sqrt(distanceSquared));
++            hardFreezeLastFlagTick = now;
++        }
++
++        // The teleport anchor is the same safe position; don't simulate another tick of velocity.
++        blockMovementsUntilResync(false, false);
++    }
++
+     private boolean isExempt() {
+         // Not exempting spectators here because timer check for spectators is actually valid.
+         // Player hasn't spawned yet
+@@ -169,7 +213,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+             lastWorldResync = System.currentTimeMillis();
+         }
+ 
+-        Vector3dm clientVel = lastKnownGoodPosition.vector.clone();
++        Vector3dm clientVel = isHardFrozen() ? new Vector3dm() : lastKnownGoodPosition.vector.clone();
+ 
+         Pair<VelocityData, Vector3dm> futureKb = player.checkManager.getKnockbackHandler().getFutureKnockback();
+         VelocityData futureExplosion = player.checkManager.getExplosionHandler().getFutureExplosion();
+@@ -186,7 +230,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+             clientVel.add(futureExplosion.vector);
+         }
+ 
+-        Vector3d position = lastKnownGoodPosition.pos;
++        Vector3d position = isHardFrozen() && hardFreezePosition != null ? hardFreezePosition : lastKnownGoodPosition.pos;
+ 
+         SimpleCollisionBox oldBB = player.boundingBox;
+         player.boundingBox = GetBoundingBox.getPlayerBoundingBox(player, position.getX(), position.getY(), position.getZ());
+@@ -413,7 +457,7 @@ public boolean shouldBlockMovement() {
+     public boolean shouldBlockMovement() {
+         // This is required to ensure protection from servers teleporting from CREATIVE to SURVIVAL
+         // I should likely refactor
+-        return insideUnloadedChunk() || blockOffsets || (requiredSetBack != null && !requiredSetBack.isComplete());
++        return isHardFrozen() || insideUnloadedChunk() || blockOffsets || (requiredSetBack != null && !requiredSetBack.isComplete());
+     }
+diff --git a/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java b/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java
+--- a/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java
++++ b/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java
+@@ -28,10 +28,19 @@ public void onPacketReceive(final PacketReceiveEvent event) {
+         // Don't block teleport packets
+         if (player.packetStateData.lastPacketWasTeleport) return;
+ 
+         if (WrapperPlayClientPlayerFlying.isFlying(event.getPacketType())) {
+-            // The player must obey setbacks
+-            if (player.getSetbackTeleportUtil().shouldBlockMovement()) {
++            var setback = player.getSetbackTeleportUtil();
++            boolean hardFrozen = setback.isHardFrozen();
++            if (hardFrozen) {
++                WrapperPlayClientPlayerFlying movement = new WrapperPlayClientPlayerFlying(event);
++                if (movement.hasPositionChanged()) {
++                    setback.handleHardFreezeMovementAttempt(movement.getLocation().getPosition());
++                    event.setCancelled(true);
++                    return;
++                }
++            } else if (setback.shouldBlockMovement()) {
++                // The player must obey ordinary setbacks.
+                 event.setCancelled(true);
+             }
+ 
