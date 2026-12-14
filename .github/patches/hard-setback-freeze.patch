@@ -49,7 +49,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
  
      public SetbackTeleportUtil(GrimPlayer player) {
          super(player);
-@@ -120,7 +127,58 @@ public boolean executeViolationSetback() {
+@@ -120,7 +127,59 @@ public boolean executeViolationSetback() {
          return true;
      }
  
@@ -109,7 +109,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
          // Not exempting spectators here because timer check for spectators is actually valid.
          // Player hasn't spawned yet
          if (lastKnownGoodPosition == null) return true;
-@@ -169,20 +227,20 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+@@ -169,20 +228,20 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
              lastWorldResync = System.currentTimeMillis();
          }
 
@@ -133,7 +133,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
              clientVel.add(futureExplosion.vector);
          }
 
-@@ -189,7 +247,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+@@ -189,7 +248,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
          Vector3d position = lastKnownGoodPosition.pos;
 
          SimpleCollisionBox oldBB = player.boundingBox;
@@ -141,7 +141,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 
          // Mini prediction engine - simulate collisions
          if (simulateNextTickPosition) {
-@@ -416,5 +474,5 @@ public boolean shouldBlockMovement() {
+@@ -416,5 +475,5 @@ public boolean shouldBlockMovement() {
      public boolean shouldBlockMovement() {
          // This is required to ensure protection from servers teleporting from CREATIVE to SURVIVAL
          // I should likely refactor
