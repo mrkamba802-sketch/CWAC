@@ -241,21 +241,27 @@ jobs:
           # Exact CWAC alert format requested for both local and proxy broadcasts.
           alert_template = "&bCWAC &8—> &cЧИТЕР: &f%player% &8| &b%check_name% &8| &7VL: &b%vl%."
           punishment_text = punishment_manager.read_text(encoding="utf-8")
-          punishment_text, normal_alert_count = re.subn(
-              r'(?m)^([ \t]*)"%prefix% &f%player% &bfailed .*?%verbose%"$',
-              lambda match: match.group(1) + '"' + alert_template + '"',
-              punishment_text,
-              count=1,
-          )
-          punishment_text, proxy_alert_count = re.subn(
-              r'(?m)^([ \t]*)"%prefix% &f\[&cproxy&f\] &f%player% &bfailed .*?%verbose%"$',
-              lambda match: match.group(1) + '"' + alert_template + '"',
-              punishment_text,
-              count=1,
-          )
-          if normal_alert_count != 1 or proxy_alert_count != 1:
-              raise SystemExit("Could not replace the default CWAC alert templates in PunishmentManager")
-          punishment_manager.write_text(punishment_text, encoding="utf-8")
+          alert_lines = punishment_text.splitlines()
+          normal_alert_rows = [
+              i for i, line in enumerate(alert_lines)
+              if "%prefix%" in line and "%player%" in line and "%verbose%" in line
+              and "failed" in line and "[&cproxy&f]" not in line
+          ]
+          proxy_alert_rows = [
+              i for i, line in enumerate(alert_lines)
+              if "%prefix%" in line and "%player%" in line and "%verbose%" in line
+              and "[&cproxy&f]" in line
+          ]
+          if len(normal_alert_rows) != 1 or len(proxy_alert_rows) != 1:
+              candidates = [line.strip() for line in alert_lines if "%prefix%" in line and "%player%" in line]
+              raise SystemExit(
+                  "Could not identify exactly one normal and proxy alert template in PunishmentManager; "
+                  + repr(candidates)
+              )
+          for row in (normal_alert_rows[0], proxy_alert_rows[0]):
+              indent = alert_lines[row][:len(alert_lines[row]) - len(alert_lines[row].lstrip())]
+              alert_lines[row] = indent + '"' + alert_template + '"'
+          punishment_manager.write_text("\n".join(alert_lines) + "\n", encoding="utf-8")
 
           config_manager = root / "common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
           replace_once(config_manager, "import java.util.regex.Pattern;",
