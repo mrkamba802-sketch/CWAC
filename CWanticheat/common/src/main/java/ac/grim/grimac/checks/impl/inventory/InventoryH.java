@@ -11,7 +11,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-@CheckData(name = "InventoryH", stableKey = "cwanticheat.inventory.gui_move_h", configName = "Inventory",
+@CheckData(name = "InvMoveH", stableKey = "cwanticheat.inventory.gui_move_h", configName = "InvMove",
         experimental = false, description = "Detects repeated click, sprint and movement combinations while a GUI is open")
 public class InventoryH extends InventoryCheck {
     private final Deque<Long> clicks = new ArrayDeque<>(), movingPackets = new ArrayDeque<>(), sprintToggles = new ArrayDeque<>();
