@@ -588,30 +588,18 @@ jobs:
               java_file.write_text(java_text, encoding="utf-8")
 
           # Format sub-check display names from inside Check.reload(), keeping config names/permissions intact.
-          check_path = root / "common/src/main/java/ac/grim/grimac/checks/Check.java"
-          check_text = check_path.read_text(encoding="utf-8")
-          reload_signature = "public final void reload(@NotNull ConfigManager configuration) {"
-          display_assignment = '            displayName = configuration.getStringElse(getConfigName() + ".displayname", checkName);'
-          if check_text.count(reload_signature) != 1:
-              raise SystemExit("Could not locate Check.reload() uniquely for display-name formatting")
-          reload_start = check_text.index(reload_signature)
-          reload_end = check_text.find("\n    }\n", reload_start)
-          display_index = check_text.find(display_assignment, reload_start, reload_end)
-          if reload_end < 0 or display_index < 0:
-              raise SystemExit("Could not locate displayName assignment inside Check.reload()")
-          suffix_logic = """
-              if (checkName != null && checkName.length() > 1) {
-                  char suffix = checkName.charAt(checkName.length() - 1);
-                  String suffixLabel = "-" + suffix;
-                  if (Character.isUpperCase(suffix) && !displayName.endsWith(suffixLabel)) {
-                      displayName = displayName.equals(checkName)
-                              ? displayName.substring(0, displayName.length() - 1) + suffixLabel
-                              : displayName + suffixLabel;
-                  }
-              }"""
-          display_end = display_index + len(display_assignment)
-          check_text = check_text[:display_end] + suffix_logic + check_text[display_end:]
-          check_path.write_text(check_text, encoding="utf-8")
+          # Format sub-check labels for normal, proxy and verbose alerts at placeholder expansion time.
+          punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
+          replace_once(
+              punishment_manager,
+              "    private String replaceAlertPlaceholders(String original, int vl, Check check, String verbose) {\n",
+              "    private String formatCheckDisplayName(Check check) {\n        String displayName = check.getDisplayName();\n        if (displayName == null || displayName.length() < 2) return displayName;\n        char suffix = displayName.charAt(displayName.length() - 1);\n        if (Character.isUpperCase(suffix) && displayName.charAt(displayName.length() - 2) != '-') {\n            return displayName.substring(0, displayName.length() - 1) + \"-\" + suffix;\n        }\n        return displayName;\n    }\n\n    private String replaceAlertPlaceholders(String original, int vl, Check check, String verbose) {\n"
+          )
+          replace_once(
+              punishment_manager,
+              '.replace("%check_name%", check.getDisplayName())',
+              '.replace("%check_name%", formatCheckDisplayName(check))'
+          )
 
           resources_root = root / "common/src/main/resources"
           for yaml_file in resources_root.rglob("*.yml"):
