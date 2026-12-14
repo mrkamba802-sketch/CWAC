@@ -708,7 +708,7 @@ jobs:
                   end = start + 1
                   while end < len(config_lines):
                       line = config_lines[end]
-                      if line and not line[0].isspace() and re.fullmatch(r"[A-Za-z0-9_-]+:\\s*", line):
+                      if line and not line[0].isspace() and re.fullmatch(r"[A-Za-z0-9_-]+:\s*", line):
                           break
                       end += 1
                   body = [line for line in config_lines[start + 1:end] if line.strip()]
@@ -723,7 +723,7 @@ jobs:
                   parent_end = parent_start + 1
                   while parent_end < len(config_lines):
                       line = config_lines[parent_end]
-                      if line and not line[0].isspace() and re.fullmatch(r"[A-Za-z0-9_-]+:\\s*", line):
+                      if line and not line[0].isspace() and re.fullmatch(r"[A-Za-z0-9_-]+:\s*", line):
                           break
                       parent_end += 1
 
@@ -736,7 +736,7 @@ jobs:
                       child_end = child_start + 1
                       while child_end < parent_end:
                           line = config_lines[child_end]
-                          if line.startswith("    ") and not line.startswith("        ") and re.fullmatch(r"    [A-Za-z0-9_-]+:\\s*", line):
+                          if line.startswith("    ") and not line.startswith("        ") and re.fullmatch(r"    [A-Za-z0-9_-]+:\s*", line):
                               break
                           child_end += 1
                       del config_lines[child_start:child_end]
