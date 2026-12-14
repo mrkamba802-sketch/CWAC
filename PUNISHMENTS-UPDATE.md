@@ -9,3 +9,5 @@ Only Russian (`ru.yml`) and English (`en.yml`) locale files are retained.
 - The existing movement, combat, inventory, and packet checks remain grouped by their current families.
 
 The build validates the new check classes and adds their default configuration before packaging the Bukkit/Paper plugin. The RU and EN punishment files contain 155 unique checks across 39 groups.
+
+Both locale files include Grim's required `Punishments:` root key. On reload, the runtime migration repairs older CWAC-generated files that contain indented groups but lack that root, while leaving files with unrelated top-level settings untouched.
