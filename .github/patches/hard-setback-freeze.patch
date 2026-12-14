@@ -1,14 +1,6 @@
 diff --git a/common/src/main/java/ac/grim/grimac/checks/Check.java b/common/src/main/java/ac/grim/grimac/checks/Check.java
 --- a/common/src/main/java/ac/grim/grimac/checks/Check.java
 +++ b/common/src/main/java/ac/grim/grimac/checks/Check.java
-@@ -246,6 +246,6 @@ public boolean setbackIfAboveSetbackVL() {
-     public boolean setbackIfAboveSetbackVL() {
-         if (shouldSetback()) {
--            return player.getSetbackTeleportUtil().executeViolationSetback();
-+            return player.getSetbackTeleportUtil().executeViolationSetback(this);
-         }
-         return false;
-     }
 @@ -230,1 +230,10 @@ public final void reload(@NotNull ConfigManager configuration) {
              displayName = configuration.getStringElse(getConfigName() + ".displayname", checkName);
 +            if (checkName != null && checkName.length() > 1) {
@@ -20,6 +12,19 @@ diff --git a/common/src/main/java/ac/grim/grimac/checks/Check.java b/common/src/
 +                            : displayName + suffixLabel;
 +                }
 +            }
+@@ -246,6 +255,6 @@ public boolean setbackIfAboveSetbackVL() {
+     public boolean setbackIfAboveSetbackVL() {
+         if (shouldSetback()) {
+-            return player.getSetbackTeleportUtil().executeViolationSetback();
++            return player.getSetbackTeleportUtil().executeViolationSetback(this);
+         }
+         return false;
+     }
+@@ -257,3 +266,3 @@ public boolean executeViolationSetback() {
+     public boolean executeViolationSetback() {
+-        return !noSetbackPermission && player.getSetbackTeleportUtil().executeViolationSetback();
++        return !noSetbackPermission && player.getSetbackTeleportUtil().executeViolationSetback(this);
+     }
 diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java b/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java
 --- a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java
 +++ b/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java
@@ -57,7 +62,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 +
 +        hardFreezeSource = source;
 +        hardFreezePosition = isPendingSetback() && requiredSetBack != null
-                ? requiredSetBack.getTeleportData().getLocation() : lastKnownGoodPosition.pos;
++                ? requiredSetBack.getTeleportData().getLocation() : lastKnownGoodPosition.pos;
 +        hardFreezeUntilNanos = System.nanoTime() + HARD_FREEZE_DURATION_NANOS;
 +        hardFreezeLastFlagTick = Integer.MIN_VALUE;
 +        blockMovementsUntilResync(false, false);
@@ -112,6 +117,23 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
  
          Pair<VelocityData, Vector3dm> futureKb = player.checkManager.getKnockbackHandler().getFutureKnockback();
          VelocityData futureExplosion = player.checkManager.getExplosionHandler().getFutureExplosion();
+@@ -174,14 +232,14 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+         Pair<VelocityData, Vector3dm> futureKb = player.checkManager.getKnockbackHandler().getFutureKnockback();
+         VelocityData futureExplosion = player.checkManager.getExplosionHandler().getFutureExplosion();
+ 
+         // Velocity sets
+         // Don't let player reuse setback velocity
+-        if (futureKb.first() != null && !futureKb.first().isSetback) {
++        if (!isHardFrozen() && futureKb.first() != null && !futureKb.first().isSetback) {
+             clientVel = futureKb.second();
+         }
+ 
+         // Explosion adds
+-        if (futureExplosion != null && (futureKb.first() == null
++        if (!isHardFrozen() && futureExplosion != null && (futureKb.first() == null
+                 || (futureKb.first().transaction < futureExplosion.transaction && !futureKb.first().isSetback))) {
+             clientVel.add(futureExplosion.vector);
+         }
 @@ -186,7 +244,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
              clientVel.add(futureExplosion.vector);
          }
