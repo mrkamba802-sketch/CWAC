@@ -108,41 +108,32 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
      private boolean isExempt() {
          // Not exempting spectators here because timer check for spectators is actually valid.
          // Player hasn't spawned yet
-@@ -169,7 +227,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+@@ -169,19 +227,19 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
              lastWorldResync = System.currentTimeMillis();
          }
- 
+
 -        Vector3dm clientVel = lastKnownGoodPosition.vector.clone();
 +        Vector3dm clientVel = isHardFrozen() ? new Vector3dm() : lastKnownGoodPosition.vector.clone();
- 
+
          Pair<VelocityData, Vector3dm> futureKb = player.checkManager.getKnockbackHandler().getFutureKnockback();
          VelocityData futureExplosion = player.checkManager.getExplosionHandler().getFutureExplosion();
-@@ -174,14 +232,14 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
-         Pair<VelocityData, Vector3dm> futureKb = player.checkManager.getKnockbackHandler().getFutureKnockback();
-         VelocityData futureExplosion = player.checkManager.getExplosionHandler().getFutureExplosion();
- 
+
          // Velocity sets
          // Don't let player reuse setback velocity
 -        if (futureKb.first() != null && !futureKb.first().isSetback) {
 +        if (!isHardFrozen() && futureKb.first() != null && !futureKb.first().isSetback) {
              clientVel = futureKb.second();
          }
- 
+
          // Explosion adds
 -        if (futureExplosion != null && (futureKb.first() == null
 +        if (!isHardFrozen() && futureExplosion != null && (futureKb.first() == null
                  || (futureKb.first().transaction < futureExplosion.transaction && !futureKb.first().isSetback))) {
              clientVel.add(futureExplosion.vector);
          }
-@@ -186,7 +244,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
-             clientVel.add(futureExplosion.vector);
-         }
- 
--        Vector3d position = lastKnownGoodPosition.pos;
-+        Vector3d position = isHardFrozen() && hardFreezePosition != null ? hardFreezePosition : lastKnownGoodPosition.pos;
- 
-         SimpleCollisionBox oldBB = player.boundingBox;
-         player.boundingBox = GetBoundingBox.getPlayerBoundingBox(player, position.getX(), position.getY(), position.getZ());
+
+@@ -189,7 +247,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+         Vector3d position = lastKnownGoodPosition.pos;
 @@ -416,5 +474,5 @@ public boolean shouldBlockMovement() {
      public boolean shouldBlockMovement() {
          // This is required to ensure protection from servers teleporting from CREATIVE to SURVIVAL
