@@ -500,7 +500,7 @@ jobs:
               "ReachA": "ReachA:\n    packet-silence-ticks: 12\n    maximum-ping-ms: 250\n    minimum-predicted-fall-speed: 0.12\n    flag-cooldown-ticks: 4",
               "ReachB": "ReachB:\n    hitbox-margin: 0.18\n    extra-reach-tolerance: 0.08\n    flag-cooldown-ticks: 3",
               "BackTrack": "BackTrack:\n    minimum-position-gap: 1.25\n    minimum-server-reach-excess: 0.75\n    maximum-client-reach-excess: 0.15\n    minimum-distance-gap: 0.75\n    hitbox-margin: 0.10\n    maximum-ping-ms: 180\n    required-attacks: 2\n    evidence-window-ticks: 6\n    flag-cooldown-ticks: 3",
-              "BackTrackA": "BackTrackA:\\n    minimum-server-movement: 0.35\\n    maximum-client-movement: 0.08\\n    minimum-position-gap: 0.65\\n    maximum-client-reach-excess: 0.15\\n    minimum-server-reach-excess: 0.40\\n    hitbox-margin: 0.10\\n    maximum-ping-ms: 180\\n    required-samples: 2\\n    evidence-window-ticks: 6\\n    flag-cooldown-ticks: 3",
+              "BackTrackA": "BackTrackA:\n    minimum-server-movement: 0.35\n    maximum-client-movement: 0.08\n    minimum-position-gap: 0.65\n    maximum-client-reach-excess: 0.15\n    minimum-server-reach-excess: 0.40\n    hitbox-margin: 0.10\n    maximum-ping-ms: 180\n    required-samples: 2\n    evidence-window-ticks: 6\n    flag-cooldown-ticks: 3",
               "AirStuckA": "AirStuckA:\n    packet-silence-ticks: 12\n    vertical-offset-threshold: 0.005\n    action-suppression-ticks: 18",
               "AirStuckB": "AirStuckB:\n    predicted-y-threshold: 0.10\n    maximum-actual-y: 0.035\n    minimum-offset: 0.0025\n    window: 8\n    required-samples: 6",
               "HighJumpA": "HighJumpA:\n    vertical-excess-threshold: 0.12",
