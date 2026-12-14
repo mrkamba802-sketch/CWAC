@@ -7,7 +7,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "100:100 [webhook]"
-      - "1:1 [proxy]"
+      - "100:100 [proxy]"
   GhostGround:
     remove-violations-after: 300
     checks:
@@ -16,7 +16,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "100:100 [webhook]"
-      - "1:1 [proxy]"
+      - "100:100 [proxy]"
   NoFall:
     remove-violations-after: 300
     checks:
@@ -27,7 +27,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "100:100 [webhook]"
-      - "1:1 [proxy]"
+      - "100:100 [proxy]"
   Timer:
     remove-violations-after: 300
     checks:
@@ -40,7 +40,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "100:100 [webhook]"
-      - "1:1 [proxy]"
+      - "100:100 [proxy]"
   Protocol:
     remove-violations-after: 300
     checks:
@@ -73,7 +73,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "40:40 [webhook]"
-      - "1:1 [proxy]"
+      - "40:40 [proxy]"
   PacketOrder:
     remove-violations-after: 300
     checks:
@@ -97,7 +97,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "40:40 [webhook]"
-      - "1:1 [proxy]"
+      - "40:40 [proxy]"
   BadOrder:
     remove-violations-after: 300
     checks:
@@ -114,7 +114,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "40:40 [webhook]"
-      - "1:1 [proxy]"
+      - "40:40 [proxy]"
   Sprint:
     remove-violations-after: 300
     checks:
@@ -129,7 +129,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   NoSlow:
     remove-violations-after: 300
     checks:
@@ -141,7 +141,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   AirStuck:
     remove-violations-after: 300
     checks:
@@ -153,7 +153,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   HighJump:
     remove-violations-after: 300
     checks:
@@ -162,7 +162,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   Scaffold:
     remove-violations-after: 300
     checks:
@@ -174,7 +174,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   NoWeb:
     remove-violations-after: 300
     checks:
@@ -184,7 +184,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   KillAura:
     remove-violations-after: 300
     checks:
@@ -196,7 +196,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   ChatPacket:
     remove-violations-after: 300
     checks:
@@ -208,7 +208,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   ElytraMove:
     remove-violations-after: 300
     checks:
@@ -225,7 +225,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   ComboAction:
     remove-violations-after: 300
     checks:
@@ -240,7 +240,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   Velocity:
     remove-violations-after: 300
     checks:
@@ -249,7 +249,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:20 [webhook]"
-      - "1:1 [proxy]"
+      - "20:20 [proxy]"
   Explosion:
     remove-violations-after: 300
     checks:
@@ -258,7 +258,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:20 [webhook]"
-      - "1:1 [proxy]"
+      - "20:20 [proxy]"
   TickDesync:
     remove-violations-after: 300
     checks:
@@ -267,7 +267,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "40:40 [webhook]"
-      - "1:1 [proxy]"
+      - "40:40 [proxy]"
   InvMove:
     remove-violations-after: 300
     checks:
@@ -283,7 +283,7 @@ Punishments:
       - "1:1 [alert]"
       - "10:10 [log]"
       - "20:20 [webhook]"
-      - "1:1 [proxy]"
+      - "20:20 [proxy]"
   AutoTotem:
     remove-violations-after: 300
     checks:
@@ -294,7 +294,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   AutoSwapC:
     remove-violations-after: 300
     checks:
@@ -303,7 +303,7 @@ Punishments:
       - "1:1 [alert]"
       - "10:10 [log]"
       - "20:20 [webhook]"
-      - "1:1 [proxy]"
+      - "20:20 [proxy]"
   GhostHandA:
     remove-violations-after: 300
     checks:
@@ -312,7 +312,7 @@ Punishments:
       - "1:1 [alert]"
       - "10:10 [log]"
       - "20:20 [webhook]"
-      - "1:1 [proxy]"
+      - "20:20 [proxy]"
   Reach:
     remove-violations-after: 300
     checks:
@@ -333,7 +333,7 @@ Punishments:
       - "1:1 [alert]"
       - "2:1 [log]"
       - "2:1 [webhook]"
-      - "1:1 [proxy]"
+      - "2:1 [proxy]"
   HitBox:
     remove-violations-after: 300
     checks:
@@ -342,7 +342,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "5:3 [webhook]"
-      - "1:1 [proxy]"
+      - "5:3 [proxy]"
   WallHit:
     remove-violations-after: 300
     checks:
@@ -351,7 +351,7 @@ Punishments:
       - "1:1 [alert]"
       - "10:5 [log]"
       - "10:5 [webhook]"
-      - "1:1 [proxy]"
+      - "10:5 [proxy]"
   MobRaytrace:
     remove-violations-after: 300
     checks:
@@ -360,7 +360,7 @@ Punishments:
       - "1:1 [alert]"
       - "15:10 [log]"
       - "15:10 [webhook]"
-      - "1:1 [proxy]"
+      - "15:10 [proxy]"
   Vehicle:
     remove-violations-after: 300
     checks:
@@ -374,7 +374,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   Baritone:
     remove-violations-after: 300
     checks:
@@ -385,7 +385,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   VoidClip:
     remove-violations-after: 300
     checks:
@@ -394,7 +394,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   Strafe:
     remove-violations-after: 300
     checks:
@@ -404,7 +404,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   Break:
     remove-violations-after: 300
     checks:
@@ -422,7 +422,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   Place:
     remove-violations-after: 300
     checks:
@@ -439,7 +439,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   MultiInteract:
     remove-violations-after: 300
     checks:
@@ -458,7 +458,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "40:40 [webhook]"
-      - "1:1 [proxy]"
+      - "40:40 [proxy]"
   Aim:
     remove-violations-after: 300
     checks:
@@ -481,7 +481,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   MorePacketsA:
     remove-violations-after: 300
     checks:
@@ -490,7 +490,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   Aura:
     remove-violations-after: 300
     checks:
@@ -501,7 +501,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   PacketExploit:
     remove-violations-after: 300
     checks:
@@ -511,7 +511,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   Phase:
     remove-violations-after: 300
     checks:
@@ -520,7 +520,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "100:100 [webhook]"
-      - "1:1 [proxy]"
+      - "100:100 [proxy]"
   TransactionOrder:
     remove-violations-after: 300
     checks:
@@ -529,7 +529,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "40:40 [webhook]"
-      - "1:1 [proxy]"
+      - "40:40 [proxy]"
   BlockReach:
     remove-violations-after: 300
     checks:
@@ -538,7 +538,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   AutoCrystalA:
     remove-violations-after: 300
     checks:
@@ -547,7 +547,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   CriticalsA:
     remove-violations-after: 300
     checks:
@@ -556,7 +556,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   TriggerBotA:
     remove-violations-after: 300
     checks:
@@ -565,7 +565,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   ChestStealerA:
     remove-violations-after: 300
     checks:
@@ -574,7 +574,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   AutoFishA:
     remove-violations-after: 300
     checks:
@@ -583,7 +583,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   BadDig:
     remove-violations-after: 300
     checks:
@@ -592,7 +592,7 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
   ElytraAim:
     remove-violations-after: 300
     checks:
@@ -602,4 +602,4 @@ Punishments:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "20:10 [webhook]"
-      - "1:1 [proxy]"
+      - "20:10 [proxy]"
