@@ -187,15 +187,15 @@ jobs:
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
               "import ac.grim.grimac.checks.impl.combat.AuraB;\nimport ac.grim.grimac.checks.impl.combat.KillAuraD;\nimport ac.grim.grimac.checks.impl.combat.CriticalsA;\nimport ac.grim.grimac.checks.impl.combat.TriggerBotA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimB;\nimport ac.grim.grimac.checks.impl.ronex.RonexAdvancedChecks;\nimport ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;",
-          replace_once(manager, "import ac.grim.grimac.checks.impl.combat.Reach;",
-              "import ac.grim.grimac.checks.impl.combat.Reach;\\nimport ac.grim.grimac.checks.impl.combat.ReachA;\\nimport ac.grim.grimac.checks.impl.combat.ReachB;\\nimport ac.grim.grimac.checks.impl.combat.BackTrack;\\nimport ac.grim.grimac.checks.impl.combat.BackTrackA;")
               "import ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;\nimport ac.grim.grimac.checks.impl.ronex.RonexNewChecks;")
+          replace_once(manager, "import ac.grim.grimac.checks.impl.combat.Reach;",
+              "import ac.grim.grimac.checks.impl.combat.Reach;\nimport ac.grim.grimac.checks.impl.combat.ReachA;\nimport ac.grim.grimac.checks.impl.combat.ReachB;\nimport ac.grim.grimac.checks.impl.combat.BackTrack;\nimport ac.grim.grimac.checks.impl.combat.BackTrackA;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.groundspoof.NoFall;",
               "import ac.grim.grimac.checks.impl.groundspoof.NoFall;\nimport ac.grim.grimac.checks.impl.groundspoof.NoFallA;\nimport ac.grim.grimac.checks.impl.groundspoof.NoFallB;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.movement.NoSlow;",
               "import ac.grim.grimac.checks.impl.movement.AirStuck;\nimport ac.grim.grimac.checks.impl.movement.AirStuckA;\nimport ac.grim.grimac.checks.impl.movement.AirStuckB;\nimport ac.grim.grimac.checks.impl.movement.AirStuckC;\nimport ac.grim.grimac.checks.impl.inventory.InventoryH;\nimport ac.grim.grimac.checks.impl.movement.HighJumpA;\nimport ac.grim.grimac.checks.impl.movement.NoSlow;\nimport ac.grim.grimac.checks.impl.movement.StrafeA;\nimport ac.grim.grimac.checks.impl.movement.StrafeB;\nimport ac.grim.grimac.checks.impl.movement.VoidClip;\nimport ac.grim.grimac.checks.impl.movement.NoSlowA;\nimport ac.grim.grimac.checks.impl.movement.NoSlowB;\nimport ac.grim.grimac.checks.impl.movement.NoSlowC;\nimport ac.grim.grimac.checks.impl.movement.NoWebA;\nimport ac.grim.grimac.checks.impl.movement.NoWebB;")
           replace_once(manager, ".put(Reach.class, new Reach(player))",
-               ".put(Reach.class, new Reach(player))\\n                .put(ReachA.class, new ReachA(player))\\n                .put(ReachB.class, new ReachB(player))\\n                .put(BackTrack.class, new BackTrack(player))\\n                .put(BackTrackA.class, new BackTrackA(player))\\n                .put(KillAuraA.class, new KillAuraA(player))\\n                .put(KillAuraB.class, new KillAuraB(player))\\n                .put(KillAuraC.class, new KillAuraC(player))")
+               ".put(Reach.class, new Reach(player))\n                .put(ReachA.class, new ReachA(player))\n                .put(ReachB.class, new ReachB(player))\n                .put(BackTrack.class, new BackTrack(player))\n                .put(BackTrackA.class, new BackTrackA(player))\n                .put(KillAuraA.class, new KillAuraA(player))\n                .put(KillAuraB.class, new KillAuraB(player))\n                .put(KillAuraC.class, new KillAuraC(player))")
           replace_once(manager, ".put(NoFall.class, new NoFall(player))",
               ".put(NoFall.class, new NoFall(player))\n                .put(NoFallA.class, new NoFallA(player))\n                .put(NoFallB.class, new NoFallB(player))")
           replace_once(manager, ".put(AimProcessor.class, new AimProcessor(player))",
@@ -497,9 +497,9 @@ jobs:
               "NoWebA": "NoWebA:\n    threshold: 0.0005",
               "NoWebB": "NoWebB:\n    threshold: 0.0003",
               "AirStuck": "AirStuck:\n    threshold: 0.03",
-              "ReachA": "ReachA:\\n    packet-silence-ticks: 12\\n    maximum-ping-ms: 250\\n    minimum-predicted-fall-speed: 0.12\\n    flag-cooldown-ticks: 4",
-              "ReachB": "ReachB:\\n    hitbox-margin: 0.18\\n    extra-reach-tolerance: 0.08\\n    flag-cooldown-ticks: 3",
-              "BackTrack": "BackTrack:\\n    minimum-position-gap: 1.25\\n    minimum-server-reach-excess: 0.75\\n    maximum-client-reach-excess: 0.15\\n    minimum-distance-gap: 0.75\\n    hitbox-margin: 0.10\\n    maximum-ping-ms: 180\\n    required-attacks: 2\\n    evidence-window-ticks: 6\\n    flag-cooldown-ticks: 3",
+              "ReachA": "ReachA:\n    packet-silence-ticks: 12\n    maximum-ping-ms: 250\n    minimum-predicted-fall-speed: 0.12\n    flag-cooldown-ticks: 4",
+              "ReachB": "ReachB:\n    hitbox-margin: 0.18\n    extra-reach-tolerance: 0.08\n    flag-cooldown-ticks: 3",
+              "BackTrack": "BackTrack:\n    minimum-position-gap: 1.25\n    minimum-server-reach-excess: 0.75\n    maximum-client-reach-excess: 0.15\n    minimum-distance-gap: 0.75\n    hitbox-margin: 0.10\n    maximum-ping-ms: 180\n    required-attacks: 2\n    evidence-window-ticks: 6\n    flag-cooldown-ticks: 3",
               "BackTrackA": "BackTrackA:\\n    minimum-server-movement: 0.35\\n    maximum-client-movement: 0.08\\n    minimum-position-gap: 0.65\\n    maximum-client-reach-excess: 0.15\\n    minimum-server-reach-excess: 0.40\\n    hitbox-margin: 0.10\\n    maximum-ping-ms: 180\\n    required-samples: 2\\n    evidence-window-ticks: 6\\n    flag-cooldown-ticks: 3",
               "AirStuckA": "AirStuckA:\n    packet-silence-ticks: 12\n    vertical-offset-threshold: 0.005\n    action-suppression-ticks: 18",
               "AirStuckB": "AirStuckB:\n    predicted-y-threshold: 0.10\n    maximum-actual-y: 0.035\n    minimum-offset: 0.0025\n    window: 8\n    required-samples: 6",
@@ -653,10 +653,10 @@ jobs:
             ac/grim/grimac/checks/impl/groundspoof/NoFallA.class \
             ac/grim/grimac/checks/impl/groundspoof/NoFallB.class \
             ac/grim/grimac/checks/impl/groundspoof/NoFallDamage.class \
-            ac/grim/grimac/checks/impl/combat/ReachA.class \\
-            ac/grim/grimac/checks/impl/combat/ReachB.class \\
-            ac/grim/grimac/checks/impl/combat/BackTrack.class \\
-            ac/grim/grimac/checks/impl/combat/BackTrackA.class \\
+            ac/grim/grimac/checks/impl/combat/ReachA.class \
+            ac/grim/grimac/checks/impl/combat/ReachB.class \
+            ac/grim/grimac/checks/impl/combat/BackTrack.class \
+            ac/grim/grimac/checks/impl/combat/BackTrackA.class \
             ac/grim/grimac/checks/impl/inventory/InventoryH.class \
             ac/grim/grimac/checks/impl/movement/AirStuckA.class \
             ac/grim/grimac/checks/impl/movement/AirStuckB.class \
