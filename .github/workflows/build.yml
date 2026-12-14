@@ -227,10 +227,10 @@ jobs:
           punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
           replace_once(punishment_manager,
               "    private String proxyAlertString = \"\";",
-              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(5L);\n    private long lastAlertSentNanos = Long.MIN_VALUE;")
+              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(2L);\n    private long lastAlertSentNanos = Long.MIN_VALUE;")
           replace_once(punishment_manager,
               "        testMode = config.getBooleanElse(\"test-mode\", false);",
-              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(0L, config.getLongElse(\"alert-cooldown\", 5L)));\n        lastAlertSentNanos = Long.MIN_VALUE;")
+              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(0L, config.getLongElse(\"alert-cooldown\", 2L)));\n        lastAlertSentNanos = Long.MIN_VALUE;")
           replace_once(punishment_manager,
               "                        if (shouldRun) {\n                            String renderedVerbose = safeGet(verbose);",
               "                        if (shouldRun) {\n                            long alertTime = System.nanoTime();\n                            if (command.command.equals(\"[alert]\") && alertCooldownNanos > 0L\n                                    && lastAlertSentNanos != Long.MIN_VALUE\n                                    && alertTime - lastAlertSentNanos < alertCooldownNanos) {\n                                continue;\n                            }\n                            String renderedVerbose = safeGet(verbose);")
@@ -286,6 +286,18 @@ jobs:
               }
 
               static String ensureCustomCheckPunishmentGroups(String configString) {
+                  // Configuralize resolves keys case-sensitively. Normalize legacy
+                  // lowercase/mixed-case root headers before PunishmentManager reads "Punishments".
+                  if (configString.startsWith("\uFEFF")) configString = configString.substring(1);
+                  Matcher punishmentRoot = Pattern.compile(
+                          "(?im)^([ \\t]*)punishments:([ \\t]*(?:#.*)?)$").matcher(configString);
+                  if (punishmentRoot.find()) {
+                      String normalizedHeader = punishmentRoot.group(1) + "Punishments:" + punishmentRoot.group(2);
+                      if (!punishmentRoot.group().equals(normalizedHeader)) {
+                          configString = punishmentRoot.replaceFirst(Matcher.quoteReplacement(normalizedHeader));
+                      }
+                  }
+
                   // Preserve enabled checks for users upgrading from the old names.
                   configString = configString.replace("GroundSpoof", "GhostGround")
                           .replace("Hitboxes", "HitBox")
@@ -720,9 +732,9 @@ jobs:
                   "# Минимальный интервал в секундах между обычными алертами по одному игроку.\n"
               )
               if re.search(r"(?m)^alert-cooldown\s*:", config_text):
-                  config_text = re.sub(r"(?m)^alert-cooldown\s*:\s*.*$", "alert-cooldown: 5", config_text, count=1)
+                  config_text = re.sub(r"(?m)^alert-cooldown\s*:\s*.*$", "alert-cooldown: 2", config_text, count=1)
               else:
-                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 5\n\nalerts:", config_text, count=1)
+                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 2\n\nalerts:", config_text, count=1)
                   if inserted != 1:
                       raise SystemExit(f"Could not add alert-cooldown to {config_path}")
 
@@ -1152,10 +1164,10 @@ jobs:
           punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
           replace_once(punishment_manager,
               "    private String proxyAlertString = \"\";",
-              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(5L);\n    private long lastAlertSentNanos = Long.MIN_VALUE;")
+              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(2L);\n    private long lastAlertSentNanos = Long.MIN_VALUE;")
           replace_once(punishment_manager,
               "        testMode = config.getBooleanElse(\"test-mode\", false);",
-              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(0L, config.getLongElse(\"alert-cooldown\", 5L)));\n        lastAlertSentNanos = Long.MIN_VALUE;")
+              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(0L, config.getLongElse(\"alert-cooldown\", 2L)));\n        lastAlertSentNanos = Long.MIN_VALUE;")
           replace_once(punishment_manager,
               "                        if (shouldRun) {\n                            String renderedVerbose = safeGet(verbose);",
               "                        if (shouldRun) {\n                            long alertTime = System.nanoTime();\n                            if (command.command.equals(\"[alert]\") && alertCooldownNanos > 0L\n                                    && lastAlertSentNanos != Long.MIN_VALUE\n                                    && alertTime - lastAlertSentNanos < alertCooldownNanos) {\n                                continue;\n                            }\n                            String renderedVerbose = safeGet(verbose);")
@@ -1211,6 +1223,18 @@ jobs:
               }
 
               static String ensureCustomCheckPunishmentGroups(String configString) {
+                  // Configuralize resolves keys case-sensitively. Normalize legacy
+                  // lowercase/mixed-case root headers before PunishmentManager reads "Punishments".
+                  if (configString.startsWith("\uFEFF")) configString = configString.substring(1);
+                  Matcher punishmentRoot = Pattern.compile(
+                          "(?im)^([ \\t]*)punishments:([ \\t]*(?:#.*)?)$").matcher(configString);
+                  if (punishmentRoot.find()) {
+                      String normalizedHeader = punishmentRoot.group(1) + "Punishments:" + punishmentRoot.group(2);
+                      if (!punishmentRoot.group().equals(normalizedHeader)) {
+                          configString = punishmentRoot.replaceFirst(Matcher.quoteReplacement(normalizedHeader));
+                      }
+                  }
+
                   // Preserve enabled checks for users upgrading from the old names.
                   configString = configString.replace("GroundSpoof", "GhostGround")
                           .replace("Hitboxes", "HitBox")
@@ -1645,9 +1669,9 @@ jobs:
                   "# Минимальный интервал в секундах между обычными алертами по одному игроку.\n"
               )
               if re.search(r"(?m)^alert-cooldown\s*:", config_text):
-                  config_text = re.sub(r"(?m)^alert-cooldown\s*:\s*.*$", "alert-cooldown: 5", config_text, count=1)
+                  config_text = re.sub(r"(?m)^alert-cooldown\s*:\s*.*$", "alert-cooldown: 2", config_text, count=1)
               else:
-                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 5\n\nalerts:", config_text, count=1)
+                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 2\n\nalerts:", config_text, count=1)
                   if inserted != 1:
                       raise SystemExit(f"Could not add alert-cooldown to {config_path}")
 
@@ -2077,10 +2101,10 @@ jobs:
           punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
           replace_once(punishment_manager,
               "    private String proxyAlertString = \"\";",
-              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(5L);\n    private long lastAlertSentNanos = Long.MIN_VALUE;")
+              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(2L);\n    private long lastAlertSentNanos = Long.MIN_VALUE;")
           replace_once(punishment_manager,
               "        testMode = config.getBooleanElse(\"test-mode\", false);",
-              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(0L, config.getLongElse(\"alert-cooldown\", 5L)));\n        lastAlertSentNanos = Long.MIN_VALUE;")
+              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(0L, config.getLongElse(\"alert-cooldown\", 2L)));\n        lastAlertSentNanos = Long.MIN_VALUE;")
           replace_once(punishment_manager,
               "                        if (shouldRun) {\n                            String renderedVerbose = safeGet(verbose);",
               "                        if (shouldRun) {\n                            long alertTime = System.nanoTime();\n                            if (command.command.equals(\"[alert]\") && alertCooldownNanos > 0L\n                                    && lastAlertSentNanos != Long.MIN_VALUE\n                                    && alertTime - lastAlertSentNanos < alertCooldownNanos) {\n                                continue;\n                            }\n                            String renderedVerbose = safeGet(verbose);")
@@ -2136,6 +2160,18 @@ jobs:
               }
 
               static String ensureCustomCheckPunishmentGroups(String configString) {
+                  // Configuralize resolves keys case-sensitively. Normalize legacy
+                  // lowercase/mixed-case root headers before PunishmentManager reads "Punishments".
+                  if (configString.startsWith("\uFEFF")) configString = configString.substring(1);
+                  Matcher punishmentRoot = Pattern.compile(
+                          "(?im)^([ \\t]*)punishments:([ \\t]*(?:#.*)?)$").matcher(configString);
+                  if (punishmentRoot.find()) {
+                      String normalizedHeader = punishmentRoot.group(1) + "Punishments:" + punishmentRoot.group(2);
+                      if (!punishmentRoot.group().equals(normalizedHeader)) {
+                          configString = punishmentRoot.replaceFirst(Matcher.quoteReplacement(normalizedHeader));
+                      }
+                  }
+
                   // Preserve enabled checks for users upgrading from the old names.
                   configString = configString.replace("GroundSpoof", "GhostGround")
                           .replace("Hitboxes", "HitBox")
@@ -2570,9 +2606,9 @@ jobs:
                   "# Минимальный интервал в секундах между обычными алертами по одному игроку.\n"
               )
               if re.search(r"(?m)^alert-cooldown\s*:", config_text):
-                  config_text = re.sub(r"(?m)^alert-cooldown\s*:\s*.*$", "alert-cooldown: 5", config_text, count=1)
+                  config_text = re.sub(r"(?m)^alert-cooldown\s*:\s*.*$", "alert-cooldown: 2", config_text, count=1)
               else:
-                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 5\n\nalerts:", config_text, count=1)
+                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 2\n\nalerts:", config_text, count=1)
                   if inserted != 1:
                       raise SystemExit(f"Could not add alert-cooldown to {config_path}")
 
