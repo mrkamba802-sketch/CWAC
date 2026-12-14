@@ -73,9 +73,9 @@ public class ReachB extends Check implements PacketReceiveListener {
 
     @Override
     public void onReload(@NotNull ConfigManager config) {
-        hitboxMargin = Math.max(0.05, config.getDoubleElse(getConfigName() + ".hitbox-margin", 0.18));
+        hitboxMargin = Math.max(0.05, config.getDoubleElse("Reach.B.hitbox-margin", config.getDoubleElse(getConfigName() + ".hitbox-margin", 0.18)));
         extraReachTolerance = Math.max(0.0,
-                config.getDoubleElse(getConfigName() + ".extra-reach-tolerance", 0.08));
-        flagCooldownTicks = Math.max(1, config.getIntElse(getConfigName() + ".flag-cooldown-ticks", 3));
+                config.getDoubleElse("Reach.B.extra-reach-tolerance", config.getDoubleElse(getConfigName() + ".extra-reach-tolerance", 0.08)));
+        flagCooldownTicks = Math.max(1, config.getIntElse("Reach.B.flag-cooldown-ticks", config.getIntElse(getConfigName() + ".flag-cooldown-ticks", 3)));
     }
 }
