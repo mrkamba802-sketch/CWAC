@@ -68,15 +68,17 @@ public class BackTrack extends Check implements PacketReceiveListener {
             return;
         }
 
-        if (shouldModifyPackets()) {
-            event.setCancelled(true);
-            player.onPacketCancel();
-        }
-
         Evidence previous = evidenceByTarget.get(entityId);
         int count = previous != null && now - previous.lastTick() <= evidenceWindowTicks
                 ? previous.count() + 1 : 1;
         evidenceByTarget.put(entityId, new Evidence(count, now));
+
+        // Do not cancel a single unusual hit (for example, immediately after a legitimate teleport).
+        // Require repeated stale-position attacks before modifying packets.
+        if (count >= requiredAttacks && shouldModifyPackets()) {
+            event.setCancelled(true);
+            player.onPacketCancel();
+        }
 
         if (evidenceByTarget.size() > 256) {
             evidenceByTarget.entrySet().removeIf(entry -> now - entry.getValue().lastTick() > evidenceWindowTicks);
