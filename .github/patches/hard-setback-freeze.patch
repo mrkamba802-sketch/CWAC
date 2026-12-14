@@ -44,7 +44,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
  
      public SetbackTeleportUtil(GrimPlayer player) {
          super(player);
-@@ -120,6 +127,57 @@ public boolean executeViolationSetback() {
+@@ -120,7 +127,58 @@ public boolean executeViolationSetback() {
          return true;
      }
  
