@@ -748,9 +748,9 @@ jobs:
                   config_lines[parent_end:parent_end] = [""] + nested_lines
 
               for source_name, parent_name, child_name in (
-                  ("ReachA", "Reach", "A"),
-                  ("ReachB", "Reach", "B"),
-                  ("BackTrackA", "BackTrack", "A"),
+                  ("ReachA", "Reach", "ReachA"),
+                  ("ReachB", "Reach", "ReachB"),
+                  ("BackTrackA", "BackTrack", "BackTrackA"),
               ):
                   body = take_top_level_section(source_name)
                   if body is None:
