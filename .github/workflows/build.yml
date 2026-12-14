@@ -519,18 +519,6 @@ jobs:
 
           setback = root / "common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java"
           replace_once(setback,
-              "        Vector3dm clientVel = lastKnownGoodPosition.vector.clone();",
-              "        boolean hardMovementSetback = !isResync && simulateNextTickPosition;\n        Vector3dm clientVel = lastKnownGoodPosition.vector.clone();\n        if (hardMovementSetback) {\n            clientVel.setX(0.0D);\n            clientVel.setY(0.0D);\n            clientVel.setZ(0.0D);\n        }")
-          replace_once(setback,
-              "        if (futureKb.first() != null && !futureKb.first().isSetback) {",
-              "        if (!hardMovementSetback && futureKb.first() != null && !futureKb.first().isSetback) {")
-          replace_once(setback,
-              "        if (futureExplosion != null && (futureKb.first() == null",
-              "        if (!hardMovementSetback && futureExplosion != null && (futureKb.first() == null")
-          replace_once(setback,
-              "        Vector3d position = lastKnownGoodPosition.pos;",
-              "        Vector3d position = lastKnownGoodPosition.pos;\n        if (hardMovementSetback) {\n            double nudgeX = Math.abs(player.actualMovement.getX()) > 1.0E-6\n                    ? -Math.signum(player.actualMovement.getX()) * 0.001D : 0.001D;\n            double nudgeZ = Math.abs(player.actualMovement.getZ()) > 1.0E-6\n                    ? -Math.signum(player.actualMovement.getZ()) * 0.001D : 0.0D;\n            position = position.withX(position.getX() + nudgeX).withZ(position.getZ() + nudgeZ);\n        }")
-          replace_once(setback,
               "import java.util.ArrayList;",
               "import java.util.ArrayDeque;\nimport java.util.ArrayList;")
           replace_once(setback,
