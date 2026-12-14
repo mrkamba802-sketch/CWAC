@@ -400,9 +400,9 @@ jobs:
                   Matcher nextEntry = Pattern.compile("(?m)^    [A-Za-z0-9_-]+:[ \\t]*$").matcher(selected);
                   if (nextEntry.find(checksHeader.end())) checksEnd = nextEntry.start();
 
-                  StringBuilder checksBlock = new StringBuilder("    checks:\\n");
+                  StringBuilder checksBlock = new StringBuilder("    checks:\n");
                   for (String checkName : mergedChecks) {
-                      checksBlock.append("      - \\\"").append(checkName).append("\\\"\\n");
+                      checksBlock.append("      - \"").append(checkName).append("\"\n");
                   }
                   String merged = selected.substring(0, checksHeader.start())
                           + checksBlock
@@ -633,10 +633,10 @@ jobs:
                   if lang == "en" else
                   "# Минимальный интервал в секундах между обычными алертами по одному игроку.\n"
               )
-              if re.search(r"(?m)^alert-cooldown\\s*:", config_text):
-                  config_text = re.sub(r"(?m)^alert-cooldown\\s*:\\s*.*$", "alert-cooldown: 5", config_text, count=1)
+              if re.search(r"(?m)^alert-cooldown\s*:", config_text):
+                  config_text = re.sub(r"(?m)^alert-cooldown\s*:\s*.*$", "alert-cooldown: 5", config_text, count=1)
               else:
-                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 5\\n\\nalerts:", config_text, count=1)
+                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 5\n\nalerts:", config_text, count=1)
                   if inserted != 1:
                       raise SystemExit(f"Could not add alert-cooldown to {config_path}")
               config_text = re.sub(r"(?m)^Simulation:", "Prediction:", config_text, count=1)
