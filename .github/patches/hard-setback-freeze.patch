@@ -29,7 +29,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
      @Getter
      private SetBackData requiredSetBack = null;
      private long lastWorldResync = 0;
-+    private static final long HARD_FREEZE_DURATION_NANOS = 5_000_000_000L;
++    private static final long HARD_FREEZE_DURATION_NANOS = 2_000_000_000L;
 +    private static final double HARD_FREEZE_MOVEMENT_EPSILON = 0.001;
 +    private volatile long hardFreezeUntilNanos;
 +    private volatile Vector3d hardFreezePosition;
@@ -44,7 +44,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
  
 +    /**
 +     * Hard setback used after a check crosses its setback VL. The player is
-+     * pinned to the last known-good position for five seconds.
++     * pinned to the last known-good position for two seconds.
 +     */
 +    public boolean executeViolationSetback(Check source) {
 +        if (isExempt()) return false;
