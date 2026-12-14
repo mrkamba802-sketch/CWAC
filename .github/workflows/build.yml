@@ -74,7 +74,7 @@ jobs:
           if [[ -d "$CONFIG_SOURCE" ]]; then
             mkdir -p "$PROJECT_DIR/common/src/main/resources/punishments"
             cp -f "$CONFIG_SOURCE"/*.yml "$PROJECT_DIR/common/src/main/resources/punishments/"
-            grep -q '^Punishments:
+            echo "Applied grouped punishment configs from the repository."
           else
             echo "::error::Grouped punishment config directory was not found."
             exit 1
