@@ -357,9 +357,6 @@ jobs:
                   return result;
               }
 
-              private static boolean hasPunishmentsRoot(String configString) {
-                  return Pattern.compile("(?m)^Punishments:[ \\t]*$").matcher(configString).find();
-              }
 
               private static String extractAuraPunishmentGroup(String configString, String groupName) {
                   Pattern header = Pattern.compile("(?m)^  " + Pattern.quote(groupName) + ":\\s*$");
