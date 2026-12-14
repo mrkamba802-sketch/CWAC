@@ -188,8 +188,6 @@ jobs:
               "import ac.grim.grimac.checks.impl.combat.AuraB;\nimport ac.grim.grimac.checks.impl.combat.KillAuraD;\nimport ac.grim.grimac.checks.impl.combat.CriticalsA;\nimport ac.grim.grimac.checks.impl.combat.TriggerBotA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimB;\nimport ac.grim.grimac.checks.impl.ronex.RonexAdvancedChecks;\nimport ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;",
               "import ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;\nimport ac.grim.grimac.checks.impl.ronex.RonexNewChecks;")
-          replace_once(manager, "import ac.grim.grimac.checks.impl.combat.Reach;",
-              "import ac.grim.grimac.checks.impl.combat.Reach;\nimport ac.grim.grimac.checks.impl.combat.ReachA;\nimport ac.grim.grimac.checks.impl.combat.ReachB;\nimport ac.grim.grimac.checks.impl.combat.BackTrack;\nimport ac.grim.grimac.checks.impl.combat.BackTrackA;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.groundspoof.NoFall;",
               "import ac.grim.grimac.checks.impl.groundspoof.NoFall;\nimport ac.grim.grimac.checks.impl.groundspoof.NoFallA;\nimport ac.grim.grimac.checks.impl.groundspoof.NoFallB;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.movement.NoSlow;",
