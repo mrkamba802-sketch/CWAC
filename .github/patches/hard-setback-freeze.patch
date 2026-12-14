@@ -1,7 +1,7 @@
 diff --git a/common/src/main/java/ac/grim/grimac/checks/Check.java b/common/src/main/java/ac/grim/grimac/checks/Check.java
 --- a/common/src/main/java/ac/grim/grimac/checks/Check.java
 +++ b/common/src/main/java/ac/grim/grimac/checks/Check.java
-@@ -246,7 +246,7 @@ public boolean setbackIfAboveSetbackVL() {
+@@ -246,6 +246,6 @@ public boolean setbackIfAboveSetbackVL() {
      public boolean setbackIfAboveSetbackVL() {
          if (shouldSetback()) {
 -            return player.getSetbackTeleportUtil().executeViolationSetback();
@@ -20,7 +20,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
  import ac.grim.grimac.checks.GrimProcessor;
  import ac.grim.grimac.checks.impl.badpackets.BadPacketsN;
  import ac.grim.grimac.checks.type.PostPredictionListener;
-@@ -68,6 +69,11 @@ public class SetbackTeleportUtil extends GrimProcessor implements PostPredictionListener {
+@@ -68,6 +69,12 @@ public class SetbackTeleportUtil extends GrimProcessor implements PostPredictionListener {
      @Getter
      private SetBackData requiredSetBack = null;
      private long lastWorldResync = 0;
@@ -33,7 +33,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
  
      public SetbackTeleportUtil(GrimPlayer player) {
          super(player);
-@@ -120,6 +126,44 @@ public boolean executeViolationSetback() {
+@@ -120,6 +127,57 @@ public boolean executeViolationSetback() {
          return true;
      }
  
@@ -91,7 +91,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
      private boolean isExempt() {
          // Not exempting spectators here because timer check for spectators is actually valid.
          // Player hasn't spawned yet
-@@ -169,7 +213,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+@@ -169,7 +227,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
              lastWorldResync = System.currentTimeMillis();
          }
  
@@ -100,7 +100,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
  
          Pair<VelocityData, Vector3dm> futureKb = player.checkManager.getKnockbackHandler().getFutureKnockback();
          VelocityData futureExplosion = player.checkManager.getExplosionHandler().getFutureExplosion();
-@@ -186,7 +230,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+@@ -186,7 +244,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
              clientVel.add(futureExplosion.vector);
          }
  
@@ -109,7 +109,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
  
          SimpleCollisionBox oldBB = player.boundingBox;
          player.boundingBox = GetBoundingBox.getPlayerBoundingBox(player, position.getX(), position.getY(), position.getZ());
-@@ -413,7 +457,7 @@ public boolean shouldBlockMovement() {
+@@ -416,5 +474,5 @@ public boolean shouldBlockMovement() {
      public boolean shouldBlockMovement() {
          // This is required to ensure protection from servers teleporting from CREATIVE to SURVIVAL
          // I should likely refactor
