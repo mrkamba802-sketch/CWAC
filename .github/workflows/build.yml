@@ -232,7 +232,7 @@ jobs:
               "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(2L);\n    private final Map<String, Long> lastAlertSentNanosByCheck = new ConcurrentHashMap<>();")
           replace_once(punishment_manager,
               "        testMode = config.getBooleanElse(\"test-mode\", false);",
-              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(0L, config.getLongElse(\"alert-cooldown\", 2L)));\n        lastAlertSentNanosByCheck.clear();")
+              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(2L, config.getLongElse(\"alert-cooldown\", 2L)));\n        lastAlertSentNanosByCheck.clear();")
           replace_once(punishment_manager,
               "                        if (shouldRun) {\n                            String renderedVerbose = safeGet(verbose);",
               "                        if (shouldRun) {\n                            long alertTime = System.nanoTime();\n                            long lastAlertSent = lastAlertSentNanosByCheck.getOrDefault(check.getStableKey(), Long.MIN_VALUE);\n                            if (command.command.equals(\"[alert]\") && alertCooldownNanos > 0L\n                                    && lastAlertSent != Long.MIN_VALUE\n                                    && alertTime - lastAlertSent < alertCooldownNanos) {\n                                continue;\n                            }\n                            String renderedVerbose = safeGet(verbose);")
