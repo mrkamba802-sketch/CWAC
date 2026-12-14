@@ -85,10 +85,10 @@ public class ReachA extends Check implements PacketReceiveListener {
 
     @Override
     public void onReload(@NotNull ConfigManager config) {
-        packetSilenceTicks = Math.max(8, config.getIntElse(getConfigName() + ".packet-silence-ticks", 12));
-        maximumPing = Math.max(100, config.getIntElse(getConfigName() + ".maximum-ping-ms", 250));
+        packetSilenceTicks = Math.max(8, config.getIntElse("Reach.A.packet-silence-ticks", config.getIntElse(getConfigName() + ".packet-silence-ticks", 12)));
+        maximumPing = Math.max(100, config.getIntElse("Reach.A.maximum-ping-ms", config.getIntElse(getConfigName() + ".maximum-ping-ms", 250)));
         minimumPredictedFallSpeed = Math.max(0.06,
-                config.getDoubleElse(getConfigName() + ".minimum-predicted-fall-speed", 0.12));
-        flagCooldownTicks = Math.max(1, config.getIntElse(getConfigName() + ".flag-cooldown-ticks", 4));
+                config.getDoubleElse("Reach.A.minimum-predicted-fall-speed", config.getDoubleElse(getConfigName() + ".minimum-predicted-fall-speed", 0.12)));
+        flagCooldownTicks = Math.max(1, config.getIntElse("Reach.A.flag-cooldown-ticks", config.getIntElse(getConfigName() + ".flag-cooldown-ticks", 4)));
     }
 }
