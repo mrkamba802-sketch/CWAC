@@ -225,21 +225,20 @@ jobs:
               ".put(FastBreak.class, new FastBreak(player))\n                .put(RonexExtraChecks.BadDig.class, new RonexExtraChecks.BadDig(player))")
 
           punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
-          replace_once(punishment_manager, "import java.util.concurrent.TimeUnit;",
-              "import java.util.concurrent.ConcurrentHashMap;\nimport java.util.concurrent.TimeUnit;")
           replace_once(punishment_manager,
               "    private String proxyAlertString = \"\";",
-              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(2L);\n    private final Map<String, Long> lastAlertSentNanosByCheck = new ConcurrentHashMap<>();")
+              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(2L);\n    private long lastAlertSentNanos = Long.MIN_VALUE;\n    private final Deque<Runnable> pendingAlertSends = new ArrayDeque<>();\n    private boolean alertSendScheduled;")
           replace_once(punishment_manager,
               "        testMode = config.getBooleanElse(\"test-mode\", false);",
-              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(2L, config.getLongElse(\"alert-cooldown\", 2L)));\n        lastAlertSentNanosByCheck.clear();")
-          replace_once(punishment_manager,
-              "                        if (shouldRun) {\n                            String renderedVerbose = safeGet(verbose);",
-              "                        if (shouldRun) {\n                            long alertTime = System.nanoTime();\n                            long lastAlertSent = lastAlertSentNanosByCheck.getOrDefault(check.getStableKey(), Long.MIN_VALUE);\n                            if (command.command.equals(\"[alert]\") && alertCooldownNanos > 0L\n                                    && lastAlertSent != Long.MIN_VALUE\n                                    && alertTime - lastAlertSent < alertCooldownNanos) {\n                                continue;\n                            }\n                            String renderedVerbose = safeGet(verbose);")
+              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(2L, config.getLongElse(\"alert-cooldown\", 2L)));")
+
           replace_once(punishment_manager,
               "                                        GrimAPI.INSTANCE.getAlertManager().sendAlert(message, verboseListeners);\n                                    }\n                                }",
-              "                                        GrimAPI.INSTANCE.getAlertManager().sendAlert(message, verboseListeners);\n                                    }\n                                    lastAlertSentNanosByCheck.put(check.getStableKey(), alertTime);\n                                }")
+              "                                        var alertListeners = verboseListeners;\n                                        dispatchOrQueueAlert(() -> GrimAPI.INSTANCE.getAlertManager().sendAlert(message, alertListeners));\n                                    }\n                                }")
 
+          replace_once(punishment_manager,
+              "    private static String safeGet(Supplier<String> supplier) {",
+              "    private void dispatchOrQueueAlert(Runnable alert) {\n        boolean sendImmediately = false;\n        synchronized (this) {\n            long now = System.nanoTime();\n            boolean cooldownElapsed = lastAlertSentNanos == Long.MIN_VALUE\n                    || now - lastAlertSentNanos >= alertCooldownNanos;\n            if (pendingAlertSends.isEmpty() && cooldownElapsed) {\n                lastAlertSentNanos = now;\n                sendImmediately = true;\n            } else {\n                pendingAlertSends.addLast(alert);\n                scheduleNextQueuedAlert();\n            }\n        }\n        if (sendImmediately) alert.run();\n    }\n\n    private void scheduleNextQueuedAlert() {\n        if (alertSendScheduled || pendingAlertSends.isEmpty()) return;\n        long now = System.nanoTime();\n        long remainingNanos = lastAlertSentNanos == Long.MIN_VALUE ? 0L\n                : Math.max(0L, alertCooldownNanos - (now - lastAlertSentNanos));\n        long delayTicks = Math.max(1L, (remainingNanos + 50_000_000L - 1L) / 50_000_000L);\n        alertSendScheduled = true;\n        GrimAPI.INSTANCE.getScheduler().getGlobalRegionScheduler().runDelayed(\n                GrimAPI.INSTANCE.getGrimPlugin(), this::sendNextQueuedAlert, delayTicks);\n    }\n\n    private void sendNextQueuedAlert() {\n        Runnable alert;\n        synchronized (this) {\n            alertSendScheduled = false;\n            alert = pendingAlertSends.pollFirst();\n            if (alert == null) return;\n            lastAlertSentNanos = System.nanoTime();\n        }\n        try {\n            alert.run();\n        } finally {\n            synchronized (this) {\n                scheduleNextQueuedAlert();\n            }\n        }\n    }\n\n    private static String safeGet(Supplier<String> supplier) {")
           # Exact CWAC alert format requested for both local and proxy broadcasts.
           alert_template = "&bCWAC &8—> &cЧИТЕР: &f%player% &8| &b%check_name% &8| &7VL: &b%vl%."
           punishment_text = punishment_manager.read_text(encoding="utf-8")
