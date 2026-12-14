@@ -38,7 +38,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
  
      public SetbackTeleportUtil(GrimPlayer player) {
          super(player);
-@@ -120,7 +127,59 @@ public boolean executeViolationSetback() {
+@@ -120,7 +127,60 @@ public boolean executeViolationSetback() {
          return true;
      }
  
@@ -72,16 +72,16 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 +    }
 +
 +    /**
-+     * Cancels every position update while frozen. A displacement of 0.001
-+     * more than 0.001 blocks is counted as another violation and immediately resynced.
++     * Keeps the player within a 0.001-block radius of the setback anchor.
++     * Position updates beyond that tolerance are flagged and rolled back.
 +     */
-+    public void handleHardFreezeMovementAttempt(Vector3d attemptedPosition) {
-+        if (!isHardFrozen() || hardFreezePosition == null || attemptedPosition == null) return;
++    public boolean allowHardFreezeMovementWithinTolerance(Vector3d attemptedPosition) {
++        if (!isHardFrozen() || hardFreezePosition == null || attemptedPosition == null) return true;
 +        double dx = attemptedPosition.getX() - hardFreezePosition.getX();
 +        double dy = attemptedPosition.getY() - hardFreezePosition.getY();
 +        double dz = attemptedPosition.getZ() - hardFreezePosition.getZ();
 +        double distanceSquared = dx * dx + dy * dy + dz * dz;
-+        if (distanceSquared <= HARD_FREEZE_MOVEMENT_EPSILON * HARD_FREEZE_MOVEMENT_EPSILON) return;
++        if (distanceSquared <= HARD_FREEZE_MOVEMENT_EPSILON * HARD_FREEZE_MOVEMENT_EPSILON) return true;
 +
 +        int now = GrimAPI.INSTANCE.getTickManager().currentTick;
 +        if (hardFreezeSource != null
@@ -92,6 +92,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 +
 +        // The teleport anchor is the same safe position; don't simulate another tick of velocity.
 +        blockMovementsUntilResync(false, false);
++        return false;
 +    }
 +
      private boolean isExempt() {
@@ -146,8 +147,8 @@ diff --git a/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlo
 +            boolean hardFrozen = setback.isHardFrozen();
 +            if (hardFrozen) {
 +                WrapperPlayClientPlayerFlying movement = new WrapperPlayClientPlayerFlying(event);
-+                if (movement.hasPositionChanged()) {
-+                    setback.handleHardFreezeMovementAttempt(movement.getLocation().getPosition());
++                if (movement.hasPositionChanged()
++                        && !setback.allowHardFreezeMovementWithinTolerance(movement.getLocation().getPosition())) {
 +                    event.setCancelled(true);
 +                    return;
 +                }
