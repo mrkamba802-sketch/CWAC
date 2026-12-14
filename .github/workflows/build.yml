@@ -300,7 +300,7 @@ jobs:
                       Matcher firstGroup = Pattern.compile("(?m)^  [A-Za-z0-9_-]+:[ \\t]*$").matcher(configString);
                       if (!firstGroup.find()) return configString;
                       configString = configString.substring(0, firstGroup.start())
-                              + "Punishments:\\n" + configString.substring(firstGroup.start());
+                              + "Punishments:\n" + configString.substring(firstGroup.start());
                   }
 
                   String[][] groups = {
