@@ -332,6 +332,42 @@ Punishments:
       - "1:1 [log]"
       - "1:1 [webhook]"
       - "1:1 [proxy]"
+  ReachA:
+    remove-violations-after: 300
+    checks:
+      - "ReachA"
+    commands:
+      - "2:1 [alert]"
+      - "2:1 [log]"
+      - "2:1 [webhook]"
+      - "2:1 [proxy]"
+  ReachB:
+    remove-violations-after: 300
+    checks:
+      - "ReachB"
+    commands:
+      - "2:1 [alert]"
+      - "2:1 [log]"
+      - "2:1 [webhook]"
+      - "2:1 [proxy]"
+  BackTrack:
+    remove-violations-after: 300
+    checks:
+      - "BackTrack"
+    commands:
+      - "2:1 [alert]"
+      - "2:1 [log]"
+      - "2:1 [webhook]"
+      - "2:1 [proxy]"
+  BackTrackA:
+    remove-violations-after: 300
+    checks:
+      - "BackTrackA"
+    commands:
+      - "2:1 [alert]"
+      - "2:1 [log]"
+      - "2:1 [webhook]"
+      - "2:1 [proxy]"
   Hitboxes:
     remove-violations-after: 300
     checks:
