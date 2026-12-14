@@ -112,33 +112,33 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 @@ -169,20 +228,20 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
              lastWorldResync = System.currentTimeMillis();
          }
-
+ 
 -        Vector3dm clientVel = lastKnownGoodPosition.vector.clone();
 +        Vector3dm clientVel = isHardFrozen() ? new Vector3dm() : lastKnownGoodPosition.vector.clone();
-
+ 
          Pair<VelocityData, Vector3dm> futureKb = player.checkManager.getKnockbackHandler().getFutureKnockback();
          VelocityData futureExplosion = player.checkManager.getExplosionHandler().getFutureExplosion();
-
+ 
          // Velocity sets
          // Don't let player reuse setback velocity
 -        if (futureKb.first() != null && !futureKb.first().isSetback) {
 +        if (!isHardFrozen() && futureKb.first() != null && !futureKb.first().isSetback) {
              clientVel = futureKb.second();
          }
-
+ 
          // Explosion adds
 -        if (futureExplosion != null && (futureKb.first() == null
 +        if (!isHardFrozen() && futureExplosion != null && (futureKb.first() == null
                  || (futureKb.first().transaction < futureExplosion.transaction && !futureKb.first().isSetback))) {
              clientVel.add(futureExplosion.vector);
          }
-
+ 
 @@ -189,7 +248,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
          Vector3d position = lastKnownGoodPosition.pos;
-
+ 
          SimpleCollisionBox oldBB = player.boundingBox;
          player.boundingBox = GetBoundingBox.getPlayerBoundingBox(player, position.getX(), position.getY(), position.getZ());
-
+ 
          // Mini prediction engine - simulate collisions
          if (simulateNextTickPosition) {
 @@ -416,5 +475,5 @@ public boolean shouldBlockMovement() {
@@ -171,4 +171,5 @@ diff --git a/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlo
 +                // The player must obey ordinary setbacks.
                  event.setCancelled(true);
              }
+ 
  
