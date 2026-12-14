@@ -1,18 +1,7 @@
 diff --git a/common/src/main/java/ac/grim/grimac/checks/Check.java b/common/src/main/java/ac/grim/grimac/checks/Check.java
 --- a/common/src/main/java/ac/grim/grimac/checks/Check.java
 +++ b/common/src/main/java/ac/grim/grimac/checks/Check.java
-@@ -230,1 +230,10 @@ public final void reload(@NotNull ConfigManager configuration) {
-             displayName = configuration.getStringElse(getConfigName() + ".displayname", checkName);
-+            if (checkName != null && checkName.length() > 1) {
-+                char suffix = checkName.charAt(checkName.length() - 1);
-+                String suffixLabel = "-" + suffix;
-+                if (Character.isUpperCase(suffix) && !displayName.endsWith(suffixLabel)) {
-+                    displayName = displayName.equals(checkName)
-+                            ? displayName.substring(0, displayName.length() - 1) + suffixLabel
-+                            : displayName + suffixLabel;
-+                }
-+            }
-@@ -246,6 +255,6 @@ public boolean setbackIfAboveSetbackVL() {
+@@ -246,6 +246,6 @@ public boolean setbackIfAboveSetbackVL() {
      public boolean setbackIfAboveSetbackVL() {
          if (shouldSetback()) {
 -            return player.getSetbackTeleportUtil().executeViolationSetback();
@@ -20,7 +9,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/checks/Check.java b/common/src/
          }
          return false;
      }
-@@ -257,3 +266,3 @@ public boolean executeViolationSetback() {
+@@ -257,3 +257,3 @@ public boolean executeViolationSetback() {
      public boolean executeViolationSetback() {
 -        return !noSetbackPermission && player.getSetbackTeleportUtil().executeViolationSetback();
 +        return !noSetbackPermission && player.getSetbackTeleportUtil().executeViolationSetback(this);
