@@ -133,14 +133,9 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
              clientVel.add(futureExplosion.vector);
          }
  
-@@ -189,7 +248,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
-         Vector3d position = lastKnownGoodPosition.pos;
- 
-         SimpleCollisionBox oldBB = player.boundingBox;
-         player.boundingBox = GetBoundingBox.getPlayerBoundingBox(player, position.getX(), position.getY(), position.getZ());
- 
-         // Mini prediction engine - simulate collisions
-         if (simulateNextTickPosition) {
+@@ -189,1 +248,1 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+-        Vector3d position = lastKnownGoodPosition.pos;
++        Vector3d position = isHardFrozen() && hardFreezePosition != null ? hardFreezePosition : lastKnownGoodPosition.pos;
 @@ -416,5 +475,5 @@ public boolean shouldBlockMovement() {
      public boolean shouldBlockMovement() {
          // This is required to ensure protection from servers teleporting from CREATIVE to SURVIVAL
