@@ -290,8 +290,8 @@ jobs:
                   configString = configString.replace("GroundSpoof", "GhostGround")
                           .replace("Hitboxes", "HitBox")
                           .replace("Inventory", "InvMove")
-                          .replace("  Elytra:\n", "  ElytraMove:\n")
-                          .replace("  Post:\n", "  TickDesync:\n")
+                          .replace("  Elytra:", "  ElytraMove:")
+                          .replace("  Post:", "  TickDesync:")
                           .replace("\"Post\"", "\"TickDesync\"");
                   for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
                       configString = configString.replace("\"Elytra" + suffix + "\"", "\"ElytraMove" + suffix + "\"");
