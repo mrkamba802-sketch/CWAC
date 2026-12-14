@@ -227,10 +227,10 @@ jobs:
           punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
           replace_once(punishment_manager,
               "    private String proxyAlertString = \"\";",
-              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(2L);\n    private long lastAlertSentNanos = Long.MIN_VALUE;")
+              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = 0L;\n    private long lastAlertSentNanos = Long.MIN_VALUE;")
           replace_once(punishment_manager,
               "        testMode = config.getBooleanElse(\"test-mode\", false);",
-              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(0L, config.getLongElse(\"alert-cooldown\", 2L)));\n        lastAlertSentNanos = Long.MIN_VALUE;")
+              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = 0L;\n        lastAlertSentNanos = Long.MIN_VALUE;")
           replace_once(punishment_manager,
               "                        if (shouldRun) {\n                            String renderedVerbose = safeGet(verbose);",
               "                        if (shouldRun) {\n                            long alertTime = System.nanoTime();\n                            if (command.command.equals(\"[alert]\") && alertCooldownNanos > 0L\n                                    && lastAlertSentNanos != Long.MIN_VALUE\n                                    && alertTime - lastAlertSentNanos < alertCooldownNanos) {\n                                continue;\n                            }\n                            String renderedVerbose = safeGet(verbose);")
@@ -303,11 +303,39 @@ jobs:
                           .replace("Inventory", "InvMove")
                           .replace("  Elytra:", "  ElytraMove:")
                           .replace("  Post:", "  TickDesync:")
-                          .replace("\"Post\"", "\"TickDesync\"");
+                          .replace("\"Post\"", "\"TickDesync\"")
+                          .replace("  EntityPierce:", "  MobRaytrace:")
+                          .replace("  Chat:", "  ChatPacket:")
+                          .replace("  Exploit:", "  PacketExploit:")
+                          .replace("  Crash:", "  BadOrder:")
+                          .replace("  MultiActions:", "  ComboAction:")
+                          .replace("  BadPackets:", "  Protocol:")
+                          .replace("\"EntityPierce\"", "\"MobRaytrace\"")
+                          .replace("\"Chat\"", "\"ChatPacket\"")
+                          .replace("\"Exploit\"", "\"PacketExploit\"")
+                          .replace("\"Crash\"", "\"BadOrder\"")
+                          .replace("\"MultiActions\"", "\"ComboAction\"")
+                          .replace("\"BadPackets\"", "\"Protocol\"");
                   for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
                       configString = configString.replace("\"Elytra" + suffix + "\"", "\"ElytraMove" + suffix + "\"");
                   }
-                  if (!hasPunishmentsRoot(configString)) {
+                  for (String suffix : new String[]{"A", "B", "C", "D"}) {
+                      configString = configString.replace("\"Chat" + suffix + "\"", "\"ChatPacket" + suffix + "\"");
+                  }
+                  for (String suffix : new String[]{"A", "B"}) {
+                      configString = configString.replace("\"Exploit" + suffix + "\"", "\"PacketExploit" + suffix + "\"");
+                  }
+                  for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G"}) {
+                      configString = configString.replace("\"MultiActions" + suffix + "\"", "\"ComboAction" + suffix + "\"");
+                  }
+                  for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
+                      configString = configString.replace("\"Crash" + suffix + "\"", "\"BadOrder" + suffix + "\"");
+                  }
+                  for (char suffix = 'A'; suffix <= 'Z'; suffix++) {
+                      configString = configString.replace("\"BadPackets" + suffix + "\"",
+                              "\"Protocol" + suffix + "\"");
+                  }
+                  if (!Pattern.compile("(?m)^Punishments:[ \\t]*$").matcher(configString).find()) {
                       Matcher firstGroup = Pattern.compile("(?m)^  [A-Za-z0-9_-]+:[ \\t]*$").matcher(configString);
                       if (!firstGroup.find()) return configString;
                       configString = configString.substring(0, firstGroup.start())
@@ -344,7 +372,13 @@ jobs:
                           {"GhostHandA", "GhostHandA"},
                           {"AutoClickerA", "AutoClickerA"},
                           {"MorePacketsA", "MorePacketsA"},
-                          {"Aura", "AuraA", "AuraB", "AuraC"}
+                          {"Aura", "AuraA", "AuraB", "AuraC"},
+                          {"MobRaytrace", "MobRaytrace"},
+                          {"ChatPacket", "ChatPacketA", "ChatPacketB", "ChatPacketC", "ChatPacketD"},
+                          {"PacketExploit", "PacketExploitA", "PacketExploitB"},
+                          {"BadOrder", "BadOrderA", "BadOrderB", "BadOrderC", "BadOrderD", "BadOrderE", "BadOrderF", "BadOrderG", "BadOrderH", "BadOrderI"},
+                          {"ComboAction", "ComboActionA", "ComboActionB", "ComboActionC", "ComboActionD", "ComboActionE", "ComboActionF", "ComboActionG"},
+                          {"Protocol", "ProtocolA", "ProtocolB", "ProtocolC", "ProtocolD", "ProtocolE", "ProtocolF", "ProtocolG", "ProtocolH", "ProtocolI", "ProtocolJ", "ProtocolK", "ProtocolL", "ProtocolM", "ProtocolN", "ProtocolO", "ProtocolP", "ProtocolQ", "ProtocolR", "ProtocolS", "ProtocolU", "ProtocolV", "ProtocolW", "ProtocolX", "ProtocolY", "ProtocolZ"}
                   };
 
                   String result = normalizeAuraPunishmentGroups(configString);
@@ -354,7 +388,19 @@ jobs:
                       System.arraycopy(mapping, 1, checks, 0, checks.length);
                       result = ensurePunishmentGroupChecks(result, mapping[0], checks);
                   }
-                  return result;
+                  return forceEveryFlagAlerts(result);
+              }
+
+              private static String forceEveryFlagAlerts(String configString) {
+                  Matcher matcher = Pattern.compile(
+                          "(?m)^(\\s*-\\s*\")\\d+:\\d+ (\\[alert\\])(\"\\s*)$").matcher(configString);
+                  StringBuffer updated = new StringBuffer();
+                  while (matcher.find()) {
+                      String replacement = matcher.group(1) + "1:1 " + matcher.group(2) + matcher.group(3);
+                      matcher.appendReplacement(updated, Matcher.quoteReplacement(replacement));
+                  }
+                  matcher.appendTail(updated);
+                  return updated.toString();
               }
 
 
@@ -613,6 +659,14 @@ jobs:
               for suffix in "ABCDEFGHI":
                   java_text = java_text.replace(f'name = "Elytra{suffix}"', f'name = "ElytraMove{suffix}"')
               java_text = java_text.replace('name = "Post"', 'name = "TickDesync"')
+              check_renames = {"EntityPierce": "MobRaytrace"}
+              check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
+              check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
+              check_renames.update({f"Crash{suffix}": f"BadOrder{suffix}" for suffix in "ABCDEFGHI"})
+              check_renames.update({f"MultiActions{suffix}": f"ComboAction{suffix}" for suffix in "ABCDEFG"})
+              check_renames.update({f"BadPackets{suffix}": f"Protocol{suffix}" for suffix in "ABCDEFGHIJKLMNOPQRSUVWXYZ"})
+              for old_name, new_name in check_renames.items():
+                  java_text = java_text.replace(f'name = "{old_name}"', f'name = "{new_name}"')
               java_file.write_text(java_text, encoding="utf-8")
 
           # Format sub-check display names from inside Check.reload(), keeping config names/permissions intact.
@@ -638,6 +692,12 @@ jobs:
                   ("Inventory", "InvMove"),
                   ("Elytra", "ElytraMove"),
                   ("Post", "TickDesync"),
+                  ("EntityPierce", "MobRaytrace"),
+                  ("Chat", "ChatPacket"),
+                  ("Exploit", "PacketExploit"),
+                  ("Crash", "BadOrder"),
+                  ("MultiActions", "ComboAction"),
+                  ("BadPackets", "Protocol"),
               ):
                   yaml_text = re.sub(
                       rf'(?m)^([ \t]*){old_name}:(?=[ \t]*$)',
@@ -649,6 +709,21 @@ jobs:
                   yaml_text = yaml_text.replace(f'"Inventory{suffix}"', f'"InvMove{suffix}"')
               for suffix in "ABCDEFGHI":
                   yaml_text = yaml_text.replace(f'"Elytra{suffix}"', f'"ElytraMove{suffix}"')
+              for suffix in "ABCD":
+                  yaml_text = yaml_text.replace(f'"Chat{suffix}"', f'"ChatPacket{suffix}"')
+              for suffix in "AB":
+                  yaml_text = yaml_text.replace(f'"Exploit{suffix}"', f'"PacketExploit{suffix}"')
+              for suffix in "ABCDEFGHI":
+                  yaml_text = yaml_text.replace(f'"Crash{suffix}"', f'"BadOrder{suffix}"')
+              for suffix in "ABCDEFG":
+                  yaml_text = yaml_text.replace(f'"MultiActions{suffix}"', f'"ComboAction{suffix}"')
+              for suffix in "ABCDEFGHIJKLMNOPQRSUVWXYZ":
+                  yaml_text = yaml_text.replace(f'"BadPackets{suffix}"', f'"Protocol{suffix}"')
+              yaml_text = re.sub(
+                  r'(?m)^(\s*-\s*")\d+:\d+ (\[alert\])("\s*)$',
+                  r'\g<1>1:1 \g<2>\g<3>',
+                  yaml_text,
+              )
               yaml_file.write_text(yaml_text, encoding="utf-8")
 
           # Keep the alert prefix and player name unbolded in both runtime fallbacks and locale messages.
@@ -728,9 +803,9 @@ jobs:
                   "# Минимальный интервал в секундах между обычными алертами по одному игроку.\n"
               )
               if re.search(r"(?m)^alert-cooldown\s*:", config_text):
-                  config_text = re.sub(r"(?m)^alert-cooldown\s*:\s*.*$", "alert-cooldown: 2", config_text, count=1)
+                  config_text = re.sub(r"(?m)^alert-cooldown\s*:\s*.*$", "alert-cooldown: 0", config_text, count=1)
               else:
-                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 2\n\nalerts:", config_text, count=1)
+                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 0\n\nalerts:", config_text, count=1)
                   if inserted != 1:
                       raise SystemExit(f"Could not add alert-cooldown to {config_path}")
 
