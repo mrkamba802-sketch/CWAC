@@ -208,18 +208,18 @@
       - "1:1 [log]"
       - "20:10 [webhook]"
       - "20:10 [proxy]"
-  Elytra:
+  ElytraMove:
     remove-violations-after: 300
     checks:
-      - "ElytraA"
-      - "ElytraB"
-      - "ElytraC"
-      - "ElytraD"
-      - "ElytraE"
-      - "ElytraF"
-      - "ElytraG"
-      - "ElytraH"
-      - "ElytraI"
+      - "ElytraMoveA"
+      - "ElytraMoveB"
+      - "ElytraMoveC"
+      - "ElytraMoveD"
+      - "ElytraMoveE"
+      - "ElytraMoveF"
+      - "ElytraMoveG"
+      - "ElytraMoveH"
+      - "ElytraMoveI"
     commands:
       - "10:5 [alert]"
       - "1:1 [log]"
@@ -258,10 +258,10 @@
       - "1:1 [log]"
       - "20:20 [webhook]"
       - "20:20 [proxy]"
-  Post:
+  TickDesync:
     remove-violations-after: 300
     checks:
-      - "Post"
+      - "TickDesync"
     commands:
       - "20:20 [alert]"
       - "1:1 [log]"
