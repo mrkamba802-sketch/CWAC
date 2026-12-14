@@ -538,13 +538,12 @@ jobs:
           setback.write_text(setback_text, encoding="utf-8")
 
           replace_once(setback,
+              "        hardFreezePosition = isPendingSetback() && requiredSetBack != null\n                ? requiredSetBack.getTeleportData().getLocation() : lastKnownGoodPosition.pos;",
+              "        if (isPendingSetback() && requiredSetBack != null) {\n            hardFreezePosition = requiredSetBack.getTeleportData().getLocation();\n        } else if (recentValidPositions.size() >= 4 && recentValidPositions.peekFirst() != null) {\n            hardFreezePosition = recentValidPositions.peekFirst().pos;\n        } else {\n            hardFreezePosition = lastKnownGoodPosition.pos;\n        }")
+
+          replace_once(setback,
               "            if (data.getVelocity() != null && data.getVelocity().lengthSquared() > 0) {",
               "            if (data.getVelocity() != null) {")
-          replace_once(setback,
-              "            simulateFriction(clientVel);",
-              "            if (hardMovementSetback) {\n                clientVel.setX(0.0D);\n                clientVel.setY(0.0D);\n                clientVel.setZ(0.0D);\n            } else {\n                simulateFriction(clientVel);\n            }")
-
-
           engine = root / "common/src/main/java/ac/grim/grimac/predictionengine/predictions/PredictionEngine.java"
           replace_once(engine, "package ac.grim.grimac.predictionengine.predictions;\n",
               "package ac.grim.grimac.predictionengine.predictions;\n\nimport ac.grim.grimac.checks.impl.movement.NoSlowA;\nimport ac.grim.grimac.checks.impl.movement.NoSlowB;\nimport ac.grim.grimac.checks.impl.movement.NoSlowC;\nimport ac.grim.grimac.checks.impl.movement.NoWebA;\nimport ac.grim.grimac.checks.impl.movement.NoWebB;\n")
