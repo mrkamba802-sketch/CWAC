@@ -9,6 +9,17 @@ diff --git a/common/src/main/java/ac/grim/grimac/checks/Check.java b/common/src/
          }
          return false;
      }
+@@ -230,1 +230,10 @@ public final void reload(@NotNull ConfigManager configuration) {
+             displayName = configuration.getStringElse(getConfigName() + ".displayname", checkName);
++            if (checkName != null && checkName.length() > 1) {
++                char suffix = checkName.charAt(checkName.length() - 1);
++                String suffixLabel = "-" + suffix;
++                if (Character.isUpperCase(suffix) && !displayName.endsWith(suffixLabel)) {
++                    displayName = displayName.equals(checkName)
++                            ? displayName.substring(0, displayName.length() - 1) + suffixLabel
++                            : displayName + suffixLabel;
++                }
++            }
 diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java b/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java
 --- a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java
 +++ b/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.java
@@ -45,7 +56,8 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 +        if (isExempt()) return false;
 +
 +        hardFreezeSource = source;
-+        hardFreezePosition = lastKnownGoodPosition.pos;
++        hardFreezePosition = isPendingSetback() && requiredSetBack != null
+                ? requiredSetBack.getTeleportData().getLocation() : lastKnownGoodPosition.pos;
 +        hardFreezeUntilNanos = System.nanoTime() + HARD_FREEZE_DURATION_NANOS;
 +        hardFreezeLastFlagTick = Integer.MIN_VALUE;
 +        blockMovementsUntilResync(false, false);
