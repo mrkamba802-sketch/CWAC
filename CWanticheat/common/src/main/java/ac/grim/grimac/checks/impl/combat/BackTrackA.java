@@ -122,24 +122,24 @@ public class BackTrackA extends Check implements PacketReceiveListener {
     @Override
     public void onReload(@NotNull ConfigManager config) {
         minimumServerMovement = Math.max(0.15,
-                config.getDoubleElse(getConfigName() + ".minimum-server-movement", 0.35));
+                config.getDoubleElse("BackTrack.A.minimum-server-movement", config.getDoubleElse(getConfigName() + ".minimum-server-movement", 0.35)));
         maximumClientMovement = Math.max(0.01,
-                config.getDoubleElse(getConfigName() + ".maximum-client-movement", 0.08));
+                config.getDoubleElse("BackTrack.A.maximum-client-movement", config.getDoubleElse(getConfigName() + ".maximum-client-movement", 0.08)));
         minimumPositionGap = Math.max(0.25,
-                config.getDoubleElse(getConfigName() + ".minimum-position-gap", 0.65));
+                config.getDoubleElse("BackTrack.A.minimum-position-gap", config.getDoubleElse(getConfigName() + ".minimum-position-gap", 0.65)));
         maximumClientReachExcess = Math.max(0.0,
-                config.getDoubleElse(getConfigName() + ".maximum-client-reach-excess", 0.15));
+                config.getDoubleElse("BackTrack.A.maximum-client-reach-excess", config.getDoubleElse(getConfigName() + ".maximum-client-reach-excess", 0.15)));
         minimumServerReachExcess = Math.max(0.20,
-                config.getDoubleElse(getConfigName() + ".minimum-server-reach-excess", 0.40));
+                config.getDoubleElse("BackTrack.A.minimum-server-reach-excess", config.getDoubleElse(getConfigName() + ".minimum-server-reach-excess", 0.40)));
         hitboxMargin = Math.max(0.0,
-                config.getDoubleElse(getConfigName() + ".hitbox-margin", 0.10));
-        maximumPing = Math.max(75, config.getIntElse(getConfigName() + ".maximum-ping-ms", 180));
+                config.getDoubleElse("BackTrack.A.hitbox-margin", config.getDoubleElse(getConfigName() + ".hitbox-margin", 0.10)));
+        maximumPing = Math.max(75, config.getIntElse("BackTrack.A.maximum-ping-ms", config.getIntElse(getConfigName() + ".maximum-ping-ms", 180)));
         requiredSamples = Math.max(2,
-                config.getIntElse(getConfigName() + ".required-samples", 2));
+                config.getIntElse("BackTrack.A.required-samples", config.getIntElse(getConfigName() + ".required-samples", 2)));
         evidenceWindowTicks = Math.max(2,
-                config.getIntElse(getConfigName() + ".evidence-window-ticks", 6));
+                config.getIntElse("BackTrack.A.evidence-window-ticks", config.getIntElse(getConfigName() + ".evidence-window-ticks", 6)));
         flagCooldownTicks = Math.max(1,
-                config.getIntElse(getConfigName() + ".flag-cooldown-ticks", 3));
+                config.getIntElse("BackTrack.A.flag-cooldown-ticks", config.getIntElse(getConfigName() + ".flag-cooldown-ticks", 3)));
         if (previousTargets != null) previousTargets.clear();
         if (evidenceByTarget != null) evidenceByTarget.clear();
     }
