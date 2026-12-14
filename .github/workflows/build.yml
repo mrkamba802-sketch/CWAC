@@ -222,6 +222,19 @@ jobs:
           replace_once(manager, ".put(FastBreak.class, new FastBreak(player))",
               ".put(FastBreak.class, new FastBreak(player))\n                .put(RonexExtraChecks.BadDig.class, new RonexExtraChecks.BadDig(player))")
 
+          punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
+          replace_once(punishment_manager,
+              "    private String proxyAlertString = \"\";",
+              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(5L);\n    private long lastAlertSentNanos = Long.MIN_VALUE;")
+          replace_once(punishment_manager,
+              "        testMode = config.getBooleanElse(\"test-mode\", false);",
+              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(0L, config.getLongElse(\"alert-cooldown\", 5L)));\n        lastAlertSentNanos = Long.MIN_VALUE;")
+          replace_once(punishment_manager,
+              "                        if (shouldRun) {\n                            String renderedVerbose = safeGet(verbose);",
+              "                        if (shouldRun) {\n                            long alertTime = System.nanoTime();\n                            if (command.command.equals(\"[alert]\") && alertCooldownNanos > 0L\n                                    && lastAlertSentNanos != Long.MIN_VALUE\n                                    && alertTime - lastAlertSentNanos < alertCooldownNanos) {\n                                if (command.interval == 0) {\n                                    command.executeCount++;\n                                } else {\n                                    advanceBoundary(command, violationCount);\n                                }\n                                if (command.interval > 0) command.executeCount++;\n                                continue;\n                            }\n                            String renderedVerbose = safeGet(verbose);")
+          replace_once(punishment_manager,
+              "                                        GrimAPI.INSTANCE.getAlertManager().sendAlert(message, verboseListeners);\n                                    }\n                                }",
+              "                                        GrimAPI.INSTANCE.getAlertManager().sendAlert(message, verboseListeners);\n                                    }\n                                    lastAlertSentNanos = alertTime;\n                                }")
           config_manager = root / "common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
           replace_once(config_manager, "import java.util.regex.Pattern;",
               "import java.util.regex.Matcher;\nimport java.util.regex.Pattern;")
@@ -270,10 +283,8 @@ jobs:
                           {"Inventory", "InventoryA", "InventoryB", "InventoryC", "InventoryD", "InventoryE", "InventoryF", "InventoryG", "InventoryH"},
                           {"AutoTotem", "AutoTotemA", "AutoTotemB", "AutoTotemC"},
                           {"AutoSwapC", "AutoSwapC"},
-                          {"ReachA", "ReachA"},
-                          {"ReachB", "ReachB"},
-                          {"BackTrack", "BackTrack"},
-                          {"BackTrackA", "BackTrackA"},
+                          {"Reach", "Reach", "ReachA", "ReachB"},
+                          {"BackTrack", "BackTrack", "BackTrackA"},
                           {"GhostHandA", "GhostHandA"},
                           {"AutoClickerA", "AutoClickerA"},
                           {"MorePacketsA", "MorePacketsA"},
@@ -281,6 +292,7 @@ jobs:
                   };
 
                   String result = normalizeAuraPunishmentGroups(configString);
+                  result = normalizeCombatPunishmentGroups(result);
                   for (String[] mapping : groups) {
                       String[] checks = new String[mapping.length - 1];
                       System.arraycopy(mapping, 1, checks, 0, checks.length);
@@ -342,6 +354,80 @@ jobs:
                   result.append(configString.substring(cursor));
                   return result.toString();
               }
+              private static String normalizeCombatPunishmentGroups(String configString) {
+                  configString = normalizeCombatPunishmentFamily(configString, "Reach",
+                          new String[]{"Reach", "ReachA", "ReachB"},
+                          new String[]{"Reach", "ReachA", "ReachB"});
+                  return normalizeCombatPunishmentFamily(configString, "BackTrack",
+                          new String[]{"BackTrack", "BackTrackA"},
+                          new String[]{"BackTrack", "BackTrackA"});
+              }
+
+              private static String normalizeCombatPunishmentFamily(String configString, String canonicalName,
+                                                                      String[] groupNames, String[] expectedChecks) {
+                  String selected = null;
+                  for (String groupName : groupNames) {
+                      selected = extractAuraPunishmentGroup(configString, groupName);
+                      if (selected != null) break;
+                  }
+                  if (selected == null) return configString;
+
+                  LinkedHashSet<String> mergedChecks = new LinkedHashSet<>();
+                  for (String groupName : groupNames) {
+                      String block = extractAuraPunishmentGroup(configString, groupName);
+                      if (block == null) continue;
+                      Matcher checkSection = Pattern.compile(
+                              "(?ms)^    checks:[ \\t]*\\R(.*?)(?=^    [A-Za-z0-9_-]+:[ \\t]*$|\\z)").matcher(block);
+                      if (checkSection.find()) {
+                          Matcher check = Pattern.compile(
+                                  "(?m)^      -\\s*[\"']?([^\"']+?)[\"']?\\s*$").matcher(checkSection.group(1));
+                          while (check.find()) mergedChecks.add(check.group(1));
+                      }
+                  }
+                  for (String checkName : expectedChecks) mergedChecks.add(checkName);
+
+                  StringBuilder familyRegex = new StringBuilder();
+                  for (int i = 0; i < groupNames.length; i++) {
+                      if (i > 0) familyRegex.append("|");
+                      familyRegex.append(Pattern.quote(groupNames[i]));
+                  }
+                  selected = selected.replaceFirst("(?m)^  (?:" + familyRegex + "):[ \\t]*$",
+                          "  " + canonicalName + ":");
+
+                  Matcher checksHeader = Pattern.compile("(?m)^    checks:[ \\t]*$").matcher(selected);
+                  if (!checksHeader.find()) return configString;
+                  int checksEnd = selected.length();
+                  Matcher nextEntry = Pattern.compile("(?m)^    [A-Za-z0-9_-]+:[ \\t]*$").matcher(selected);
+                  if (nextEntry.find(checksHeader.end())) checksEnd = nextEntry.start();
+
+                  StringBuilder checksBlock = new StringBuilder("    checks:\\n");
+                  for (String checkName : mergedChecks) {
+                      checksBlock.append("      - \\\"").append(checkName).append("\\\"\\n");
+                  }
+                  String merged = selected.substring(0, checksHeader.start())
+                          + checksBlock
+                          + selected.substring(checksEnd);
+
+                  Matcher family = Pattern.compile("(?m)^  (?:" + familyRegex + "):[ \\t]*$").matcher(configString);
+                  StringBuilder result = new StringBuilder();
+                  int cursor = 0;
+                  boolean inserted = false;
+                  while (family.find()) {
+                      if (family.start() < cursor) continue;
+                      Matcher next = Pattern.compile("(?m)^  [A-Za-z0-9_-]+:[ \\t]*$").matcher(configString);
+                      int end = configString.length();
+                      if (next.find(family.end())) end = next.start();
+                      result.append(configString, cursor, family.start());
+                      if (!inserted) {
+                          result.append(merged);
+                          inserted = true;
+                      }
+                      cursor = end;
+                  }
+                  result.append(configString.substring(cursor));
+                  return inserted ? result.toString() : configString;
+              }
+
               private static String ensurePunishmentGroupChecks(String configString, String groupName, String[] checkNames) {
                   Pattern groupPattern = Pattern.compile("(?m)^  " + Pattern.quote(groupName) + ":\\s*$");
                   Matcher groupMatcher = groupPattern.matcher(configString);
@@ -542,6 +628,17 @@ jobs:
           for lang in ("en", "ru"):
               config_path = root / "common/src/main/resources/config" / f"{lang}.yml"
               config_text = config_path.read_text(encoding="utf-8")
+              alert_cooldown_comment = (
+                  "# Minimum seconds between ordinary alerts for the same player.\n"
+                  if lang == "en" else
+                  "# Минимальный интервал в секундах между обычными алертами по одному игроку.\n"
+              )
+              if re.search(r"(?m)^alert-cooldown\\s*:", config_text):
+                  config_text = re.sub(r"(?m)^alert-cooldown\\s*:\\s*.*$", "alert-cooldown: 5", config_text, count=1)
+              else:
+                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 5\\n\\nalerts:", config_text, count=1)
+                  if inserted != 1:
+                      raise SystemExit(f"Could not add alert-cooldown to {config_path}")
               config_text = re.sub(r"(?m)^Simulation:", "Prediction:", config_text, count=1)
               # Remove the retired AutoSwapA settings section from both packaged locale configs.
               config_lines = config_text.splitlines()
