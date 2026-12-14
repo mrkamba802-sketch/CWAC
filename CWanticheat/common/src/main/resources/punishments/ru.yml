@@ -1,14 +1,3 @@
-# %check_name% - name of the check
-# %description% - description of the check
-# %vl% - violations
-# %verbose% - extra information
-# %player% - player name
-# [alert] - special command to alert
-# [webhook] - special command to alert to discord webhook
-# [proxy] - special command to alert to other servers connected to your proxy (BungeeCord/Velocity)
-# Every registered @CheckData check is listed exactly once in its own family section.
-
-Punishments:
   Prediction:
     remove-violations-after: 300
     checks:
@@ -327,41 +316,17 @@ Punishments:
     remove-violations-after: 300
     checks:
       - "Reach"
+      - "ReachA"
+      - "ReachB"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "1:1 [webhook]"
       - "1:1 [proxy]"
-  ReachA:
-    remove-violations-after: 300
-    checks:
-      - "ReachA"
-    commands:
-      - "2:1 [alert]"
-      - "2:1 [log]"
-      - "2:1 [webhook]"
-      - "2:1 [proxy]"
-  ReachB:
-    remove-violations-after: 300
-    checks:
-      - "ReachB"
-    commands:
-      - "2:1 [alert]"
-      - "2:1 [log]"
-      - "2:1 [webhook]"
-      - "2:1 [proxy]"
   BackTrack:
     remove-violations-after: 300
     checks:
       - "BackTrack"
-    commands:
-      - "2:1 [alert]"
-      - "2:1 [log]"
-      - "2:1 [webhook]"
-      - "2:1 [proxy]"
-  BackTrackA:
-    remove-violations-after: 300
-    checks:
       - "BackTrackA"
     commands:
       - "2:1 [alert]"
