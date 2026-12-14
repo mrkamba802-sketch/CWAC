@@ -73,7 +73,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 +
 +    /**
 +     * Cancels every position update while frozen. A displacement of 0.001
-+     * blocks or more is counted as another violation and immediately resynced.
++     * more than 0.001 blocks is counted as another violation and immediately resynced.
 +     */
 +    public void handleHardFreezeMovementAttempt(Vector3d attemptedPosition) {
 +        if (!isHardFrozen() || hardFreezePosition == null || attemptedPosition == null) return;
@@ -81,7 +81,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 +        double dy = attemptedPosition.getY() - hardFreezePosition.getY();
 +        double dz = attemptedPosition.getZ() - hardFreezePosition.getZ();
 +        double distanceSquared = dx * dx + dy * dy + dz * dz;
-+        if (distanceSquared < HARD_FREEZE_MOVEMENT_EPSILON * HARD_FREEZE_MOVEMENT_EPSILON) return;
++        if (distanceSquared <= HARD_FREEZE_MOVEMENT_EPSILON * HARD_FREEZE_MOVEMENT_EPSILON) return;
 +
 +        int now = GrimAPI.INSTANCE.getTickManager().currentTick;
 +        if (hardFreezeSource != null
