@@ -108,7 +108,8 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
      private boolean isExempt() {
          // Not exempting spectators here because timer check for spectators is actually valid.
          // Player hasn't spawned yet
-@@ -169,19 +227,19 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
+         if (lastKnownGoodPosition == null) return true;
+@@ -169,20 +227,20 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
              lastWorldResync = System.currentTimeMillis();
          }
 
@@ -134,6 +135,12 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 
 @@ -189,7 +247,7 @@ private void blockMovementsUntilResync(boolean simulateNextTickPosition, boolean isResync) {
          Vector3d position = lastKnownGoodPosition.pos;
+
+         SimpleCollisionBox oldBB = player.boundingBox;
+         player.boundingBox = GetBoundingBox.getPlayerBoundingBox(player, position.getX(), position.getY(), position.getZ());
+
+         // Mini prediction engine - simulate collisions
+         if (simulateNextTickPosition) {
 @@ -416,5 +474,5 @@ public boolean shouldBlockMovement() {
      public boolean shouldBlockMovement() {
          // This is required to ensure protection from servers teleporting from CREATIVE to SURVIVAL
