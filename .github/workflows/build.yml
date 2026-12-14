@@ -225,18 +225,20 @@ jobs:
               ".put(FastBreak.class, new FastBreak(player))\n                .put(RonexExtraChecks.BadDig.class, new RonexExtraChecks.BadDig(player))")
 
           punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
+          replace_once(punishment_manager, "import java.util.concurrent.TimeUnit;",
+              "import java.util.concurrent.ConcurrentHashMap;\nimport java.util.concurrent.TimeUnit;")
           replace_once(punishment_manager,
               "    private String proxyAlertString = \"\";",
-              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = 0L;\n    private long lastAlertSentNanos = Long.MIN_VALUE;")
+              "    private String proxyAlertString = \"\";\n    private long alertCooldownNanos = TimeUnit.SECONDS.toNanos(2L);\n    private final Map<String, Long> lastAlertSentNanosByCheck = new ConcurrentHashMap<>();")
           replace_once(punishment_manager,
               "        testMode = config.getBooleanElse(\"test-mode\", false);",
-              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(0L, config.getLongElse(\"alert-cooldown\", 0L)));\n        lastAlertSentNanos = Long.MIN_VALUE;")
+              "        testMode = config.getBooleanElse(\"test-mode\", false);\n        alertCooldownNanos = TimeUnit.SECONDS.toNanos(Math.max(0L, config.getLongElse(\"alert-cooldown\", 2L)));\n        lastAlertSentNanosByCheck.clear();")
           replace_once(punishment_manager,
               "                        if (shouldRun) {\n                            String renderedVerbose = safeGet(verbose);",
-              "                        if (shouldRun) {\n                            long alertTime = System.nanoTime();\n                            if (command.command.equals(\"[alert]\") && alertCooldownNanos > 0L\n                                    && lastAlertSentNanos != Long.MIN_VALUE\n                                    && alertTime - lastAlertSentNanos < alertCooldownNanos) {\n                                continue;\n                            }\n                            String renderedVerbose = safeGet(verbose);")
+              "                        if (shouldRun) {\n                            long alertTime = System.nanoTime();\n                            long lastAlertSent = lastAlertSentNanosByCheck.getOrDefault(check.getStableKey(), Long.MIN_VALUE);\n                            if (command.command.equals(\"[alert]\") && alertCooldownNanos > 0L\n                                    && lastAlertSent != Long.MIN_VALUE\n                                    && alertTime - lastAlertSent < alertCooldownNanos) {\n                                continue;\n                            }\n                            String renderedVerbose = safeGet(verbose);")
           replace_once(punishment_manager,
               "                                        GrimAPI.INSTANCE.getAlertManager().sendAlert(message, verboseListeners);\n                                    }\n                                }",
-              "                                        GrimAPI.INSTANCE.getAlertManager().sendAlert(message, verboseListeners);\n                                    }\n                                    lastAlertSentNanos = alertTime;\n                                }")
+              "                                        GrimAPI.INSTANCE.getAlertManager().sendAlert(message, verboseListeners);\n                                    }\n                                    lastAlertSentNanosByCheck.put(check.getStableKey(), alertTime);\n                                }")
 
           # Exact CWAC alert format requested for both local and proxy broadcasts.
           alert_template = "&bCWAC &8—> &cЧИТЕР: &f%player% &8| &b%check_name% &8| &7VL: &b%vl%."
@@ -803,9 +805,9 @@ jobs:
                   "# Минимальный интервал в секундах между обычными алертами по одному игроку.\n"
               )
               if re.search(r"(?m)^alert-cooldown\s*:", config_text):
-                  config_text = re.sub(r"(?m)^alert-cooldown\s*:\s*.*$", "alert-cooldown: 0", config_text, count=1)
+                  config_text = re.sub(r"(?m)^alert-cooldown\s*:\s*.*$", "alert-cooldown: 2", config_text, count=1)
               else:
-                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 0\n\nalerts:", config_text, count=1)
+                  config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 2\n\nalerts:", config_text, count=1)
                   if inserted != 1:
                       raise SystemExit(f"Could not add alert-cooldown to {config_path}")
 
