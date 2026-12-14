@@ -693,6 +693,71 @@ jobs:
                   if re.search(rf"(?m)^{re.escape(key)}:", config_text):
                       continue
                   config_text = config_text.rstrip() + "\n\n" + block + "\n"
+
+              # Keep combat checks visually grouped in the default config without changing
+              # their CheckData configName values (which also determine permission nodes).
+              config_lines = config_text.splitlines()
+
+              def take_top_level_section(section_name):
+                  starts = [i for i, line in enumerate(config_lines) if line == section_name + ":"]
+                  if len(starts) > 1:
+                      raise SystemExit(f"Duplicate top-level {section_name} sections in {config_path}")
+                  if not starts:
+                      return None
+                  start = starts[0]
+                  end = start + 1
+                  while end < len(config_lines):
+                      line = config_lines[end]
+                      if line and not line[0].isspace() and re.fullmatch(r"[A-Za-z0-9_-]+:\\s*", line):
+                          break
+                      end += 1
+                  body = [line for line in config_lines[start + 1:end] if line.strip()]
+                  del config_lines[start:end]
+                  return body
+
+              def append_nested_section(parent_name, child_name, body):
+                  starts = [i for i, line in enumerate(config_lines) if line == parent_name + ":"]
+                  if len(starts) != 1:
+                      raise SystemExit(f"Expected one {parent_name} section in {config_path}, found {len(starts)}")
+                  parent_start = starts[0]
+                  parent_end = parent_start + 1
+                  while parent_end < len(config_lines):
+                      line = config_lines[parent_end]
+                      if line and not line[0].isspace() and re.fullmatch(r"[A-Za-z0-9_-]+:\\s*", line):
+                          break
+                      parent_end += 1
+
+                  child_header = "    " + child_name + ":"
+                  child_starts = [i for i in range(parent_start + 1, parent_end) if config_lines[i] == child_header]
+                  if len(child_starts) > 1:
+                      raise SystemExit(f"Duplicate {parent_name}.{child_name} sections in {config_path}")
+                  if child_starts:
+                      child_start = child_starts[0]
+                      child_end = child_start + 1
+                      while child_end < parent_end:
+                          line = config_lines[child_end]
+                          if line.startswith("    ") and not line.startswith("        ") and re.fullmatch(r"    [A-Za-z0-9_-]+:\\s*", line):
+                              break
+                          child_end += 1
+                      del config_lines[child_start:child_end]
+                      parent_end -= child_end - child_start
+
+                  while parent_end > parent_start + 1 and not config_lines[parent_end - 1].strip():
+                      parent_end -= 1
+                  nested_lines = [child_header] + ["    " + line for line in body if line.strip()]
+                  config_lines[parent_end:parent_end] = [""] + nested_lines
+
+              for source_name, parent_name, child_name in (
+                  ("ReachA", "Reach", "A"),
+                  ("ReachB", "Reach", "B"),
+                  ("BackTrackA", "BackTrack", "A"),
+              ):
+                  body = take_top_level_section(source_name)
+                  if body is None:
+                      body = new_check_defaults[source_name].splitlines()[1:]
+                  append_nested_section(parent_name, child_name, body)
+
+              config_text = "\n".join(config_lines).rstrip() + "\n"
               config_path.write_text(config_text, encoding="utf-8")
 
           # Keep only English and Russian resource locales, with English as fallback for all others.
