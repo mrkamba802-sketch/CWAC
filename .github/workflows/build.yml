@@ -289,7 +289,13 @@ jobs:
                   // Preserve enabled checks for users upgrading from the old names.
                   configString = configString.replace("GroundSpoof", "GhostGround")
                           .replace("Hitboxes", "HitBox")
-                          .replace("Inventory", "InvMove");
+                          .replace("Inventory", "InvMove")
+                          .replace("  Elytra:\n", "  ElytraMove:\n")
+                          .replace("  Post:\n", "  TickDesync:\n")
+                          .replace("\"Post\"", "\"TickDesync\"");
+                  for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
+                      configString = configString.replace("\"Elytra" + suffix + "\"", "\"ElytraMove" + suffix + "\"");
+                  }
                   if (!hasPunishmentsRoot(configString)) return configString;
 
                   String[][] groups = {
@@ -297,6 +303,8 @@ jobs:
                           {"Scaffold", "ScaffoldA", "ScaffoldB", "ScaffoldC", "ScaffoldD"},
                           {"Baritone", "BaritoneA", "BaritoneB"},
                           {"ElytraAim", "ElytraAimA", "ElytraAimB"},
+                          {"ElytraMove", "ElytraMoveA", "ElytraMoveB", "ElytraMoveC", "ElytraMoveD", "ElytraMoveE", "ElytraMoveF", "ElytraMoveG", "ElytraMoveH", "ElytraMoveI"},
+                          {"TickDesync", "TickDesync"},
                           {"NoFall", "NoFallA", "NoFallB"},
                           {"NoSlow", "NoSlowA", "NoSlowB", "NoSlowC"},
                           {"NoWeb", "NoWebA", "NoWebB"},
@@ -585,6 +593,9 @@ jobs:
               java_text = java_text.replace('"Inventory"', '"InvMove"')
               for suffix in "ABCDEFGH":
                   java_text = java_text.replace(f'"Inventory{suffix}"', f'"InvMove{suffix}"')
+              for suffix in "ABCDEFGHI":
+                  java_text = java_text.replace(f'name = "Elytra{suffix}"', f'name = "ElytraMove{suffix}"')
+              java_text = java_text.replace('name = "Post"', 'name = "TickDesync"')
               java_file.write_text(java_text, encoding="utf-8")
 
           # Format sub-check display names from inside Check.reload(), keeping config names/permissions intact.
@@ -608,6 +619,8 @@ jobs:
                   ("GroundSpoof", "GhostGround"),
                   ("Hitboxes", "HitBox"),
                   ("Inventory", "InvMove"),
+                  ("Elytra", "ElytraMove"),
+                  ("Post", "TickDesync"),
               ):
                   yaml_text = re.sub(
                       rf'(?m)^([ \t]*){old_name}:(?=[ \t]*$)',
@@ -617,6 +630,8 @@ jobs:
                   yaml_text = yaml_text.replace(f'"{old_name}"', f'"{new_name}"')
               for suffix in "ABCDEFGH":
                   yaml_text = yaml_text.replace(f'"Inventory{suffix}"', f'"InvMove{suffix}"')
+              for suffix in "ABCDEFGHI":
+                  yaml_text = yaml_text.replace(f'"Elytra{suffix}"', f'"ElytraMove{suffix}"')
               yaml_file.write_text(yaml_text, encoding="utf-8")
 
           # Keep the alert prefix and player name unbolded in both runtime fallbacks and locale messages.
