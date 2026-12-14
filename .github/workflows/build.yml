@@ -101,6 +101,8 @@ jobs:
 
           echo "Applying NoFall damage + constructor initialization fix."
           patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/nofall-scaled-damage.patch"
+          echo "Applying strict five-second setback freeze."
+          patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/hard-setback-freeze.patch"
           grep -q 'stableKey = "grim.inventory.auto_swap_c"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/inventory/AutoSwapC.java"
           grep -q 'name = "AutoClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
 
@@ -235,6 +237,26 @@ jobs:
           replace_once(punishment_manager,
               "                                        GrimAPI.INSTANCE.getAlertManager().sendAlert(message, verboseListeners);\n                                    }\n                                }",
               "                                        GrimAPI.INSTANCE.getAlertManager().sendAlert(message, verboseListeners);\n                                    }\n                                    lastAlertSentNanos = alertTime;\n                                }")
+
+          # Exact CWAC alert format requested for both local and proxy broadcasts.
+          alert_template = "&bCWAC &8—> &cЧИТЕР: &f%player% &8| &b%check_name% &8| &7VL: &b%vl%."
+          punishment_text = punishment_manager.read_text(encoding="utf-8")
+          punishment_text, normal_alert_count = re.subn(
+              r'(?m)^([ \t]*)"%prefix% &f%player% &bfailed .*?%verbose%"$',
+              lambda match: match.group(1) + '"' + alert_template + '"',
+              punishment_text,
+              count=1,
+          )
+          punishment_text, proxy_alert_count = re.subn(
+              r'(?m)^([ \t]*)"%prefix% &f\[&cproxy&f\] &f%player% &bfailed .*?%verbose%"$',
+              lambda match: match.group(1) + '"' + alert_template + '"',
+              punishment_text,
+              count=1,
+          )
+          if normal_alert_count != 1 or proxy_alert_count != 1:
+              raise SystemExit("Could not replace the default CWAC alert templates in PunishmentManager")
+          punishment_manager.write_text(punishment_text, encoding="utf-8")
+
           config_manager = root / "common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
           replace_once(config_manager, "import java.util.regex.Pattern;",
               "import java.util.regex.Matcher;\nimport java.util.regex.Pattern;")
@@ -258,6 +280,10 @@ jobs:
               }
 
               static String ensureCustomCheckPunishmentGroups(String configString) {
+                  // Preserve enabled checks for users upgrading from the old names.
+                  configString = configString.replace("GroundSpoof", "GhostGround")
+                          .replace("Hitboxes", "HitBox")
+                          .replace("Inventory", "InvMove");
                   if (!hasPunishmentsRoot(configString)) return configString;
 
                   String[][] groups = {
@@ -280,7 +306,7 @@ jobs:
                           {"ChestStealerA", "ChestStealerA"},
                           {"AutoFishA", "AutoFishA"},
                           {"BadDig", "BadDig"},
-                          {"Inventory", "InventoryA", "InventoryB", "InventoryC", "InventoryD", "InventoryE", "InventoryF", "InventoryG", "InventoryH"},
+                          {"InvMove", "InvMoveA", "InvMoveB", "InvMoveC", "InvMoveD", "InvMoveE", "InvMoveF", "InvMoveG", "InvMoveH"},
                           {"AutoTotem", "AutoTotemA", "AutoTotemB", "AutoTotemC"},
                           {"AutoSwapC", "AutoSwapC"},
                           {"Reach", "Reach", "ReachA", "ReachB"},
@@ -557,6 +583,35 @@ jobs:
           no_slow_a_text = no_slow_a_text.replace("suspiciousTicks >= 3", "suspiciousTicks >= 2")
           no_slow_a.write_text(no_slow_a_text, encoding="utf-8")
 
+          # Rename only check identifiers and top-level group keys; keep implementation class names stable.
+          java_root = root / "common/src/main/java"
+          for java_file in java_root.rglob("*.java"):
+              java_text = java_file.read_text(encoding="utf-8")
+              java_text = java_text.replace('"GroundSpoof"', '"GhostGround"')
+              java_text = java_text.replace('"Hitboxes"', '"HitBox"')
+              java_text = java_text.replace('"Inventory"', '"InvMove"')
+              for suffix in "ABCDEFGH":
+                  java_text = java_text.replace(f'"Inventory{suffix}"', f'"InvMove{suffix}"')
+              java_file.write_text(java_text, encoding="utf-8")
+
+          resources_root = root / "common/src/main/resources"
+          for yaml_file in resources_root.rglob("*.yml"):
+              yaml_text = yaml_file.read_text(encoding="utf-8")
+              for old_name, new_name in (
+                  ("GroundSpoof", "GhostGround"),
+                  ("Hitboxes", "HitBox"),
+                  ("Inventory", "InvMove"),
+              ):
+                  yaml_text = re.sub(
+                      rf'(?m)^([ \t]*){old_name}:(?=[ \t]*$)',
+                      lambda match: match.group(1) + new_name + ":",
+                      yaml_text,
+                  )
+                  yaml_text = yaml_text.replace(f'"{old_name}"', f'"{new_name}"')
+              for suffix in "ABCDEFGH":
+                  yaml_text = yaml_text.replace(f'"Inventory{suffix}"', f'"InvMove{suffix}"')
+              yaml_file.write_text(yaml_text, encoding="utf-8")
+
           # Keep the alert prefix and player name unbolded in both runtime fallbacks and locale messages.
           for relative in (
               "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java",
@@ -639,6 +694,26 @@ jobs:
                   config_text, inserted = re.subn(r"(?m)^alerts:", alert_cooldown_comment + "alert-cooldown: 5\n\nalerts:", config_text, count=1)
                   if inserted != 1:
                       raise SystemExit(f"Could not add alert-cooldown to {config_path}")
+
+              for format_key in ("alerts-format", "alerts-format-proxy"):
+                  format_line = f'{format_key}: "{alert_template}"'
+                  if re.search(rf"(?m)^{re.escape(format_key)}\s*:", config_text):
+                      config_text = re.sub(
+                          rf"(?m)^{re.escape(format_key)}\s*:.*$",
+                          lambda _match: format_line,
+                          config_text,
+                          count=1,
+                      )
+                  else:
+                      config_text, inserted = re.subn(
+                          r"(?m)^alerts:",
+                          format_line + "\n" + "alerts:",
+                          config_text,
+                          count=1,
+                      )
+                      if inserted != 1:
+                          raise SystemExit(f"Could not add {format_key} to {config_path}")
+
               config_text = re.sub(r"(?m)^Simulation:", "Prediction:", config_text, count=1)
               # Remove the retired AutoSwapA settings section from both packaged locale configs.
               config_lines = config_text.splitlines()
