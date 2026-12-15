@@ -343,9 +343,12 @@ jobs:
                           .replace("\"Crash\"", "\"BadOrder\"")
                           .replace("\"MultiActions\"", "\"ComboAction\"")
                           .replace("\"BadPackets\"", "\"Protocol\"")
-                          .replace("\"FarBreak\"", "\"ReachBreak\"")
-                          .replace("\"AirLiquidBreak\"", "\"AirBreak\"")
-                          .replace("\"InvalidBreak\"", "\"BadBreak\"")
+                          .replace("\"FarBreak\"", "\"BadDigA\"")
+                          .replace("\"ReachBreak\"", "\"BadDigA\"")
+                          .replace("\"AirLiquidBreak\"", "\"BadDigB\"")
+                          .replace("\"AirBreak\"", "\"BadDigB\"")
+                          .replace("\"InvalidBreak\"", "\"BadDigC\"")
+                          .replace("\"BadBreak\"", "\"BadDigC\"")
                           .replace("\"MultiBreak\"", "\"PacketNukerA\"")
                           .replace("\"PositionBreakA\"", "\"InvalidDigA\"")
                           .replace("\"PositionBreakB\"", "\"InvalidDigB\"")
@@ -694,7 +697,7 @@ jobs:
               for suffix in "ABCDEFGHI":
                   java_text = java_text.replace(f'name = "Elytra{suffix}"', f'name = "ElytraMove{suffix}"')
               java_text = java_text.replace('name = "Post"', 'name = "TickDesync"')
-              check_renames = {"EntityPierce": "MobRaytrace", "FarBreak": "ReachBreak", "AirLiquidBreak": "AirBreak", "InvalidBreak": "BadBreak", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA"}
+              check_renames = {"EntityPierce": "MobRaytrace", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA"}
               check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
               check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
               check_renames.update({f"Crash{suffix}": f"BadOrder{suffix}" for suffix in "ABCDEFGHI"})
@@ -710,7 +713,12 @@ jobs:
           replace_once(
               punishment_manager,
               "    private String replaceAlertPlaceholders(String original, int vl, Check check, String verbose) {\n",
-              "    private String formatCheckDisplayName(Check check) {\n        String displayName = check.getDisplayName();\n        if (displayName == null || displayName.length() < 2) return displayName;\n        char suffix = displayName.charAt(displayName.length() - 1);\n        if (Character.isUpperCase(suffix) && displayName.charAt(displayName.length() - 2) != '-') {\n            return displayName.substring(0, displayName.length() - 1) + \"-\" + suffix;\n        }\n        return displayName;\n    }\n\n    private String replaceAlertPlaceholders(String original, int vl, Check check, String verbose) {\n"
+              "    private String stripHoverMarkup(String message) {\n        if (message == null || message.isEmpty()) return message;\n        return message.replaceAll(\"(?s)<hover:[^>]*>\", \"\").replace(\"</hover>\", \"\");\n    }\n\n    private String formatCheckDisplayName(Check check) {\n        String displayName = check.getDisplayName();\n        if (displayName == null || displayName.length() < 2) return displayName;\n        char suffix = displayName.charAt(displayName.length() - 1);\n        if (Character.isUpperCase(suffix) && displayName.charAt(displayName.length() - 2) != '-') {\n            return displayName.substring(0, displayName.length() - 1) + \"-\" + suffix;\n        }\n        return displayName;\n    }\n\n    private String replaceAlertPlaceholders(String original, int vl, Check check, String verbose) {\n"
+          )
+          replace_once(
+              punishment_manager,
+              '                .replace("[alert]", alertString)\n                .replace("[proxy]", proxyAlertString)',
+              '                .replace("[alert]", stripHoverMarkup(alertString))\n                .replace("[proxy]", stripHoverMarkup(proxyAlertString))'
           )
           replace_once(
               punishment_manager,
@@ -733,9 +741,12 @@ jobs:
                   ("Crash", "BadOrder"),
                   ("MultiActions", "ComboAction"),
                   ("BadPackets", "Protocol"),
-                  ("FarBreak", "ReachBreak"),
-                  ("AirLiquidBreak", "AirBreak"),
-                  ("InvalidBreak", "BadBreak"),
+                  ("FarBreak", "BadDigA"),
+                  ("ReachBreak", "BadDigA"),
+                  ("AirLiquidBreak", "BadDigB"),
+                  ("AirBreak", "BadDigB"),
+                  ("InvalidBreak", "BadDigC"),
+                  ("BadBreak", "BadDigC"),
                   ("MultiBreak", "PacketNukerA"),
                   ("PositionBreakA", "InvalidDigA"),
                   ("PositionBreakB", "InvalidDigB"),
