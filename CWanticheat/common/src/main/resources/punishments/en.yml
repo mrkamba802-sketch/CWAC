@@ -408,10 +408,10 @@ Punishments:
   Break:
     remove-violations-after: 300
     checks:
-      - "AirLiquidBreak"
-      - "FarBreak"
+      - "AirBreak"
+      - "ReachBreak"
       - "FastBreak"
-      - "InvalidBreak"
+      - "BadBreak"
       - "MultiBreak"
       - "NoSwingBreak"
       - "PositionBreakA"
