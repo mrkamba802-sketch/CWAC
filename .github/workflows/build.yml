@@ -216,6 +216,12 @@ jobs:
           replace_once(external_api, 'LogUtil.error("Failed to reload config", e);',
               'LogUtil.error("Failed to reload config: " + e.getClass().getSimpleName() + ": " + e.getMessage(), e);')
 
+          punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
+          replace_once(punishment_manager, "import ac.grim.grimac.checks.Check;",
+              "import ac.grim.grimac.checks.Check;\nimport ac.grim.grimac.checks.impl.movement.SetbackGuard;")
+          replace_once(punishment_manager, "                check.setEnabled(false);",
+              "                check.setEnabled(check instanceof SetbackGuard);")
+
           manager = root / "common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
           # Remove stale references from the base archive.
           manager_text = manager.read_text(encoding="utf-8")
@@ -389,7 +395,13 @@ jobs:
                               {"GhostGround", "MoveB"},
                               {"NoFall", "FallSyncA"},
                               {"NoFallA", "FallSyncB"},
-                              {"NoFallB", "FallSyncC"}
+                              {"NoFallB", "FallSyncC"},
+                              {"NoSwingBreak", "BadDigE"},
+                              {"SilentBreakA", "BadDigE"},
+                              {"PositionBreakA", "BadDigF"},
+                              {"InvalidDigA", "BadDigF"},
+                              {"PositionBreakB", "BadDigK"},
+                              {"InvalidDigB", "BadDigK"}
                       };
                       for (String[] mapping : renames) {
                           Pattern targetHeader = Pattern.compile(
@@ -612,9 +624,12 @@ jobs:
                           .replace("\"InvalidBreak\"", "\"BadDigC\"")
                           .replace("\"BadBreak\"", "\"BadDigC\"")
                           .replace("\"MultiBreak\"", "\"PacketNukerA\"")
-                          .replace("\"PositionBreakA\"", "\"InvalidDigA\"")
-                          .replace("\"PositionBreakB\"", "\"InvalidDigB\"")
-                          .replace("\"NoSwingBreak\"", "\"SilentBreakA\"")
+                          .replace("\"BadDigF\"", "\"InvalidDigA\"")
+                          .replace("\"InvalidDigA\"", "\"BadDigF\"")
+                          .replace("\"BadDigK\"", "\"InvalidDigB\"")
+                          .replace("\"InvalidDigB\"", "\"BadDigK\"")
+                          .replace("\"BadDigE\"", "\"SilentBreakA\"")
+                          .replace("\"SilentBreakA\"", "\"BadDigE\"")
                           .replace("\"FastBreak\"", "\"FastBreakA\"")
                           .replace("\"Timer\"", "\"TimerA\"")
                           .replace("\"TickTimer\"", "\"TimerB\"")
@@ -808,7 +823,6 @@ jobs:
                           {"NoSlow", "NoSlowA", "NoSlowB", "NoSlowC"},
                           {"NoWeb", "NoWebA", "NoWebB"},
                           {"AirStuck", "AirStuckA", "AirStuckB", "AirStuckC", "AirStuckD"},
-                          {"SetbackGuard", "SetbackGuard"},
                           {"HighJump", "HighJumpA"},
                           {"VoidClipA", "VoidClipA"},
                           {"Strafe", "StrafeA", "StrafeB"},
@@ -1030,7 +1044,7 @@ jobs:
                   boolean skippingGroup = false;
                   for (int i = 0; i < lines.length; i++) {
                       String line = lines[i];
-                      if (!skippingGroup && line.matches("^  (?:BadDig|Aura|AuraA|AuraB|AuraC):[ \\t]*$")) {
+                      if (!skippingGroup && line.matches("^  (?:BadDig|Aura|AuraA|AuraB|AuraC|SetbackGuard):[ \\t]*$")) {
                           skippingGroup = true;
                           continue;
                       }
@@ -1176,7 +1190,7 @@ jobs:
               for suffix in "ABCDEFGHI":
                   java_text = java_text.replace(f'name = "Elytra{suffix}"', f'name = "ElytraMove{suffix}"')
               java_text = java_text.replace('name = "Post"', 'name = "TickDesync"')
-              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE", "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB", "NoSlowB": "NoSlowC", "NoSlowC": "NoSlowD", "Reach": "ReachA", "ReachA": "ReachB", "ReachB": "ReachC", "BackTrack": "BackTrackA", "BackTrackA": "BackTrackB", "HitBox": "HitBoxA", "WallHit": "HitTraceA", "HitTrace": "HitTraceA", "Post": "TickDesyncA", "TickDesync": "TickDesyncA", "MobRaytrace": "MobRaytraceA", "PacketNukerA": "BadDigD", "VoidClip": "VoidClipA", "BlockReach": "BlockReachA", "TransactionOrder": "PacketPingA", "Phase": "WallClipA", "AimDuplicateLook": "AimK", "AimModulo360": "AimSnapA", "AirStuck": "AirStuckA", "AirStuckA": "AirStuckB", "AirStuckB": "AirStuckC", "AirStuckC": "AirStuckD", "Baritone": "BaritoneA", "BaritoneA": "BaritoneB", "BaritoneB": "BaritoneC"}
+              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "BadDigF", "InvalidDigA": "BadDigF", "PositionBreakB": "BadDigK", "InvalidDigB": "BadDigK", "NoSwingBreak": "BadDigE", "SilentBreakA": "BadDigE", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE", "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB", "NoSlowB": "NoSlowC", "NoSlowC": "NoSlowD", "Reach": "ReachA", "ReachA": "ReachB", "ReachB": "ReachC", "BackTrack": "BackTrackA", "BackTrackA": "BackTrackB", "HitBox": "HitBoxA", "WallHit": "HitTraceA", "HitTrace": "HitTraceA", "Post": "TickDesyncA", "TickDesync": "TickDesyncA", "MobRaytrace": "MobRaytraceA", "PacketNukerA": "BadDigD", "VoidClip": "VoidClipA", "BlockReach": "BlockReachA", "TransactionOrder": "PacketPingA", "Phase": "WallClipA", "AimDuplicateLook": "AimK", "AimModulo360": "AimSnapA", "AirStuck": "AirStuckA", "AirStuckA": "AirStuckB", "AirStuckB": "AirStuckC", "AirStuckC": "AirStuckD", "Baritone": "BaritoneA", "BaritoneA": "BaritoneB", "BaritoneB": "BaritoneC"}
               check_renames.update({f"PacketOrder{suffix}": f"PacketFlow{suffix}" for suffix in "ABCDEFGHIJKLMNOP"})
               check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
               check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
@@ -1686,6 +1700,17 @@ jobs:
           grep -q 'if (!GrimAPI.INSTANCE.start())' "$PROJECT_DIR/bukkit/src/main/java/ac/grim/grimac/platform/bukkit/GrimACBukkitLoaderPlugin.java"
           grep -q 'awaitUninterruptibly' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/init/stop/TerminatePacketEvents.java"
           grep -q 'yamlValidationError' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
+          grep -q 'check.setEnabled(check instanceof SetbackGuard)' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
+          grep -q 'executeViolationSetback' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
+          if grep -q 'flag(' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"; then
+            echo "::error::SetbackGuard must remain silent and must not emit flags."
+            exit 1
+          fi
+          ! grep -q '^  SetbackGuard:' "$PROJECT_DIR/common/src/main/resources/punishments/en.yml"
+          ! grep -q '^  SetbackGuard:' "$PROJECT_DIR/common/src/main/resources/punishments/ru.yml"
+          grep -q 'name = "BadDigE"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/breaking/NoSwingBreak.java"
+          grep -q 'name = "BadDigF"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/breaking/PositionBreakA.java"
+          grep -q 'name = "BadDigK"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/breaking/PositionBreakB.java"
           grep -q 'Invalid YAML configuration' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
 
       - name: Build only the Bukkit/Paper plugin
