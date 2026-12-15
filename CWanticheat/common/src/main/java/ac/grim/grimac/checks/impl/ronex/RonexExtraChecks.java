@@ -365,51 +365,7 @@ public final class RonexExtraChecks {
         }
     }
 
-    @CheckData(name = "BadDig", stableKey = "ronexgrim.world.bad_dig", experimental = false
-            description = "Detects repeated block-dig completion packets arriving implausibly soon after starts")
-    public static class BadDig extends Check implements PacketReceiveListener {
-        private final Deque<Boolean> samples = new ArrayDeque<>();
-        private String activeBlock = "";
-        private long startedAt, minimumDurationMs;
-        private int window, required;
-        public BadDig(GrimPlayer player) { super(player); }
-        @Override public void onPacketReceive(PacketReceiveEvent event) {
-            if (event.isCancelled() || event.getPacketType() != PacketType.Play.Client.PLAYER_DIGGING) return;
-            WrapperPlayClientPlayerDigging dig = new WrapperPlayClientPlayerDigging(event);
-            String action = dig.getAction().name();
-            String block = String.valueOf(dig.getBlockPosition());
-            long now = System.currentTimeMillis();
-            if (action.equals("START_DIGGING")) {
-                activeBlock = block;
-                startedAt = now;
-                return;
-            }
-            if (action.equals("CANCELLED_DIGGING")) {
-                activeBlock = "";
-                startedAt = 0L;
-                return;
-            }
-            if (!action.equals("FINISHED_DIGGING") || startedAt == 0L || !block.equals(activeBlock)) return;
-            long elapsed = now - startedAt;
-            boolean suspicious = elapsed >= 0L && elapsed < minimumDurationMs;
-            samples.addLast(suspicious);
-            while (samples.size() > window) samples.removeFirst();
-            int count = 0;
-            for (boolean sample : samples) if (sample) count++;
-            if (samples.size() == window && count >= required) {
-                flag("fast-dig-completions=" + count + "/" + window + " elapsed-ms=" + elapsed);
-                samples.clear();
-            } else if (!suspicious) reward();
-            activeBlock = "";
-            startedAt = 0L;
-        }
-        @Override public void onReload(ConfigManager config) {
-            minimumDurationMs = Math.max(15L, (long) config.getDoubleElse("BadDig.minimum-duration-ms", 45));
-            window = Math.max(5, (int) config.getDoubleElse("BadDig.window", 7));
-            required = Math.min(window, Math.max(3, (int) config.getDoubleElse("BadDig.required", 5)));
-            if (samples != null) samples.clear();
-            activeBlock = "";
-            startedAt = 0L;
-        }
-    }
+
+
+
 }

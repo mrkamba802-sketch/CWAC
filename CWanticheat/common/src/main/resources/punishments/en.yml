@@ -491,17 +491,6 @@ Punishments:
       - "1:1 [log]"
       - "20:10 [webhook]"
       - "20:10 [proxy]"
-  Aura:
-    remove-violations-after: 300
-    checks:
-      - "AuraA"
-      - "AuraB"
-      - "AuraC"
-    commands:
-      - "1:1 [alert]"
-      - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
   PacketExploit:
     remove-violations-after: 300
     checks:
@@ -584,15 +573,6 @@ Punishments:
       - "1:1 [log]"
       - "20:10 [webhook]"
       - "20:10 [proxy]"
-  BadDig:
-    remove-violations-after: 300
-    checks:
-      - "BadDig"
-    commands:
-      - "1:1 [alert]"
-      - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
   ElytraAim:
     remove-violations-after: 300
     checks:
@@ -603,7 +583,3 @@ Punishments:
       - "1:1 [log]"
       - "20:10 [webhook]"
       - "20:10 [proxy]"
-# CWAC punishment check-name migration: NoSlow and Reach v1
-# CWAC punishment check-name migration: combat groups v2
-# CWAC punishment check-name migration: packet and tick checks v3
-# CWAC punishment check-name migration: movement and aim v4

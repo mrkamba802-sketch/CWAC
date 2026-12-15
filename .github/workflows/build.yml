@@ -96,7 +96,9 @@ jobs:
           mkdir -p "$PROJECT_DIR/common/src/main/java"
           cp -a "$SOURCE_OVERLAY/." "$PROJECT_DIR/common/src/main/java/"
           # AutoSwapA is retired; remove any copy that may still exist in the source archive or overlay.
-          rm -f "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/inventory/AutoSwapA.java"
+          rm -f "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/inventory/AutoSwapA.java" \
+            "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/AuraB.java" \
+            "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/aim/AuraC.java"
           echo "Applied new check source files from the repository."
 
           echo "Applying NoFall damage + constructor initialization fix."
@@ -185,9 +187,9 @@ jobs:
           manager_text = manager_text.replace("                .put(AutoSwapA.class, new AutoSwapA(player))\n", "")
           manager.write_text(manager_text, encoding="utf-8")
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
-              "import ac.grim.grimac.checks.impl.aim.AimA;\nimport ac.grim.grimac.checks.impl.aim.AimB;\nimport ac.grim.grimac.checks.impl.aim.AimF;\nimport ac.grim.grimac.checks.impl.baritone.BaritoneA;\nimport ac.grim.grimac.checks.impl.aim.AuraC;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
+              "import ac.grim.grimac.checks.impl.aim.AimA;\nimport ac.grim.grimac.checks.impl.aim.AimB;\nimport ac.grim.grimac.checks.impl.aim.AimF;\nimport ac.grim.grimac.checks.impl.baritone.BaritoneA;\n\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
-              "import ac.grim.grimac.checks.impl.combat.AuraB;\nimport ac.grim.grimac.checks.impl.combat.KillAuraD;\nimport ac.grim.grimac.checks.impl.combat.CriticalsA;\nimport ac.grim.grimac.checks.impl.combat.TriggerBotA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimB;\nimport ac.grim.grimac.checks.impl.ronex.RonexAdvancedChecks;\nimport ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
+              "\nimport ac.grim.grimac.checks.impl.combat.KillAuraD;\nimport ac.grim.grimac.checks.impl.combat.CriticalsA;\nimport ac.grim.grimac.checks.impl.combat.TriggerBotA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimA;\nimport ac.grim.grimac.checks.impl.aim.ElytraAimB;\nimport ac.grim.grimac.checks.impl.ronex.RonexAdvancedChecks;\nimport ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;",
               "import ac.grim.grimac.checks.impl.ronex.RonexExtraChecks;\nimport ac.grim.grimac.checks.impl.ronex.RonexNewChecks;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.groundspoof.NoFall;",
@@ -214,15 +216,14 @@ jobs:
               ".put(InventoryG.class, new InventoryG(player))\n                .put(InventoryH.class, new InventoryH(player))\n                .put(AutoTotemA.class, new AutoTotemA(player))\n                .put(AutoTotemB.class, new AutoTotemB(player))\n                .put(AutoTotemC.class, new AutoTotemC(player))\n                                .put(AutoSwapC.class, new AutoSwapC(player))\n                .put(GhostHandA.class, new GhostHandA(player))")
 
           replace_once(manager, ".put(KillAuraC.class, new KillAuraC(player))",
-              ".put(KillAuraC.class, new KillAuraC(player))\n                .put(CriticalsA.class, new CriticalsA(player))\n                .put(TriggerBotA.class, new TriggerBotA(player))\n                .put(RonexExtraChecks.AutoCrystalA.class, new RonexExtraChecks.AutoCrystalA(player))\n                .put(RonexExtraChecks.BlockReach.class, new RonexExtraChecks.BlockReach(player))\n                .put(RonexNewChecks.AutoClickerA.class, new RonexNewChecks.AutoClickerA(player))\n                .put(RonexNewChecks.MorePacketsA.class, new RonexNewChecks.MorePacketsA(player))\n                .put(RonexNewChecks.AuraA.class, new RonexNewChecks.AuraA(player))\n                .put(AuraB.class, new AuraB(player))\n                .put(AuraC.class, new AuraC(player))\n                .put(KillAuraD.class, new KillAuraD(player))")
+              ".put(KillAuraC.class, new KillAuraC(player))\n                .put(CriticalsA.class, new CriticalsA(player))\n                .put(TriggerBotA.class, new TriggerBotA(player))\n                .put(RonexExtraChecks.AutoCrystalA.class, new RonexExtraChecks.AutoCrystalA(player))\n                .put(RonexExtraChecks.BlockReach.class, new RonexExtraChecks.BlockReach(player))\n                .put(RonexNewChecks.AutoClickerA.class, new RonexNewChecks.AutoClickerA(player))\n                .put(RonexNewChecks.MorePacketsA.class, new RonexNewChecks.MorePacketsA(player))\n                \n                \n                \n                .put(KillAuraD.class, new KillAuraD(player))")
           replace_once(manager, ".put(BaritoneA.class, new BaritoneA(player))",
               ".put(BaritoneA.class, new BaritoneA(player))\n                .put(RonexExtraChecks.BaritoneB.class, new RonexExtraChecks.BaritoneB(player))\n                .put(ElytraAimA.class, new ElytraAimA(player))\n                .put(ElytraAimB.class, new ElytraAimB(player))")
           replace_once(manager, ".put(ScaffoldA.class, new ScaffoldA(player))",
               ".put(ScaffoldA.class, new ScaffoldA(player))\n                .put(RonexExtraChecks.ScaffoldB.class, new RonexExtraChecks.ScaffoldB(player))\n                .put(RonexExtraChecks.ScaffoldC.class, new RonexExtraChecks.ScaffoldC(player))\n                .put(RonexNewChecks.ScaffoldD.class, new RonexNewChecks.ScaffoldD(player))")
           replace_once(manager, ".put(GhostHandA.class, new GhostHandA(player))",
               ".put(GhostHandA.class, new GhostHandA(player))\n                .put(RonexExtraChecks.ChestStealerA.class, new RonexExtraChecks.ChestStealerA(player))\n                .put(RonexAdvancedChecks.AutoFishA.class, new RonexAdvancedChecks.AutoFishA(player))")
-          replace_once(manager, ".put(FastBreak.class, new FastBreak(player))",
-              ".put(FastBreak.class, new FastBreak(player))\n                .put(RonexExtraChecks.BadDig.class, new RonexExtraChecks.BadDig(player))")
+          # The exact BadDig check has been retired; no registration is added.
 
           punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
           replace_once(punishment_manager,
@@ -403,6 +404,26 @@ jobs:
                           }
                           after = after + (after.endsWith("\n") ? "" : "\n") + chainMarkerV4 + "\n";
                       }
+                      String[] configLines = after.split("\\n", -1);
+                      StringBuilder cleanedConfig = new StringBuilder(after.length());
+                      boolean skippingRetiredSection = false;
+                      for (int i = 0; i < configLines.length; i++) {
+                          String line = configLines[i];
+                          if (!skippingRetiredSection && (line.equals("BadDig:") || line.equals("AuraA:")
+                                  || line.equals("AuraB:") || line.equals("AuraC:"))) {
+                              skippingRetiredSection = true;
+                              continue;
+                          }
+                          if (skippingRetiredSection && !line.isEmpty()
+                                  && !Character.isWhitespace(line.charAt(0))) {
+                              skippingRetiredSection = false;
+                          }
+                          if (!skippingRetiredSection) {
+                              cleanedConfig.append(line);
+                              if (i < configLines.length - 1) cleanedConfig.append('\n');
+                          }
+                      }
+                      after = cleanedConfig.toString();
                       if (!after.equals(before)) {
                           Files.writeString(config.toPath(), after);
                           LogUtil.info("Migrated legacy check config sections to current names");
@@ -485,8 +506,7 @@ jobs:
                           .replace("\"VehicleTimer\"", "\"TimerD\"")
                           .replace("\"VihicleTimer\"", "\"TimerD\"")
                           .replace("\"TimerLimit\"", "\"TimerE\"");
-                  String punishmentChainMarker = "# CWAC punishment check-name migration: NoSlow and Reach v1";
-                  if (!configString.contains(punishmentChainMarker)) {
+                  if (configString.contains("\"NoSlow\"") || configString.contains("\"Reach\"")) {
                       String[][] chainedPunishmentIds = {
                               {"NoSlow", "NoSlowA"},
                               {"NoSlowA", "NoSlowB"},
@@ -506,12 +526,11 @@ jobs:
                                   "\"__CWAC_PUNISHMENT_CHAIN_" + i + "__\"",
                                   "\"" + chainedPunishmentIds[i][1] + "\"");
                       }
-                      configString = configString + (configString.endsWith("\n") ? "" : "\n")
-                              + punishmentChainMarker + "\n";
                   }
 
-                  String combatPunishmentMarker = "# CWAC punishment check-name migration: combat groups v2";
-                  if (!configString.contains(combatPunishmentMarker)) {
+                  if (configString.contains("\"BackTrack\"") || configString.contains("\"HitBox\"")
+                          || configString.contains("\"WallHit\"") || configString.contains("\"MobRaytrace\"")
+                          || configString.contains("\"PacketNukerA\"")) {
                       String[][] backtrackIds = {
                               {"BackTrack", "BackTrackA"},
                               {"BackTrackA", "BackTrackB"}
@@ -534,12 +553,12 @@ jobs:
                               .replace("  MobRaytrace:", "  MobRaytraceA:")
                               .replace("\"MobRaytrace\"", "\"MobRaytraceA\"")
                               .replace("\"PacketNukerA\"", "\"BadDigD\"");
-                      configString = configString + (configString.endsWith("\n") ? "" : "\n")
-                              + combatPunishmentMarker + "\n";
                   }
 
-                  String packetPunishmentMarker = "# CWAC punishment check-name migration: packet and tick checks v3";
-                  if (!configString.contains(packetPunishmentMarker)) {
+                  if (Pattern.compile("(?m)^  (?:TickDesync|Post|HitTrace|WallHit|PacketOrder):[ \\t]*$").matcher(configString).find()
+                          || Pattern.compile("\"PacketOrder[A-P]\"").matcher(configString).find()
+                          || configString.contains("\"TickDesync\"") || configString.contains("\"Post\"")
+                          || configString.contains("\"HitTrace\"") || configString.contains("\"WallHit\"")) {
                       String[][] renamedGroupsV3 = {
                               {"TickDesync", "TickDesyncA"},
                               {"Post", "TickDesyncA"},
@@ -567,12 +586,12 @@ jobs:
                                   "\"PacketOrder" + suffix + "\"",
                                   "\"PacketFlow" + suffix + "\"");
                       }
-                      configString = configString + (configString.endsWith("\n") ? "" : "\n")
-                              + packetPunishmentMarker + "\n";
                   }
 
-                  String movementAimPunishmentMarker = "# CWAC punishment check-name migration: movement and aim v4";
-                  if (!configString.contains(movementAimPunishmentMarker)) {
+                  if (Pattern.compile("(?m)^  (?:VoidClip|BlockReach|TransactionOrder|Phase|AimDuplicateLook|AimModulo360):[ \\t]*$").matcher(configString).find()
+                          || configString.contains("\"VoidClip\"") || configString.contains("\"BlockReach\"")
+                          || configString.contains("\"TransactionOrder\"") || configString.contains("\"Phase\"")
+                          || configString.contains("\"AimDuplicateLook\"") || configString.contains("\"AimModulo360\"")) {
                       String[][] renamedGroupsV4 = {
                               {"VoidClip", "VoidClipA"},
                               {"BlockReach", "BlockReachA"},
@@ -596,8 +615,6 @@ jobs:
                                   "\"__CWAC_MOVEMENT_AIM_ID_" + i + "__\"",
                                   "\"" + renamedGroupsV4[i][1] + "\"");
                       }
-                      configString = configString + (configString.endsWith("\n") ? "" : "\n")
-                              + movementAimPunishmentMarker + "\n";
                   }
 
                   for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
@@ -651,7 +668,6 @@ jobs:
                           {"TriggerBotA", "TriggerBotA"},
                           {"ChestStealerA", "ChestStealerA"},
                           {"AutoFishA", "AutoFishA"},
-                          {"BadDig", "BadDig"},
                           {"InvMove", "InvMoveA", "InvMoveB", "InvMoveC", "InvMoveD", "InvMoveE", "InvMoveF", "InvMoveG", "InvMoveH"},
                           {"AutoTotem", "AutoTotemA", "AutoTotemB", "AutoTotemC"},
                           {"AutoSwapC", "AutoSwapC"},
@@ -660,7 +676,6 @@ jobs:
                           {"GhostHandA", "GhostHandA"},
                           {"AutoClickerA", "AutoClickerA"},
                           {"MorePacketsA", "MorePacketsA"},
-                          {"Aura", "AuraA", "AuraB", "AuraC"},
                           {"MobRaytrace", "MobRaytrace"},
                           {"HitTraceA", "HitTraceA"},
                           {"PacketFlow", "PacketFlowA", "PacketFlowB", "PacketFlowC", "PacketFlowD", "PacketFlowE", "PacketFlowF", "PacketFlowG", "PacketFlowH", "PacketFlowI", "PacketFlowJ", "PacketFlowK", "PacketFlowL", "PacketFlowM", "PacketFlowN", "PacketFlowO", "PacketFlowP"},
@@ -671,13 +686,15 @@ jobs:
                           {"Protocol", "ProtocolA", "ProtocolB", "ProtocolC", "ProtocolD", "ProtocolE", "ProtocolF", "ProtocolG", "ProtocolH", "ProtocolI", "ProtocolJ", "ProtocolK", "ProtocolL", "ProtocolM", "ProtocolN", "ProtocolO", "ProtocolP", "ProtocolQ", "ProtocolR", "ProtocolS", "ProtocolU", "ProtocolV", "ProtocolW", "ProtocolX", "ProtocolY", "ProtocolZ"}
                   };
 
-                  String result = normalizeAuraPunishmentGroups(configString);
+                  String result = configString;
                   result = normalizeCombatPunishmentGroups(result);
                   for (String[] mapping : groups) {
                       String[] checks = new String[mapping.length - 1];
                       System.arraycopy(mapping, 1, checks, 0, checks.length);
                       result = ensurePunishmentGroupChecks(result, mapping[0], checks);
                   }
+                  result = removeRetiredPunishmentEntries(result);
+                  result = result.replaceAll("(?m)^# CWAC punishment check-name migration:.*\\R?", "");
                   return forceEveryFlagAlerts(result);
               }
 
@@ -705,48 +722,6 @@ jobs:
                   return configString.substring(group.start(), end);
               }
 
-              private static String normalizeAuraPunishmentGroups(String configString) {
-                  String selected = extractAuraPunishmentGroup(configString, "Aura");
-                  if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraA");
-                  if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraB");
-                  if (selected == null) selected = extractAuraPunishmentGroup(configString, "AuraC");
-                  if (selected == null) return configString;
-
-                  selected = selected.replaceFirst(
-                          "(?m)^  (?:Aura|AuraA|AuraB|AuraC):\\s*$", "  Aura:");
-                  Matcher checksHeader = Pattern.compile("(?m)^    checks:\\s*$").matcher(selected);
-                  if (!checksHeader.find()) return configString;
-
-                  StringBuilder additions = new StringBuilder();
-                  for (String checkName : new String[]{"AuraA", "AuraB", "AuraC"}) {
-                      Pattern checkPattern = Pattern.compile(
-                              "(?m)^      -\\s*[\"']?" + Pattern.quote(checkName) + "[\"']?\\s*$");
-                      if (!checkPattern.matcher(selected).find()) {
-                          additions.append("\n      - \"").append(checkName).append("\"");
-                      }
-                  }
-                  String merged = selected.substring(0, checksHeader.end())
-                          + additions + selected.substring(checksHeader.end());
-
-                  Pattern family = Pattern.compile("(?m)^  (?:Aura|AuraA|AuraB|AuraC):\\s*$");
-                  Matcher group = family.matcher(configString);
-                  StringBuilder result = new StringBuilder();
-                  int cursor = 0;
-                  boolean inserted = false;
-                  while (group.find()) {
-                      Matcher next = Pattern.compile("(?m)^  [A-Za-z0-9_-]+:\\s*$").matcher(configString);
-                      int end = configString.length();
-                      if (next.find(group.end())) end = next.start();
-                      result.append(configString, cursor, group.start());
-                      if (!inserted) {
-                          result.append(merged);
-                          inserted = true;
-                      }
-                      cursor = end;
-                  }
-                  result.append(configString.substring(cursor));
-                  return result.toString();
-              }
               private static String normalizeCombatPunishmentGroups(String configString) {
                   configString = normalizeCombatPunishmentFamily(configString, "Reach",
                           new String[]{"Reach", "ReachA", "ReachB"},
@@ -819,6 +794,30 @@ jobs:
                   }
                   result.append(configString.substring(cursor));
                   return inserted ? result.toString() : configString;
+              }
+
+              private static String removeRetiredPunishmentEntries(String configString) {
+                  String[] lines = configString.split("\\n", -1);
+                  StringBuilder output = new StringBuilder(configString.length());
+                  boolean skippingGroup = false;
+                  for (int i = 0; i < lines.length; i++) {
+                      String line = lines[i];
+                      if (!skippingGroup && line.matches("^  (?:BadDig|Aura|AuraA|AuraB|AuraC):[ \\t]*$")) {
+                          skippingGroup = true;
+                          continue;
+                      }
+                      if (skippingGroup && (line.matches("^  [A-Za-z0-9_-]+:[ \\t]*$")
+                              || line.startsWith("#")
+                              || (!line.isEmpty() && !Character.isWhitespace(line.charAt(0))))) {
+                          skippingGroup = false;
+                      }
+                      if (skippingGroup || line.startsWith("# CWAC punishment check-name migration:")) continue;
+                      if (line.equals("      - \"BadDig\"") || line.equals("      - \"AuraA\"")
+                              || line.equals("      - \"AuraB\"") || line.equals("      - \"AuraC\"")) continue;
+                      output.append(line);
+                      if (i < lines.length - 1) output.append('\n');
+                  }
+                  return output.toString();
               }
 
               private static String ensurePunishmentGroupChecks(String configString, String groupName, String[] checkNames) {
@@ -1084,7 +1083,7 @@ jobs:
                   if yaml_file.parent.name == "config"
                   else "# CWAC punishment check-name migration: NoSlow and Reach v1"
               )
-              if yaml_file.parent.name in ("config", "punishments") and marker not in yaml_text:
+              if yaml_file.parent.name == "config" and marker not in yaml_text:
                   placeholders = {
                       old_name: f"__CWAC_CHAINED_ID_{index}__"
                       for index, old_name in enumerate(chained_ids)
@@ -1114,7 +1113,7 @@ jobs:
                   if yaml_file.parent.name == "config"
                   else "# CWAC punishment check-name migration: combat groups v2"
               )
-              if yaml_file.parent.name in ("config", "punishments") and backtrack_marker not in yaml_text:
+              if yaml_file.parent.name == "config" and backtrack_marker not in yaml_text:
                   placeholders = {
                       old_name: f"__CWAC_BACKTRACK_ID_{index}__"
                       for index, old_name in enumerate(backtrack_ids)
@@ -1143,6 +1142,27 @@ jobs:
                   r'\g<1>1:1 \g<2>\g<3>',
                   yaml_text,
               )
+              if yaml_file.parent.name == "punishments":
+                  lines = yaml_text.splitlines()
+                  cleaned = []
+                  skipping_group = False
+                  for line in lines:
+                      if not skipping_group and re.fullmatch(r"  (?:BadDig|Aura|AuraA|AuraB|AuraC):[ \t]*", line):
+                          skipping_group = True
+                          continue
+                      if skipping_group and (
+                              re.fullmatch(r"  [A-Za-z0-9_-]+:[ \t]*", line)
+                              or line.startswith("#")
+                              or (line and not line[0].isspace())):
+                          skipping_group = False
+                      if skipping_group:
+                          continue
+                      if line.startswith("# CWAC punishment check-name migration:"):
+                          continue
+                      if line in ('      - "BadDig"', '      - "AuraA"', '      - "AuraB"', '      - "AuraC"'):
+                          continue
+                      cleaned.append(line)
+                  yaml_text = "\n".join(cleaned).rstrip() + "\n"
               yaml_file.write_text(yaml_text, encoding="utf-8")
 
           # Keep the alert prefix and player name unbolded in both runtime fallbacks and locale messages.
@@ -1198,7 +1218,6 @@ jobs:
               "ChestStealerA": "ChestStealerA:\n    window-ms: 250\n    max-clicks: 10\n    min-quick-moves: 6",
               "BaritoneB": "BaritoneB:\n    required-turns: 6\n    minimum-turn-degrees: 12.0\n    maximum-turn-degrees: 90.0\n    maximum-angle-variation: 0.10\n    maximum-interval-variation: 0.15\n    minimum-speed: 0.08",
               "AutoFishA": "AutoFishA:\n    minimum-interval-ms: 35\n    maximum-interval-ms: 280\n    required-intervals: 5\n    maximum-variation: 0.75",
-              "BadDig": "BadDig:\n    minimum-duration-ms: 45\n    window: 7\n    required: 5",
               "ElytraAimA": "ElytraAimA:\n    minimum-snap-degrees: 13.0\n    maximum-aim-error: 1.2\n    required-hits: 3\n    hit-window: 6",
               "ElytraAimB": "ElytraAimB:\n    minimum-target-movement: 0.10\n    maximum-spatial-error: 0.16\n    required-hits: 4\n    hit-window: 7",
               "AimA": "AimA:\n    minimum-samples: 10\n    maximum-cv: 0.16\n    minimum-direction-consistency: 0.95\n    maximum-aim-error: 1.4\n    attack-window: 6\n    required-attacks: 3",
@@ -1209,9 +1228,6 @@ jobs:
               "ScaffoldD": "ScaffoldD:\n    minimum-down-snap: 24.0\n    minimum-return-snap: 18.0\n    window: 6\n    required-evidence: 3",
               "AutoClickerA": "AutoClickerA:\n    sample-count: 16\n    required-windows: 3\n    minimum-interval-ms: 35\n    maximum-interval-ms: 160\n    maximum-cv: 0.025",
               "MorePacketsA": "MorePacketsA:\n    window-ms: 1000\n    maximum-packets: 34\n    required-windows: 3",
-              "AuraA": "AuraA:\n    window: 7\n    required-evidence: 3\n    maximum-distance: 5.5",
-              "AuraB": "AuraB:\n    minimum-interval-ms: 75\n    maximum-interval-ms: 500\n    sample-count: 20\n    maximum-cv: 0.012\n    minimum-target-switches: 5\n    required-windows: 3",
-              "AuraC": "AuraC:\n    snap-threshold: 30.0\n    return-tolerance: 3.0\n    return-window: 3",
           }
           for lang in ("en", "ru"):
               config_path = root / "common/src/main/resources/config" / f"{lang}.yml"
@@ -1248,21 +1264,19 @@ jobs:
                           raise SystemExit(f"Could not add {format_key} to {config_path}")
 
               config_text = re.sub(r"(?m)^Simulation:", "MoveA:", config_text, count=1)
-              # Remove the retired AutoSwapA settings section from both packaged locale configs.
+              # Remove retired AutoSwapA, BadDig and Aura check sections from packaged configs.
               config_lines = config_text.splitlines()
-              swap_starts = [i for i, line in enumerate(config_lines) if line == "AutoSwapA:"]
-              if len(swap_starts) > 1:
-                  raise SystemExit(f"Duplicate AutoSwapA config sections in {config_path}")
-              if swap_starts:
-                  start = swap_starts[0]
-                  end = start + 1
-                  while end < len(config_lines):
-                      line = config_lines[end]
-                      if line and not line[0].isspace():
-                          break
-                      end += 1
-                  del config_lines[start:end]
-                  config_text = "\n".join(config_lines) + "\n"
+              retired_config_sections = {"AutoSwapA", "BadDig", "AuraA", "AuraB", "AuraC"}
+              index = 0
+              while index < len(config_lines):
+                  if config_lines[index] in {name + ":" for name in retired_config_sections}:
+                      del config_lines[index]
+                      while index < len(config_lines) and (
+                              not config_lines[index] or config_lines[index][0].isspace()):
+                          del config_lines[index]
+                      continue
+                  index += 1
+              config_text = "\n".join(config_lines) + "\n"
 
               # Lower the original base NoSlow check threshold (now NoSlowA), not unrelated thresholds.
               match = re.search(r"(?ms)^NoSlowA:\n(.*?)(?=^[A-Za-z][A-Za-z0-9_-]*:\n|\Z)", config_text)
@@ -1276,7 +1290,7 @@ jobs:
 
               # Replace existing sections by top-level YAML section boundaries; append them when absent.
               config_lines = config_text.splitlines()
-              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "VoidClipA", "BlockReachA", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrackA", "BackTrackB", "AutoClickerA", "MorePacketsA", "AuraA", "AuraB", "AutoTotem", "AuraC"):
+              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "VoidClipA", "BlockReachA", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrackA", "BackTrackB", "AutoClickerA", "MorePacketsA", "AutoTotem"):
                   starts = [i for i, line in enumerate(config_lines) if line == key + ":"]
                   if len(starts) > 1:
                       raise SystemExit(f"Found duplicate {key} config sections in {config_path}")
@@ -1376,7 +1390,7 @@ jobs:
                       if locale_file.stem not in ("en", "ru"):
                           locale_file.unlink()
 
-          print("Applied combat Reach/BackTrack checks, AutoTotem and AuraC checks, grouped punishments, non-experimental custom checks, version 1.0.0, AirStuck watchdog, config defaults, unbolded alerts, and ru/en-only locales.")
+          print("Applied combat Reach/BackTrack checks, AutoTotem checks, grouped punishments, non-experimental custom checks, version 1.0.0, AirStuck watchdog, config defaults, unbolded alerts, and ru/en-only locales.")
           PY
 
       - name: Build only the Bukkit/Paper plugin
@@ -1410,6 +1424,16 @@ jobs:
           grep -Eq '^version: 1\.0\.0$' "$RUNNER_TEMP/plugin.yml"
 
           jar tf "$PLUGIN_JAR" > "$RUNNER_TEMP/plugin-entries.txt"
+          for retired_class in \
+            'ac/grim/grimac/checks/impl/ronex/RonexExtraChecks$BadDig.class' \
+            'ac/grim/grimac/checks/impl/ronex/RonexNewChecks$AuraA.class' \
+            'ac/grim/grimac/checks/impl/combat/AuraB.class' \
+            'ac/grim/grimac/checks/impl/aim/AuraC.class'; do
+            if grep -Fqx "$retired_class" "$RUNNER_TEMP/plugin-entries.txt"; then
+              echo "::error::Retired check class is still packaged: $retired_class"
+              exit 1
+            fi
+          done
           if ! grep -q '^ac/grim/grimac/shaded/packetevents/' "$RUNNER_TEMP/plugin-entries.txt"; then
             echo "::error::PacketEvents classes are missing; refusing to publish a non-standalone plugin."
             exit 1
@@ -1444,7 +1468,6 @@ jobs:
             ac/grim/grimac/checks/impl/ronex/RonexExtraChecks\$AutoCrystalA.class \
             ac/grim/grimac/checks/impl/ronex/RonexExtraChecks\$ChestStealerA.class \
             ac/grim/grimac/checks/impl/ronex/RonexExtraChecks\$BaritoneB.class \
-            ac/grim/grimac/checks/impl/ronex/RonexExtraChecks\$BadDig.class \
             ac/grim/grimac/checks/impl/ronex/RonexAdvancedChecks\$AutoFishA.class \
             ac/grim/grimac/checks/impl/combat/CriticalsA.class \
             ac/grim/grimac/checks/impl/combat/TriggerBotA.class \
@@ -1457,10 +1480,7 @@ jobs:
             ac/grim/grimac/checks/impl/ronex/RonexNewChecks\$AimC.class \
             ac/grim/grimac/checks/impl/ronex/RonexNewChecks\$AimD.class \
             ac/grim/grimac/checks/impl/ronex/RonexNewChecks\$AimE.class \
-            ac/grim/grimac/checks/impl/ronex/RonexNewChecks\$AuraA.class \
             ac/grim/grimac/checks/impl/aim/AimF.class \
-            ac/grim/grimac/checks/impl/combat/AuraB.class \
-            ac/grim/grimac/checks/impl/aim/AuraC.class \
             ac/grim/grimac/checks/impl/combat/KillAuraD.class \
             ac/grim/grimac/manager/tick/impl/AirStuckWatchdog.class; do
             if ! grep -q "^$class$" "$RUNNER_TEMP/plugin-entries.txt"; then

@@ -13,7 +13,7 @@ Only Russian (`ru.yml`) and English (`en.yml`) locale files are retained.
 - Alert check names have no hover tooltip: existing `<hover:show_text>` markup is stripped at render time for both local and proxy alert templates, including older user configs.
 - `FastBreak-A` cancels the triggering dig packet and rejects repeat digging packets for the same block for one second, without teleporting the player or changing camera rotation.
 
-The build validates the new check classes and adds their default configuration before packaging the Bukkit/Paper plugin. The RU and EN punishment files contain 155 unique checks across 39 groups.
+The build validates the new check classes and adds their default configuration before packaging the Bukkit/Paper plugin. The RU and EN punishment files contain 151 unique checks across 37 groups.
 
 Both locale files include Grim's required `Punishments:` root key. On reload, the runtime migration repairs older CWAC-generated files that contain indented groups but lack that root, while leaving files with unrelated top-level settings untouched.
 
@@ -25,3 +25,5 @@ Both locale files include Grim's required `Punishments:` root key. On reload, th
 - Rename `PacketOrderA`–`PacketOrderP` → `PacketFlowA`–`PacketFlowP`, preserving their shared `PacketFlow` punishment group. Existing config and punishment files are migrated automatically.
 
 - Rename `VoidClip` → `VoidClipA`, `BlockReach` → `BlockReachA`, `TransactionOrder` → `PacketPingA`, and `Phase` → `WallClipA`. Rename `AimDuplicateLook` → `AimK` and `AimModulo360` → `AimSnapA` inside the `Aim` group. Existing config and punishment files migrate automatically while preserving settings and commands.
+
+- Removed the exact `BadDig` check and `AuraA`, `AuraB`, `AuraC` from implementation sources and runtime registration. The `BadDigA`–`BadDigD` checks remain. Their config defaults and punishment groups are removed; existing server files are cleaned on reload without appending migration comments.
