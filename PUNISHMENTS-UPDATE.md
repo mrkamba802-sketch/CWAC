@@ -13,7 +13,7 @@ Only Russian (`ru.yml`) and English (`en.yml`) locale files are retained.
 - Alert check names have no hover tooltip: existing `<hover:show_text>` markup is stripped at render time for both local and proxy alert templates, including older user configs.
 - `FastBreak-A` cancels the triggering dig packet and rejects repeat digging packets for the same block for one second, without teleporting the player or changing camera rotation.
 
-The build validates the new check classes and adds their default configuration before packaging the Bukkit/Paper plugin. The RU and EN punishment files contain 151 unique checks across 37 groups.
+The build validates the new check classes and adds their default configuration before packaging the Bukkit/Paper plugin. The RU and EN punishment files contain 189 unique checks across 51 groups.
 
 Both locale files include Grim's required `Punishments:` root key. On reload, the runtime migration repairs older CWAC-generated files that contain indented groups but lack that root, while leaving files with unrelated top-level settings untouched.
 
@@ -31,3 +31,5 @@ Both locale files include Grim's required `Punishments:` root key. On reload, th
 - Rename `AirStuck` → `AirStuckA`, `AirStuckA` → `AirStuckB`, `AirStuckB` → `AirStuckC`, and `AirStuckC` → `AirStuckD`. Keep the shared `AirStuck` config namespace for the original base check and former `AirStuckC` (now `AirStuckD`) check; migrate old `AirStuckA/B` config sections to `AirStuckB/C`.
 - Rename `Baritone` → `BaritoneA`, `BaritoneA` → `BaritoneB`, and `BaritoneB` → `BaritoneC`, keeping all three checks under the shared `Baritone` punishment group. Existing config and punishment IDs migrate simultaneously without cascading.
 - Every punishment group uses all four commands at `1:1`: `[alert]`, `[log]`, `[webhook]`, and `[proxy]`. Missing command channels are added during migration.
+
+- Add `SetbackGuard`: for survival/adventure movement, immediately flags and performs a hard setback if accumulated horizontal travel exceeds 0.5 blocks in one server tick or the player rises more than 0.5 blocks above that tick's starting Y. Horizontal travel is accumulated across all position packets and upward movement tracks the highest point in the tick, preventing packet splitting from bypassing the threshold. Preserve server-authorized velocity (knockback, explosions, tridents), supported vanilla step-ups, creative flight, elytra, and vehicle movement.

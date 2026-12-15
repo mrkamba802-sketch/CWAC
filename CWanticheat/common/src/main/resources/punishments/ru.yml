@@ -154,6 +154,15 @@ Punishments:
       - "1:1 [log]"
       - "1:1 [webhook]"
       - "1:1 [proxy]"
+  SetbackGuard:
+    remove-violations-after: 300
+    checks:
+      - "SetbackGuard"
+    commands:
+      - "1:1 [alert]"
+      - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   HighJump:
     remove-violations-after: 300
     checks:

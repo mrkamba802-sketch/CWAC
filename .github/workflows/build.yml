@@ -107,6 +107,9 @@ jobs:
           patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/hard-setback-freeze.patch"
           grep -q 'stableKey = "grim.inventory.auto_swap_c"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/inventory/AutoSwapC.java"
           grep -q 'name = "AutoClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
+          grep -q 'name = "SetbackGuard"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
+          grep -q 'SetbackGuard.class, new SetbackGuard(player)' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
+          grep -q 'guard.enforceMovementLimits' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java"
 
           python3 - "$PROJECT_DIR" <<'PY'
           from pathlib import Path
@@ -711,6 +714,7 @@ jobs:
                           {"NoSlow", "NoSlowA", "NoSlowB", "NoSlowC"},
                           {"NoWeb", "NoWebA", "NoWebB"},
                           {"AirStuck", "AirStuckA", "AirStuckB", "AirStuckC", "AirStuckD"},
+                          {"SetbackGuard", "SetbackGuard"},
                           {"HighJump", "HighJumpA"},
                           {"VoidClipA", "VoidClipA"},
                           {"Strafe", "StrafeA", "StrafeB"},
