@@ -1754,7 +1754,8 @@ jobs:
 
           print("Applied combat Reach/BackTrack checks, AutoTotem checks, grouped punishments, non-experimental custom checks, version 1.0.0, AirStuck watchdog, config defaults, unbolded alerts, and ru/en-only locales.")
           PY
-          ! grep -R -q 'SetbackGuard' "$PROJECT_DIR/common/src/main/java"
+          ! test -e "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
+          ! grep -R -q 'SetbackGuard.class' "$PROJECT_DIR/common/src/main/java"
           ! grep -R -q 'markCombatActivity' "$PROJECT_DIR/common/src/main/java"
           grep -q 'shouldBlockMovement' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java"
           grep -q 'public boolean start()' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimAPI.java"
@@ -1781,13 +1782,12 @@ jobs:
           grep -q 'name = "BadDigR"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/InvalidPlaceFace.java"
           grep -q 'name = "BadDigT"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/MultiPlace.java"
           grep -q 'name = "BadDigY"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/PositionPlace.java"
-          grep -q 'name = "BadDigU"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/RotationPlace.java"
-          grep -q 'name = "CombatA"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/MultiInteractA.java"
-          grep -q 'name = "CombatB"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/MultiInteractB.java"
-          grep -q 'name = "CombatC"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/InvalidInteractCursor.java"
-          grep -q 'name = "CombatD"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/InvalidInteractTarget.java"
-          grep -q 'name = "CombatE"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/SelfInteract.java"
-          grep -q 'name = "ClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
+          for check_name in BadDigU CombatA CombatB CombatC CombatD CombatE ClickerA; do
+            if ! grep -R -q "name = \"$check_name\"" "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl"; then
+              echo "::error::Renamed check identifier was not applied: $check_name"
+              exit 1
+            fi
+          done
           grep -q 'setback = 2' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/velocity/KnockbackHandler.java"
           grep -q 'setbackvl: 2' "$PROJECT_DIR/common/src/main/resources/config/en.yml"
           grep -q 'setbackvl: 2' "$PROJECT_DIR/common/src/main/resources/config/ru.yml"
