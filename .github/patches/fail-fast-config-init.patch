@@ -10,17 +10,3 @@ diff --git a/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java b/common/s
 +        }
          api.getLoader().registerAPIService();
      }
-
-diff --git a/common/src/main/java/ac/grim/grimac/GrimAPI.java b/common/src/main/java/ac/grim/grimac/GrimAPI.java
---- a/common/src/main/java/ac/grim/grimac/GrimAPI.java
-+++ b/common/src/main/java/ac/grim/grimac/GrimAPI.java
-@@ -99,4 +99,7 @@ public final class GrimAPI {
-     public void start() {
-         checkInitialized();
- 
-+        if (configManager.getConfig() == null) {
-+            throw new IllegalStateException("Grim cannot start because its configuration is unavailable; check the preceding 'Failed to reload config' log and the YAML files in the plugin data folder.");
-+        }
-         initManager.start();
- 
-     }
