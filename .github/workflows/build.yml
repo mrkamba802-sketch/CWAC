@@ -279,9 +279,24 @@ jobs:
           replace_once(config_manager, "import java.util.regex.Pattern;",
               "import java.util.LinkedHashSet;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;")
           replace_once(config_manager, "        ensureLightningCombatPunishments();",
-              "        ensureLightningCombatPunishments();\n        ensureCustomCheckPunishmentGroups();")
+              "        ensureLightningCombatPunishments();\n        ensureCustomCheckPunishmentGroups();\n        ensureFastBreakConfigName();")
 
           config_manager_helpers = r"""
+              private void ensureFastBreakConfigName() {
+                  File config = getConfigFile("config.yml");
+                  if (!config.exists()) return;
+                  try {
+                      String before = Files.readString(config.toPath());
+                      String after = before.replaceAll("(?m)^([ \\t]*)FastBreak:[ \\t]*$", "$1FastBreakA:");
+                      if (!after.equals(before)) {
+                          Files.writeString(config.toPath(), after);
+                          LogUtil.info("Migrated FastBreak config section to FastBreakA");
+                      }
+                  } catch (IOException e) {
+                      LogUtil.warn("Failed to migrate FastBreak config section: " + e);
+                  }
+              }
+
               private void ensureCustomCheckPunishmentGroups() {
                   File punishments = getConfigFile("punishments.yml");
                   if (!punishments.exists()) return;
@@ -330,7 +345,12 @@ jobs:
                           .replace("\"BadPackets\"", "\"Protocol\"")
                           .replace("\"FarBreak\"", "\"ReachBreak\"")
                           .replace("\"AirLiquidBreak\"", "\"AirBreak\"")
-                          .replace("\"InvalidBreak\"", "\"BadBreak\"");
+                          .replace("\"InvalidBreak\"", "\"BadBreak\"")
+                          .replace("\"MultiBreak\"", "\"PacketNukerA\"")
+                          .replace("\"PositionBreakA\"", "\"InvalidDigA\"")
+                          .replace("\"PositionBreakB\"", "\"InvalidDigB\"")
+                          .replace("\"NoSwingBreak\"", "\"SilentBreakA\"")
+                          .replace("\"FastBreak\"", "\"FastBreakA\"");
                   for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
                       configString = configString.replace("\"Elytra" + suffix + "\"", "\"ElytraMove" + suffix + "\"");
                   }
@@ -674,7 +694,7 @@ jobs:
               for suffix in "ABCDEFGHI":
                   java_text = java_text.replace(f'name = "Elytra{suffix}"', f'name = "ElytraMove{suffix}"')
               java_text = java_text.replace('name = "Post"', 'name = "TickDesync"')
-              check_renames = {"EntityPierce": "MobRaytrace", "FarBreak": "ReachBreak", "AirLiquidBreak": "AirBreak", "InvalidBreak": "BadBreak"}
+              check_renames = {"EntityPierce": "MobRaytrace", "FarBreak": "ReachBreak", "AirLiquidBreak": "AirBreak", "InvalidBreak": "BadBreak", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA"}
               check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
               check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
               check_renames.update({f"Crash{suffix}": f"BadOrder{suffix}" for suffix in "ABCDEFGHI"})
@@ -716,6 +736,11 @@ jobs:
                   ("FarBreak", "ReachBreak"),
                   ("AirLiquidBreak", "AirBreak"),
                   ("InvalidBreak", "BadBreak"),
+                  ("MultiBreak", "PacketNukerA"),
+                  ("PositionBreakA", "InvalidDigA"),
+                  ("PositionBreakB", "InvalidDigB"),
+                  ("NoSwingBreak", "SilentBreakA"),
+                  ("FastBreak", "FastBreakA"),
               ):
                   yaml_text = re.sub(
                       rf'(?m)^([ \t]*){old_name}:(?=[ \t]*$)',
