@@ -416,8 +416,8 @@ Punishments:
       - "BadDigE"
       - "BadDigF"
       - "BadDigK"
-      - "RotationBreak"
-      - "WrongBreak"
+      - "BadDigL"
+      - "BadDigG"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
@@ -426,7 +426,7 @@ Punishments:
   Place:
     remove-violations-after: 300
     checks:
-      - "AirLiquidPlace"
+      - "BadDigH"
       - "DuplicateRotPlace"
       - "FabricatedPlace"
       - "FarPlace"
