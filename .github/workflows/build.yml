@@ -205,6 +205,17 @@ jobs:
               "            Bukkit.getPluginManager().disablePlugin(this);\n"
               "        }")
 
+          config_manager_file = root / "common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
+          replace_once(config_manager_file, "import java.util.List;",
+              "import java.util.List;\nimport java.util.Locale;")
+          replace_once(config_manager_file,
+              'String languageCode = System.getProperty("user.language").toUpperCase();',
+              'String languageCode = System.getProperty("user.language", "en").toUpperCase(Locale.ROOT);')
+
+          external_api = root / "common/src/main/java/ac/grim/grimac/GrimExternalAPI.java"
+          replace_once(external_api, 'LogUtil.error("Failed to reload config", e);',
+              'LogUtil.error("Failed to reload config: " + e.getClass().getSimpleName() + ": " + e.getMessage(), e);')
+
           manager = root / "common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
           # Remove stale references from the base archive.
           manager_text = manager.read_text(encoding="utf-8")
@@ -1649,6 +1660,17 @@ jobs:
           grep -Eq '^version: 1\.0\.0$' "$RUNNER_TEMP/plugin.yml"
 
           jar tf "$PLUGIN_JAR" > "$RUNNER_TEMP/plugin-entries.txt"
+          for resource in \
+            config/en.yml config/ru.yml \
+            messages/en.yml messages/ru.yml \
+            discord/en.yml discord/ru.yml \
+            database/en.yml database/ru.yml \
+            punishments/en.yml punishments/ru.yml; do
+            if ! grep -Fqx "$resource" "$RUNNER_TEMP/plugin-entries.txt"; then
+              echo "::error::Missing required bundled config resource in CWanticheat.jar: $resource"
+              exit 1
+            fi
+          done
           for retired_class in \
             'ac/grim/grimac/checks/impl/ronex/RonexExtraChecks$BadDig.class' \
             'ac/grim/grimac/checks/impl/ronex/RonexNewChecks$AuraA.class' \
