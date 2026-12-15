@@ -410,12 +410,12 @@ Punishments:
     checks:
       - "AirBreak"
       - "ReachBreak"
-      - "FastBreak"
+      - "FastBreakA"
       - "BadBreak"
-      - "MultiBreak"
-      - "NoSwingBreak"
-      - "PositionBreakA"
-      - "PositionBreakB"
+      - "PacketNukerA"
+      - "SilentBreakA"
+      - "InvalidDigA"
+      - "InvalidDigB"
       - "RotationBreak"
       - "WrongBreak"
     commands:
