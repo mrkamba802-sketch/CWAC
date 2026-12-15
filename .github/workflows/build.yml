@@ -624,11 +624,11 @@ jobs:
                           .replace("\"InvalidBreak\"", "\"BadDigC\"")
                           .replace("\"BadBreak\"", "\"BadDigC\"")
                           .replace("\"MultiBreak\"", "\"PacketNukerA\"")
-                          .replace("\"BadDigF\"", "\"InvalidDigA\"")
+                          .replace("\"PositionBreakA\"", "\"BadDigF\"")
                           .replace("\"InvalidDigA\"", "\"BadDigF\"")
-                          .replace("\"BadDigK\"", "\"InvalidDigB\"")
+                          .replace("\"PositionBreakB\"", "\"BadDigK\"")
                           .replace("\"InvalidDigB\"", "\"BadDigK\"")
-                          .replace("\"BadDigE\"", "\"SilentBreakA\"")
+                          .replace("\"NoSwingBreak\"", "\"BadDigE\"")
                           .replace("\"SilentBreakA\"", "\"BadDigE\"")
                           .replace("\"FastBreak\"", "\"FastBreakA\"")
                           .replace("\"Timer\"", "\"TimerA\"")
@@ -1266,9 +1266,12 @@ jobs:
                   ("InvalidBreak", "BadDigC"),
                   ("BadBreak", "BadDigC"),
                   ("MultiBreak", "PacketNukerA"),
-                  ("PositionBreakA", "InvalidDigA"),
-                  ("PositionBreakB", "InvalidDigB"),
-                  ("NoSwingBreak", "SilentBreakA"),
+                  ("PositionBreakA", "BadDigF"),
+                  ("InvalidDigA", "BadDigF"),
+                  ("PositionBreakB", "BadDigK"),
+                  ("InvalidDigB", "BadDigK"),
+                  ("NoSwingBreak", "BadDigE"),
+                  ("SilentBreakA", "BadDigE"),
                   ("FastBreak", "FastBreakA"),
                   ("TickTimer", "TimerB"),
                   ("NegativeTimer", "TimerC"),
