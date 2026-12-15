@@ -82,6 +82,14 @@ public final class SetbackGuard extends Check {
     }
 
     private boolean hasServerAuthorizedImpulse(boolean horizontalExceeded, boolean upwardExceeded) {
+        // Grim also tracks server-authorized impulses before and during prediction.
+        // Keep ordinary PvP knockback and explosion movement outside this hard envelope,
+        // even on packets where the selected predicted vector is not tagged as knockback.
+        if (player.firstBreadKB != null || player.likelyKB != null
+                || player.firstBreadExplosion != null || player.likelyExplosions != null) {
+            return true;
+        }
+
         var prediction = player.predictedVelocity;
         if (prediction.isKnockback() || prediction.isExplosion() || prediction.isTrident()) return true;
 
