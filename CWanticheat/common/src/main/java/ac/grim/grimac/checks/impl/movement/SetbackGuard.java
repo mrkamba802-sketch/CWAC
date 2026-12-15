@@ -23,16 +23,18 @@ public final class SetbackGuard extends Check {
 
     private int movementTick = Integer.MIN_VALUE;
     private int exemptMovementTick = Integer.MIN_VALUE;
-    private double horizontalMovementThisTick;
+    private double maximumHorizontalDisplacementThisTick;
     private double maximumUpwardThisTick;
+    private double tickStartX;
     private double tickStartY;
+    private double tickStartZ;
 
     public SetbackGuard(GrimPlayer player) {
         super(player);
     }
 
     /**
-     * Enforces a per-server-tick movement envelope. Horizontal travel is accumulated
+     * Enforces a per-server-tick movement envelope. The maximum horizontal displacement is tracked
      * across all position packets in the tick, while upward travel is measured from
      * the tick's starting Y so packet splitting cannot evade the limit.
      *
@@ -45,9 +47,11 @@ public final class SetbackGuard extends Check {
         if (movementTick != tick) {
             movementTick = tick;
             exemptMovementTick = Integer.MIN_VALUE;
-            horizontalMovementThisTick = 0.0D;
+            maximumHorizontalDisplacementThisTick = 0.0D;
             maximumUpwardThisTick = 0.0D;
+            tickStartX = player.x;
             tickStartY = player.y;
+            tickStartZ = player.z;
         }
         if (exemptMovementTick == tick) return false;
 
@@ -56,12 +60,16 @@ public final class SetbackGuard extends Check {
         double dz = attemptedPosition.getZ() - player.z;
         if (!Double.isFinite(dx) || !Double.isFinite(dy) || !Double.isFinite(dz)) return false;
 
-        horizontalMovementThisTick += Math.hypot(dx, dz);
+        // Measure the farthest displacement from the tick start, not the sum of packet
+        // segments. PvP strafing and normal back/forth correction must not accumulate into
+        // a false setback, while splitting a packet cannot hide a final position > 0.5.
+        maximumHorizontalDisplacementThisTick = Math.max(maximumHorizontalDisplacementThisTick,
+                Math.hypot(attemptedPosition.getX() - tickStartX, attemptedPosition.getZ() - tickStartZ));
         maximumUpwardThisTick = Math.max(maximumUpwardThisTick, attemptedPosition.getY() - tickStartY);
 
-        boolean horizontalExceeded = horizontalMovementThisTick > MAX_HORIZONTAL_PER_TICK;
+        boolean horizontalExceeded = maximumHorizontalDisplacementThisTick > MAX_HORIZONTAL_PER_TICK;
         boolean supportedStepUp = (player.onGround || player.lastOnGround)
-                && horizontalMovementThisTick > 0.05D
+                && maximumHorizontalDisplacementThisTick > 0.05D
                 && maximumUpwardThisTick <= MAX_VANILLA_STEP_UP + VELOCITY_EPSILON;
         boolean upwardExceeded = maximumUpwardThisTick > MAX_UPWARD_PER_TICK && !supportedStepUp;
         if (!horizontalExceeded && !upwardExceeded) return false;
@@ -85,6 +93,10 @@ public final class SetbackGuard extends Check {
         // Grim also tracks server-authorized impulses before and during prediction.
         // Keep ordinary PvP knockback and explosion movement outside this hard envelope,
         // even on packets where the selected predicted vector is not tagged as knockback.
+        // A player who has just attacked has vanilla attack slowdown applied to the
+        // same movement tick. Do not hard-setback this legitimate PvP movement.
+        if (player.minAttackSlow > 0 || player.maxAttackSlow > 0) return true;
+
         if (player.firstBreadKB != null || player.likelyKB != null
                 || player.firstBreadExplosion != null || player.likelyExplosions != null) {
             return true;
