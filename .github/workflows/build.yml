@@ -187,11 +187,23 @@ jobs:
               path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
           grim_api = root / "common/src/main/java/ac/grim/grimac/GrimAPI.java"
+          replace_once(grim_api, "import ac.grim.grimac.utils.anticheat.PlayerDataManager;",
+              "import ac.grim.grimac.utils.anticheat.LogUtil;\nimport ac.grim.grimac.utils.anticheat.PlayerDataManager;")
+          replace_once(grim_api, "public void start()", "public boolean start()")
           replace_once(grim_api, "initManager.start();",
               "if (configManager.getConfig() == null) {\n"
-              "            throw new IllegalStateException(\"Grim cannot start because its configuration is unavailable; check the preceding 'Failed to reload config' log and the YAML files in the plugin data folder.\");\n"
+              "            LogUtil.error(\"CWanticheat startup aborted: initial configuration is unavailable. Check the preceding 'Failed to reload config' error.\");\n"
+              "            return false;\n"
               "        }\n"
-              "        initManager.start();")
+              "        initManager.start();\n"
+              "        return true;")
+
+          bukkit_loader = root / "bukkit/src/main/java/ac/grim/grimac/platform/bukkit/GrimACBukkitLoaderPlugin.java"
+          replace_once(bukkit_loader, "        GrimAPI.INSTANCE.start();",
+              "        if (!GrimAPI.INSTANCE.start()) {\n"
+              "            LogUtil.error(\"CWanticheat will be disabled because its initial configuration could not be loaded.\");\n"
+              "            Bukkit.getPluginManager().disablePlugin(this);\n"
+              "        }")
 
           manager = root / "common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
           # Remove stale references from the base archive.
@@ -1601,7 +1613,10 @@ jobs:
           PY
           grep -q 'SetbackGuard.class, new SetbackGuard(player)' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
           grep -q 'guard.enforceMovementLimits' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java"
-          grep -q 'Grim cannot start because its configuration is unavailable' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimAPI.java"
+          grep -q 'public boolean start()' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimAPI.java"
+          grep -q 'CWanticheat startup aborted: initial configuration is unavailable' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimAPI.java"
+          grep -q 'if (!GrimAPI.INSTANCE.start())' "$PROJECT_DIR/bukkit/src/main/java/ac/grim/grimac/platform/bukkit/GrimACBukkitLoaderPlugin.java"
+          grep -q 'awaitUninterruptibly' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/init/stop/TerminatePacketEvents.java"
 
       - name: Build only the Bukkit/Paper plugin
         shell: bash
