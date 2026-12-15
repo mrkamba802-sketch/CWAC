@@ -434,7 +434,7 @@ Punishments:
       - "BadDigR"
       - "BadDigT"
       - "BadDigY"
-      - "RotationPlace"
+      - "BadDigU"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
@@ -443,8 +443,8 @@ Punishments:
   MultiInteract:
     remove-violations-after: 300
     checks:
-      - "MultiInteractA"
-      - "MultiInteractB"
+      - "CombatA"
+      - "CombatB"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
@@ -453,9 +453,9 @@ Punishments:
   Interaction:
     remove-violations-after: 300
     checks:
-      - "InvalidInteractCursor"
-      - "InvalidInteractTarget"
-      - "SelfInteract"
+      - "CombatC"
+      - "CombatD"
+      - "CombatE"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
@@ -477,10 +477,10 @@ Punishments:
       - "1:1 [log]"
       - "1:1 [webhook]"
       - "1:1 [proxy]"
-  AutoClickerA:
+  ClickerA:
     remove-violations-after: 300
     checks:
-      - "AutoClickerA"
+      - "ClickerA"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
