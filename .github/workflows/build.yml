@@ -359,6 +359,30 @@ jobs:
                           }
                           after = after + (after.endsWith("\n") ? "" : "\n") + chainMarkerV2 + "\n";
                       }
+                      String chainMarkerV3 = "# CWAC config check-name migration: packet and tick checks v3";
+                      if (!after.contains(chainMarkerV3)) {
+                          String[][] renamedSectionsV3 = {
+                                  {"TickDesync", "TickDesyncA"},
+                                  {"Post", "TickDesyncA"},
+                                  {"HitTrace", "HitTraceA"},
+                                  {"WallHit", "HitTraceA"},
+                                  {"PacketOrder", "PacketFlow"}
+                          };
+                          for (int i = 0; i < renamedSectionsV3.length; i++) {
+                              Pattern sourceHeader = Pattern.compile(
+                                      "(?m)^([ \\t]*)" + Pattern.quote(renamedSectionsV3[i][0]) + ":[ \\t]*$");
+                              after = sourceHeader.matcher(after).replaceAll("$1__CWAC_PACKET_RENAME_" + i + "__:");
+                          }
+                          for (int i = 0; i < renamedSectionsV3.length; i++) {
+                              after = after.replace("__CWAC_PACKET_RENAME_" + i + "__", renamedSectionsV3[i][1]);
+                          }
+                          for (char suffix = 'A'; suffix <= 'P'; suffix++) {
+                              Pattern packetHeader = Pattern.compile(
+                                      "(?m)^([ \\t]*)" + Pattern.quote("PacketOrder" + suffix) + ":[ \\t]*$");
+                              after = packetHeader.matcher(after).replaceAll("$1PacketFlow" + suffix + ":");
+                          }
+                          after = after + (after.endsWith("\n") ? "" : "\n") + chainMarkerV3 + "\n";
+                      }
                       if (!after.equals(before)) {
                           Files.writeString(config.toPath(), after);
                           LogUtil.info("Migrated legacy check config sections to current names");
@@ -494,6 +518,39 @@ jobs:
                               + combatPunishmentMarker + "\n";
                   }
 
+                  String packetPunishmentMarker = "# CWAC punishment check-name migration: packet and tick checks v3";
+                  if (!configString.contains(packetPunishmentMarker)) {
+                      String[][] renamedGroupsV3 = {
+                              {"TickDesync", "TickDesyncA"},
+                              {"Post", "TickDesyncA"},
+                              {"HitTrace", "HitTraceA"},
+                              {"WallHit", "HitTraceA"},
+                              {"PacketOrder", "PacketFlow"}
+                      };
+                      for (int i = 0; i < renamedGroupsV3.length; i++) {
+                          Pattern sourceGroup = Pattern.compile(
+                                  "(?m)^([ \\t]*)" + Pattern.quote(renamedGroupsV3[i][0]) + ":[ \\t]*$");
+                          configString = sourceGroup.matcher(configString)
+                                  .replaceAll("$1__CWAC_PACKET_GROUP_" + i + "__:");
+                          configString = configString.replace(
+                                  "\"" + renamedGroupsV3[i][0] + "\"",
+                                  "\"__CWAC_PACKET_ID_" + i + "__\"");
+                      }
+                      for (int i = 0; i < renamedGroupsV3.length; i++) {
+                          configString = configString.replace("__CWAC_PACKET_GROUP_" + i + "__", renamedGroupsV3[i][1]);
+                          configString = configString.replace(
+                                  "\"__CWAC_PACKET_ID_" + i + "__\"",
+                                  "\"" + renamedGroupsV3[i][1] + "\"");
+                      }
+                      for (char suffix = 'A'; suffix <= 'P'; suffix++) {
+                          configString = configString.replace(
+                                  "\"PacketOrder" + suffix + "\"",
+                                  "\"PacketFlow" + suffix + "\"");
+                      }
+                      configString = configString + (configString.endsWith("\n") ? "" : "\n")
+                              + packetPunishmentMarker + "\n";
+                  }
+
                   for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
                       configString = configString.replace("\"Elytra" + suffix + "\"", "\"ElytraMove" + suffix + "\"");
                   }
@@ -526,7 +583,7 @@ jobs:
                           {"Baritone", "BaritoneA", "BaritoneB"},
                           {"ElytraAim", "ElytraAimA", "ElytraAimB"},
                           {"ElytraMove", "ElytraMoveA", "ElytraMoveB", "ElytraMoveC", "ElytraMoveD", "ElytraMoveE", "ElytraMoveF", "ElytraMoveG", "ElytraMoveH", "ElytraMoveI"},
-                          {"TickDesync", "TickDesync"},
+                          {"TickDesyncA", "TickDesyncA"},
                           {"MoveA", "MoveA"},
                           {"MoveB", "MoveB"},
                           {"FallSync", "FallSyncA", "FallSyncB", "FallSyncC"},
@@ -554,6 +611,8 @@ jobs:
                           {"MorePacketsA", "MorePacketsA"},
                           {"Aura", "AuraA", "AuraB", "AuraC"},
                           {"MobRaytrace", "MobRaytrace"},
+                          {"HitTraceA", "HitTraceA"},
+                          {"PacketFlow", "PacketFlowA", "PacketFlowB", "PacketFlowC", "PacketFlowD", "PacketFlowE", "PacketFlowF", "PacketFlowG", "PacketFlowH", "PacketFlowI", "PacketFlowJ", "PacketFlowK", "PacketFlowL", "PacketFlowM", "PacketFlowN", "PacketFlowO", "PacketFlowP"},
                           {"ChatPacket", "ChatPacketA", "ChatPacketB", "ChatPacketC", "ChatPacketD"},
                           {"PacketExploit", "PacketExploitA", "PacketExploitB"},
                           {"BadOrder", "BadOrderA", "BadOrderB", "BadOrderC", "BadOrderD", "BadOrderE", "BadOrderF", "BadOrderG", "BadOrderH", "BadOrderI"},
@@ -839,7 +898,8 @@ jobs:
               for suffix in "ABCDEFGHI":
                   java_text = java_text.replace(f'name = "Elytra{suffix}"', f'name = "ElytraMove{suffix}"')
               java_text = java_text.replace('name = "Post"', 'name = "TickDesync"')
-              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE", "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB", "NoSlowB": "NoSlowC", "NoSlowC": "NoSlowD", "Reach": "ReachA", "ReachA": "ReachB", "ReachB": "ReachC", "BackTrack": "BackTrackA", "BackTrackA": "BackTrackB", "HitBox": "HitBoxA", "WallHit": "HitTrace", "MobRaytrace": "MobRaytraceA", "PacketNukerA": "BadDigD"}
+              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE", "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB", "NoSlowB": "NoSlowC", "NoSlowC": "NoSlowD", "Reach": "ReachA", "ReachA": "ReachB", "ReachB": "ReachC", "BackTrack": "BackTrackA", "BackTrackA": "BackTrackB", "HitBox": "HitBoxA", "WallHit": "HitTraceA", "HitTrace": "HitTraceA", "Post": "TickDesyncA", "TickDesync": "TickDesyncA", "MobRaytrace": "MobRaytraceA", "PacketNukerA": "BadDigD"}
+              check_renames.update({f"PacketOrder{suffix}": f"PacketFlow{suffix}" for suffix in "ABCDEFGHIJKLMNOP"})
               check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
               check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
               check_renames.update({f"Crash{suffix}": f"BadOrder{suffix}" for suffix in "ABCDEFGHI"})
@@ -895,9 +955,12 @@ jobs:
                   ("NoFallA", "FallSyncB"),
                   ("NoFallB", "FallSyncC"),
                   ("Hitboxes", "HitBox"),
+                  ("WallHit", "HitTrace"),
+                  ("HitTrace", "HitTraceA"),
                   ("Inventory", "InvMove"),
                   ("Elytra", "ElytraMove"),
                   ("Post", "TickDesync"),
+                  ("TickDesync", "TickDesyncA"),
                   ("EntityPierce", "MobRaytrace"),
                   ("Chat", "ChatPacket"),
                   ("Exploit", "PacketExploit"),
@@ -924,6 +987,7 @@ jobs:
                   ("WallHit", "HitTrace"),
                   ("MobRaytrace", "MobRaytraceA"),
                   ("PacketNukerA", "BadDigD"),
+                  ("PacketOrder", "PacketFlow"),
               ):
                   yaml_text = re.sub(
                       rf'(?m)^([ \t]*){old_name}:(?=[ \t]*$)',
@@ -945,6 +1009,13 @@ jobs:
                   yaml_text = yaml_text.replace(f'"MultiActions{suffix}"', f'"ComboAction{suffix}"')
               for suffix in "ABCDEFGHIJKLMNOPQRSUVWXYZ":
                   yaml_text = yaml_text.replace(f'"BadPackets{suffix}"', f'"Protocol{suffix}"')
+              for suffix in "ABCDEFGHIJKLMNOP":
+                  yaml_text = re.sub(
+                      rf'(?m)^([ \\t]*)PacketOrder{suffix}:(?=[ \\t]*$)',
+                      lambda match: match.group(1) + f"PacketFlow{suffix}:",
+                      yaml_text,
+                  )
+                  yaml_text = yaml_text.replace(f'"PacketOrder{suffix}"', f'"PacketFlow{suffix}"')
 
               chained_ids = {
                   "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB",

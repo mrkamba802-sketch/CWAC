@@ -74,25 +74,25 @@ Punishments:
       - "1:1 [log]"
       - "40:40 [webhook]"
       - "40:40 [proxy]"
-  PacketOrder:
+  PacketFlow:
     remove-violations-after: 300
     checks:
-      - "PacketOrderA"
-      - "PacketOrderB"
-      - "PacketOrderC"
-      - "PacketOrderD"
-      - "PacketOrderE"
-      - "PacketOrderF"
-      - "PacketOrderG"
-      - "PacketOrderH"
-      - "PacketOrderI"
-      - "PacketOrderJ"
-      - "PacketOrderK"
-      - "PacketOrderL"
-      - "PacketOrderM"
-      - "PacketOrderN"
-      - "PacketOrderO"
-      - "PacketOrderP"
+      - "PacketFlowA"
+      - "PacketFlowB"
+      - "PacketFlowC"
+      - "PacketFlowD"
+      - "PacketFlowE"
+      - "PacketFlowF"
+      - "PacketFlowG"
+      - "PacketFlowH"
+      - "PacketFlowI"
+      - "PacketFlowJ"
+      - "PacketFlowK"
+      - "PacketFlowL"
+      - "PacketFlowM"
+      - "PacketFlowN"
+      - "PacketFlowO"
+      - "PacketFlowP"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
@@ -259,10 +259,10 @@ Punishments:
       - "1:1 [log]"
       - "20:20 [webhook]"
       - "20:20 [proxy]"
-  TickDesync:
+  TickDesyncA:
     remove-violations-after: 300
     checks:
-      - "TickDesync"
+      - "TickDesyncA"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
@@ -343,10 +343,10 @@ Punishments:
       - "1:1 [log]"
       - "5:3 [webhook]"
       - "5:3 [proxy]"
-  HitTrace:
+  HitTraceA:
     remove-violations-after: 300
     checks:
-      - "HitTrace"
+      - "HitTraceA"
     commands:
       - "1:1 [alert]"
       - "10:5 [log]"
@@ -605,3 +605,4 @@ Punishments:
       - "20:10 [proxy]"
 # CWAC punishment check-name migration: NoSlow and Reach v1
 # CWAC punishment check-name migration: combat groups v2
+# CWAC punishment check-name migration: packet and tick checks v3

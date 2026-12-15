@@ -19,4 +19,7 @@ Both locale files include Grim's required `Punishments:` root key. On reload, th
 
 - Rename `NoSlow` → `NoSlowA`, `NoSlowA` → `NoSlowB`, `NoSlowB` → `NoSlowC`, and `NoSlowC` → `NoSlowD`. Rename `Reach` → `ReachA`, `ReachA` → `ReachB`, and `ReachB` → `ReachC`. Runtime migrations use one-time markers and simultaneous substitutions so overlapping identifiers do not cascade; shared `NoSlow` and `Reach` punishment group names remain unchanged.
 
-- Rename `BackTrack` → `BackTrackA` and `BackTrackA` → `BackTrackB`; retain the shared `BackTrack` punishment group and nest `BackTrackB` inside the new `BackTrackA` config section. Rename `HitBox` → `HitBoxA`, `WallHit` → `HitTrace`, `MobRaytrace` → `MobRaytraceA`, and `PacketNukerA` → `BadDigD`. Existing config and punishment identifiers are migrated without cascading the BackTrack chain.
+- Rename `BackTrack` → `BackTrackA` and `BackTrackA` → `BackTrackB`; retain the shared `BackTrack` punishment group and nest `BackTrackB` inside the new `BackTrackA` config section. Rename `HitBox` → `HitBoxA`, `WallHit` / `HitTrace` → `HitTraceA` (displayed as `HitTrace-A`), `MobRaytrace` → `MobRaytraceA`, and `PacketNukerA` → `BadDigD`. Existing config and punishment identifiers are migrated without cascading the BackTrack chain.
+
+- Rename `TickDesync` (formerly `Post`) → `TickDesyncA` (displayed as `TickDesync-A`).
+- Rename `PacketOrderA`–`PacketOrderP` → `PacketFlowA`–`PacketFlowP`, preserving their shared `PacketFlow` punishment group. Existing config and punishment files are migrated automatically.
