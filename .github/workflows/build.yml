@@ -349,13 +349,13 @@ jobs:
                   // Preserve enabled checks for users upgrading from the old names.
                   configString = configString.replace("GroundSpoof", "GhostGround")
                           .replace("  Prediction:", "  MoveA:")
-                          .replace("\\\"Prediction\\\"", "\\\"MoveA\\\"")
+                          .replace("\"Prediction\"", "\"MoveA\"")
                           .replace("  GhostGround:", "  MoveB:")
-                          .replace("\\\"GhostGround\\\"", "\\\"MoveB\\\"")
+                          .replace("\"GhostGround\"", "\"MoveB\"")
                           .replace("  NoFall:", "  FallSync:")
-                          .replace("\\\"NoFall\\\"", "\\\"FallSyncA\\\"")
-                          .replace("\\\"NoFallA\\\"", "\\\"FallSyncB\\\"")
-                          .replace("\\\"NoFallB\\\"", "\\\"FallSyncC\\\"")
+                          .replace("\"NoFall\"", "\"FallSyncA\"")
+                          .replace("\"NoFallA\"", "\"FallSyncB\"")
+                          .replace("\"NoFallB\"", "\"FallSyncC\"")
                           .replace("Hitboxes", "HitBox")
                           .replace("Inventory", "InvMove")
                           .replace("  Elytra:", "  ElytraMove:")
@@ -762,7 +762,7 @@ jobs:
           for yaml_file in resources_root.rglob("*.yml"):
               yaml_text = yaml_file.read_text(encoding="utf-8")
               # Keep the three fall-sync checks in one dedicated punishment family.
-              yaml_text = re.sub(r"(?m)^(  )NoFall:[ \\t]*$", r"\\1FallSync:", yaml_text)
+              yaml_text = re.sub(r"(?m)^(  )NoFall:[ \t]*$", r"\1FallSync:", yaml_text)
               for old_name, new_name in (
                   ("GroundSpoof", "GhostGround"),
                   ("Prediction", "MoveA"),
