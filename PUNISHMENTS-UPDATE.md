@@ -7,6 +7,8 @@ Only Russian (`ru.yml`) and English (`en.yml`) locale files are retained.
 - `VoidClip` has its own punishment group.
 - `StrafeA` and `StrafeB` are grouped under `Strafe`.
 - The existing movement, combat, inventory, and packet checks remain grouped by their current families.
+- The block-breaking check labels are `PacketNuker-A`, `InvalidDig-A` / `InvalidDig-B`, `SilentBreak-A`, and `FastBreak-A`; old punishment identifiers are migrated automatically.
+- `FastBreak-A` cancels the triggering dig packet and rejects repeat digging packets for the same block for one second, without teleporting the player or changing camera rotation.
 
 The build validates the new check classes and adds their default configuration before packaging the Bukkit/Paper plugin. The RU and EN punishment files contain 155 unique checks across 39 groups.
 
