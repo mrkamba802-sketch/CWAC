@@ -1,0 +1,26 @@
+diff --git a/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java b/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java
+--- a/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java
++++ b/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java
+@@ -153,7 +153,10 @@ public class GrimExternalAPI implements GrimAbstractAPI, ConfigReloadObserver, StartableInitable {
+     // on load, load the config & register the service
+     public void load() {
+         reload(configManagerFile);
++        if (GrimAPI.INSTANCE.getConfigManager().getConfig() == null) {
++            throw new IllegalStateException("Initial Grim configuration load failed; see the preceding 'Failed to reload config' log for the underlying file or parsing error.");
++        }
+         api.getLoader().registerAPIService();
+     }
+
+diff --git a/common/src/main/java/ac/grim/grimac/GrimAPI.java b/common/src/main/java/ac/grim/grimac/GrimAPI.java
+--- a/common/src/main/java/ac/grim/grimac/GrimAPI.java
++++ b/common/src/main/java/ac/grim/grimac/GrimAPI.java
+@@ -664,6 +664,9 @@ public final class GrimAPI {
+     public void start() {
+         checkInitialized();
+ 
++        if (configManager.getConfig() == null) {
++            throw new IllegalStateException("Grim cannot start because its configuration is unavailable; check the preceding 'Failed to reload config' log and the YAML files in the plugin data folder.");
++        }
+         initManager.start();
+ 
+     }
