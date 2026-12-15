@@ -98,20 +98,18 @@ jobs:
           # AutoSwapA is retired; remove any copy that may still exist in the source archive or overlay.
           rm -f "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/inventory/AutoSwapA.java" \
             "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/AuraB.java" \
-            "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/aim/AuraC.java"
+            "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/aim/AuraC.java" \
+            "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
           echo "Applied new check source files from the repository."
 
           echo "Applying NoFall damage + constructor initialization fix."
           patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/nofall-scaled-damage.patch"
           echo "Applying strict two-second setback freeze."
           patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/hard-setback-freeze.patch"
-          echo "Applying half-block movement guard to SetbackBlocker."
-          patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/setback-half-block-limit.patch"
           echo "Adding fail-fast handling for an unavailable Grim configuration."
           patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/fail-fast-config-init.patch"
           grep -q 'stableKey = "grim.inventory.auto_swap_c"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/inventory/AutoSwapC.java"
           grep -q 'name = "AutoClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
-          grep -q 'name = "SetbackGuard"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
           grep -q 'Initial Grim configuration load failed' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java"
 
           python3 - "$PROJECT_DIR" <<'PY'
@@ -217,19 +215,12 @@ jobs:
               'LogUtil.error("Failed to reload config: " + e.getClass().getSimpleName() + ": " + e.getMessage(), e);')
 
           punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
-          replace_once(punishment_manager, "import ac.grim.grimac.checks.Check;",
-              "import ac.grim.grimac.checks.Check;\nimport ac.grim.grimac.checks.impl.movement.SetbackGuard;")
-          replace_once(punishment_manager, "            check.setEnabled(false);",
-              "            check.setEnabled(check instanceof SetbackGuard);")
-
           manager = root / "common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
           # Remove stale references from the base archive.
           manager_text = manager.read_text(encoding="utf-8")
           manager_text = manager_text.replace("import ac.grim.grimac.checks.impl.inventory.AutoSwapA;\n", "")
           manager_text = manager_text.replace("                .put(AutoSwapA.class, new AutoSwapA(player))\n", "")
           manager.write_text(manager_text, encoding="utf-8")
-          replace_once(manager, "import ac.grim.grimac.checks.impl.movement.SetbackBlocker;",
-              "import ac.grim.grimac.checks.impl.movement.SetbackGuard;\nimport ac.grim.grimac.checks.impl.movement.SetbackBlocker;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
               "import ac.grim.grimac.checks.impl.aim.AimA;\nimport ac.grim.grimac.checks.impl.aim.AimB;\nimport ac.grim.grimac.checks.impl.aim.AimF;\nimport ac.grim.grimac.checks.impl.baritone.BaritoneA;\n\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
@@ -246,8 +237,6 @@ jobs:
               ".put(NoFall.class, new NoFall(player))\n                .put(NoFallA.class, new NoFallA(player))\n                .put(NoFallB.class, new NoFallB(player))")
           replace_once(manager, ".put(AimProcessor.class, new AimProcessor(player))",
               ".put(AimProcessor.class, new AimProcessor(player))\n                .put(AimA.class, new AimA(player))\n                .put(AimB.class, new AimB(player))\n                .put(RonexNewChecks.AimC.class, new RonexNewChecks.AimC(player))\n                .put(RonexNewChecks.AimD.class, new RonexNewChecks.AimD(player))\n                .put(RonexNewChecks.AimE.class, new RonexNewChecks.AimE(player))\n                .put(AimF.class, new AimF(player))\n                .put(BaritoneA.class, new BaritoneA(player))")
-          replace_once(manager, ".put(SetbackBlocker.class, new SetbackBlocker(player))",
-              ".put(SetbackGuard.class, new SetbackGuard(player))\n                .put(SetbackBlocker.class, new SetbackBlocker(player))")
           replace_once(manager, ".put(NoSlow.class, new NoSlow(player))",
               ".put(NoSlow.class, new NoSlow(player))\n                .put(NoSlowA.class, new NoSlowA(player))\n                .put(NoSlowB.class, new NoSlowB(player))\n                .put(NoSlowC.class, new NoSlowC(player))\n                .put(NoWebA.class, new NoWebA(player))\n                .put(NoWebB.class, new NoWebB(player))\n                .put(AirStuck.class, new AirStuck(player))\n                .put(AirStuckA.class, new AirStuckA(player))\n                .put(AirStuckB.class, new AirStuckB(player))\n                .put(AirStuckC.class, new AirStuckC(player))\n                .put(HighJumpA.class, new HighJumpA(player))\n                .put(VoidClip.class, new VoidClip(player))\n                .put(StrafeA.class, new StrafeA(player))\n                .put(StrafeB.class, new StrafeB(player))")
 
@@ -861,7 +850,7 @@ jobs:
                           {"Reach", "Reach", "ReachA", "ReachB"},
                           {"BackTrack", "BackTrack", "BackTrackA"},
                           {"GhostHandA", "GhostHandA"},
-                          {"AutoClickerA", "AutoClickerA"},
+                          {"ClickerA", "ClickerA"},
                           {"MorePacketsA", "MorePacketsA"},
                           {"MobRaytrace", "MobRaytrace"},
                           {"HitTraceA", "HitTraceA"},
@@ -1201,29 +1190,6 @@ jobs:
           if setback_count != 1:
               raise SystemExit("Could not set VelocityA default setback threshold to 2 VL")
           knockback.write_text(knockback_text, encoding="utf-8")
-          packet_attack = root / "common/src/main/java/ac/grim/grimac/events/packets/PacketPlayerAttack.java"
-          replace_once(packet_attack, "import ac.grim.grimac.checks.impl.combat.InvalidInteractTarget;",
-              "import ac.grim.grimac.checks.impl.combat.InvalidInteractTarget;\nimport ac.grim.grimac.checks.impl.movement.SetbackGuard;")
-          replace_once(packet_attack,
-              "    private static void onAttack(@NotNull PacketReceiveEvent event, @NotNull GrimPlayer player, int entityId) {\n"
-              "        if (isInvalidEntity(event, player, entityId)) return;",
-              "    private static void onAttack(@NotNull PacketReceiveEvent event, @NotNull GrimPlayer player, int entityId) {\n"
-              "        if (isInvalidEntity(event, player, entityId)) return;\n"
-              "        PacketEntity target = player.compensatedEntities.getEntity(entityId);\n"
-              "        if (target != null && target.getType() == EntityTypes.PLAYER) {\n"
-              "            SetbackGuard setbackGuard = player.checkManager.get(SetbackGuard.class);\n"
-              "            if (setbackGuard != null) setbackGuard.markCombatActivity();\n"
-              "        }")
-
-          replace_once(knockback, "import ac.grim.grimac.checks.CheckData;",
-              "import ac.grim.grimac.checks.CheckData;\nimport ac.grim.grimac.checks.impl.movement.SetbackGuard;")
-          replace_once(knockback, "            Vector3d playerVelocity = velocity.getVelocity();",
-              "            Vector3d playerVelocity = velocity.getVelocity();\n"
-              "            if (playerVelocity.getX() != 0.0 || playerVelocity.getY() != 0.0 || playerVelocity.getZ() != 0.0) {\n"
-              "                SetbackGuard setbackGuard = player.checkManager.get(SetbackGuard.class);\n"
-              "                if (setbackGuard != null) setbackGuard.markCombatActivity();\n"
-              "            }")
-
 
           no_slow_a = root / "common/src/main/java/ac/grim/grimac/checks/impl/movement/NoSlowA.java"
           no_slow_a_text = no_slow_a.read_text(encoding="utf-8")
@@ -1247,6 +1213,7 @@ jobs:
               check_renames.update({"RotationBreak": "BadDigL", "WrongBreak": "BadDigG", "AirLiquidPlace": "BadDigH"})
               check_renames.update({"DuplicateRotPlace": "BadDigJ", "FabricatedPlace": "BadDigS", "FarPlace": "BadDigQ"})
               check_renames.update({"InvalidPlaceCursor": "BadDigW", "InvalidPlaceFace": "BadDigR", "MultiPlace": "BadDigT", "PositionPlace": "BadDigY"})
+              check_renames.update({"RotationPlace": "BadDigU", "MultiInteractA": "CombatA", "MultiInteractB": "CombatB", "InvalidInteractCursor": "CombatC", "InvalidInteractTarget": "CombatD", "SelfInteract": "CombatE", "AutoClickerA": "ClickerA"})
               check_renames.update({f"PacketOrder{suffix}": f"PacketFlow{suffix}" for suffix in "ABCDEFGHIJKLMNOP"})
               check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
               check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
@@ -1356,6 +1323,13 @@ jobs:
                   ("InvalidPlaceFace", "BadDigR"),
                   ("MultiPlace", "BadDigT"),
                   ("PositionPlace", "BadDigY"),
+                  ("RotationPlace", "BadDigU"),
+                  ("MultiInteractA", "CombatA"),
+                  ("MultiInteractB", "CombatB"),
+                  ("InvalidInteractCursor", "CombatC"),
+                  ("InvalidInteractTarget", "CombatD"),
+                  ("SelfInteract", "CombatE"),
+                  ("AutoClickerA", "ClickerA"),
                   ("FastBreak", "FastBreakA"),
                   ("TickTimer", "TimerB"),
                   ("NegativeTimer", "TimerC"),
@@ -1614,7 +1588,7 @@ jobs:
               "AimE": "AimE:\n    minimum-target-movement: 0.12\n    maximum-spatial-error: 0.08\n    required-hits: 5\n    window: 7",
               "AimF": "AimF:\n    minimum-rotation-degrees: 12.0\n    minimum-reaction-ms: 20\n    maximum-reaction-ms: 140\n    maximum-aim-error: 0.9\n    maximum-reaction-cv: 0.20\n    window: 8\n    required-switches: 5",
               "ScaffoldD": "ScaffoldD:\n    minimum-down-snap: 24.0\n    minimum-return-snap: 18.0\n    window: 6\n    required-evidence: 3",
-              "AutoClickerA": "AutoClickerA:\n    sample-count: 16\n    required-windows: 3\n    minimum-interval-ms: 35\n    maximum-interval-ms: 160\n    maximum-cv: 0.025",
+              "ClickerA": "ClickerA:\n    sample-count: 16\n    required-windows: 3\n    minimum-interval-ms: 35\n    maximum-interval-ms: 160\n    maximum-cv: 0.025",
               "MorePacketsA": "MorePacketsA:\n    window-ms: 1000\n    maximum-packets: 34\n    required-windows: 3",
           }
           for lang in ("en", "ru"):
@@ -1678,7 +1652,7 @@ jobs:
 
               # Replace existing sections by top-level YAML section boundaries; append them when absent.
               config_lines = config_text.splitlines()
-              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "VoidClipA", "BlockReachA", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "AirStuckC", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrackA", "BackTrackB", "AutoClickerA", "MorePacketsA", "AutoTotem"):
+              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "VoidClipA", "BlockReachA", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "AirStuckC", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrackA", "BackTrackB", "ClickerA", "MorePacketsA", "AutoTotem"):
                   starts = [i for i, line in enumerate(config_lines) if line == key + ":"]
                   if len(starts) > 1:
                       raise SystemExit(f"Found duplicate {key} config sections in {config_path}")
@@ -1780,19 +1754,14 @@ jobs:
 
           print("Applied combat Reach/BackTrack checks, AutoTotem checks, grouped punishments, non-experimental custom checks, version 1.0.0, AirStuck watchdog, config defaults, unbolded alerts, and ru/en-only locales.")
           PY
-          grep -q 'SetbackGuard.class, new SetbackGuard(player)' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
-          grep -q 'guard.enforceMovementLimits' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java"
+          ! grep -R -q 'SetbackGuard' "$PROJECT_DIR/common/src/main/java"
+          ! grep -R -q 'markCombatActivity' "$PROJECT_DIR/common/src/main/java"
+          grep -q 'shouldBlockMovement' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java"
           grep -q 'public boolean start()' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimAPI.java"
           grep -q 'CWanticheat startup aborted: initial configuration is unavailable' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimAPI.java"
           grep -q 'if (!GrimAPI.INSTANCE.start())' "$PROJECT_DIR/bukkit/src/main/java/ac/grim/grimac/platform/bukkit/GrimACBukkitLoaderPlugin.java"
           grep -q 'awaitUninterruptibly' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/init/stop/TerminatePacketEvents.java"
           grep -q 'yamlValidationError' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
-          grep -q 'check.setEnabled(check instanceof SetbackGuard)' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
-          grep -q 'executeViolationSetback' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
-          if grep -q 'flag(' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"; then
-            echo "::error::SetbackGuard must remain silent and must not emit flags."
-            exit 1
-          fi
           ! grep -q '^  SetbackGuard:' "$PROJECT_DIR/common/src/main/resources/punishments/en.yml"
           ! grep -q '^  SetbackGuard:' "$PROJECT_DIR/common/src/main/resources/punishments/ru.yml"
           grep -q 'name = "BadDigE"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/breaking/NoSwingBreak.java"
@@ -1812,17 +1781,19 @@ jobs:
           grep -q 'name = "BadDigR"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/InvalidPlaceFace.java"
           grep -q 'name = "BadDigT"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/MultiPlace.java"
           grep -q 'name = "BadDigY"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/PositionPlace.java"
+          grep -q 'name = "BadDigU"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/RotationPlace.java"
+          grep -q 'name = "CombatA"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/MultiInteractA.java"
+          grep -q 'name = "CombatB"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/MultiInteractB.java"
+          grep -q 'name = "CombatC"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/InvalidInteractCursor.java"
+          grep -q 'name = "CombatD"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/InvalidInteractTarget.java"
+          grep -q 'name = "CombatE"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/combat/SelfInteract.java"
+          grep -q 'name = "ClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
           grep -q 'setback = 2' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/velocity/KnockbackHandler.java"
           grep -q 'setbackvl: 2' "$PROJECT_DIR/common/src/main/resources/config/en.yml"
           grep -q 'setbackvl: 2' "$PROJECT_DIR/common/src/main/resources/config/ru.yml"
           grep -q 'setback = 2' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/velocity/KnockbackHandler.java"
           grep -q 'setbackvl: 2' "$PROJECT_DIR/common/src/main/resources/config/en.yml"
           grep -q 'setbackvl: 2' "$PROJECT_DIR/common/src/main/resources/config/ru.yml"
-          grep -q 'markCombatActivity' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/events/packets/PacketPlayerAttack.java"
-          grep -q 'markCombatActivity' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/velocity/KnockbackHandler.java"
-          grep -q 'maximumHorizontalDisplacementThisTick' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
-          grep -q 'firstBreadKB != null || player.likelyKB != null' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
-          grep -q 'firstBreadExplosion != null || player.likelyExplosions != null' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
           grep -q 'Invalid YAML configuration' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
 
       - name: Build only the Bukkit/Paper plugin
