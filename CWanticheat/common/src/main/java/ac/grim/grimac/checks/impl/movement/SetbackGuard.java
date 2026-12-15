@@ -1,7 +1,6 @@
 package ac.grim.grimac.checks.impl.movement;
 
 import ac.grim.grimac.GrimAPI;
-import ac.grim.grimac.api.storage.verbose.Verbose;
 import ac.grim.grimac.checks.Check;
 import ac.grim.grimac.checks.CheckData;
 import ac.grim.grimac.player.GrimPlayer;
@@ -21,7 +20,6 @@ public final class SetbackGuard extends Check {
     private static final double MAX_UPWARD_PER_TICK = 0.5D;
     private static final double MAX_VANILLA_STEP_UP = 0.6D;
     private static final double VELOCITY_EPSILON = 1.0E-6D;
-    private static final Verbose V = Verbose.of("horizontal={f64}, upward={f64}");
 
     private int movementTick = Integer.MIN_VALUE;
     private int exemptMovementTick = Integer.MIN_VALUE;
@@ -74,9 +72,7 @@ public final class SetbackGuard extends Check {
             return false;
         }
 
-        if (!flag(V.write(verbose()).f64(horizontalMovementThisTick).f64(maximumUpwardThisTick))) {
-            return false;
-        }
+        // SetbackGuard is intentionally silent: it is not a punishment or alert check.
         if (!executeViolationSetback()) {
             // The player may have an explicit no-setback permission or no safe position yet.
             exemptMovementTick = tick;
