@@ -1280,6 +1280,7 @@ jobs:
               '.replace("%check_name%", formatCheckDisplayName(check))'
           )
 
+          resources_root = root / "common/src/main/resources"
           # VelocityA / Knockback setback threshold (VL).
           for locale in ("en", "ru"):
               config_path = resources_root / "config" / f"{locale}.yml"
@@ -1298,7 +1299,6 @@ jobs:
               config_text = config_text[:section_start] + section + config_text[section_end:]
               config_path.write_text(config_text, encoding="utf-8")
 
-          resources_root = root / "common/src/main/resources"
           for yaml_file in resources_root.rglob("*.yml"):
               yaml_text = yaml_file.read_text(encoding="utf-8")
               # Keep the three fall-sync checks in one dedicated punishment family.
@@ -1808,6 +1808,13 @@ jobs:
           grep -q 'name = "BadDigR"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/InvalidPlaceFace.java"
           grep -q 'name = "BadDigT"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/MultiPlace.java"
           grep -q 'name = "BadDigY"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/PositionPlace.java"
+          grep -q 'name = "BadDigW"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/InvalidPlaceCursor.java"
+          grep -q 'name = "BadDigR"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/InvalidPlaceFace.java"
+          grep -q 'name = "BadDigT"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/MultiPlace.java"
+          grep -q 'name = "BadDigY"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/PositionPlace.java"
+          grep -q 'setback = 2' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/velocity/KnockbackHandler.java"
+          grep -q 'setbackvl: 2' "$PROJECT_DIR/common/src/main/resources/config/en.yml"
+          grep -q 'setbackvl: 2' "$PROJECT_DIR/common/src/main/resources/config/ru.yml"
           grep -q 'setback = 2' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/velocity/KnockbackHandler.java"
           grep -q 'setbackvl: 2' "$PROJECT_DIR/common/src/main/resources/config/en.yml"
           grep -q 'setbackvl: 2' "$PROJECT_DIR/common/src/main/resources/config/ru.yml"
