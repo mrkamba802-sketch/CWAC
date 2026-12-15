@@ -30,10 +30,11 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
      private SetBackData requiredSetBack = null;
      private long lastWorldResync = 0;
 +    private static final long HARD_FREEZE_DURATION_NANOS = 2_000_000_000L;
-+    private static final double HARD_FREEZE_MOVEMENT_EPSILON = 0.001;
++    private static final double HARD_FREEZE_INITIAL_MICRO_MOVEMENT_EPSILON = 0.0001;
 +    private volatile long hardFreezeUntilNanos;
 +    private volatile Vector3d hardFreezePosition;
 +    private volatile Check hardFreezeSource;
++    private volatile boolean hardFreezeMicroMovementUsed;
 +    private volatile int hardFreezeLastFlagTick = Integer.MIN_VALUE;
  
      public SetbackTeleportUtil(GrimPlayer player) {
@@ -49,11 +50,15 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 +    public boolean executeViolationSetback(Check source) {
 +        if (isExempt()) return false;
 +
++        boolean wasHardFrozen = isHardFrozen();
 +        hardFreezeSource = source;
 +        hardFreezePosition = isPendingSetback() && requiredSetBack != null
 +                ? requiredSetBack.getTeleportData().getLocation() : lastKnownGoodPosition.pos;
 +        hardFreezeUntilNanos = System.nanoTime() + HARD_FREEZE_DURATION_NANOS;
-+        hardFreezeLastFlagTick = Integer.MIN_VALUE;
++        if (!wasHardFrozen) {
++            hardFreezeMicroMovementUsed = false;
++            hardFreezeLastFlagTick = Integer.MIN_VALUE;
++        }
 +        blockMovementsUntilResync(false, false);
 +        return true;
 +    }
@@ -65,6 +70,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 +            hardFreezeUntilNanos = 0L;
 +            hardFreezePosition = null;
 +            hardFreezeSource = null;
++            hardFreezeMicroMovementUsed = false;
 +            hardFreezeLastFlagTick = Integer.MIN_VALUE;
 +            return false;
 +        }
@@ -72,8 +78,8 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 +    }
 +
 +    /**
-+     * Keeps the player within a 0.001-block radius of the setback anchor.
-+     * Position updates beyond that tolerance are flagged and rolled back.
++     * Allows one client-prediction micro-step of at most 0.0001 blocks, then
++     * immediately resyncs to the anchor. Every later non-zero movement is rejected.
 +     */
 +    public boolean allowHardFreezeMovementWithinTolerance(Vector3d attemptedPosition) {
 +        if (!isHardFrozen() || hardFreezePosition == null || attemptedPosition == null) return true;
@@ -81,18 +87,22 @@ diff --git a/common/src/main/java/ac/grim/grimac/manager/SetbackTeleportUtil.jav
 +        double dy = attemptedPosition.getY() - hardFreezePosition.getY();
 +        double dz = attemptedPosition.getZ() - hardFreezePosition.getZ();
 +        double distanceSquared = dx * dx + dy * dy + dz * dz;
-+        if (distanceSquared <= HARD_FREEZE_MOVEMENT_EPSILON * HARD_FREEZE_MOVEMENT_EPSILON) return true;
++        if (distanceSquared == 0.0D) return true;
++
++        boolean firstMicroStep = !hardFreezeMicroMovementUsed
++                && distanceSquared <= HARD_FREEZE_INITIAL_MICRO_MOVEMENT_EPSILON
++                * HARD_FREEZE_INITIAL_MICRO_MOVEMENT_EPSILON;
++        hardFreezeMicroMovementUsed = true;
 +
 +        int now = GrimAPI.INSTANCE.getTickManager().currentTick;
-+        if (hardFreezeSource != null
-+                && (hardFreezeLastFlagTick == Integer.MIN_VALUE || now - hardFreezeLastFlagTick >= 10)) {
++        if (hardFreezeSource != null && hardFreezeLastFlagTick != now) {
 +            hardFreezeSource.flag("hard-setback freeze movement attempt, delta=" + Math.sqrt(distanceSquared));
 +            hardFreezeLastFlagTick = now;
 +        }
 +
-+        // The teleport anchor is the same safe position; don't simulate another tick of velocity.
++        // Even the one micro-step is immediately corrected back to the exact safe anchor.
 +        blockMovementsUntilResync(false, false);
-+        return false;
++        return firstMicroStep;
 +    }
 +
      private boolean isExempt() {
