@@ -23,6 +23,7 @@ public final class SetbackGuard extends Check {
 
     private int movementTick = Integer.MIN_VALUE;
     private int exemptMovementTick = Integer.MIN_VALUE;
+    private int combatExemptUntilTick = Integer.MIN_VALUE;
     private double maximumHorizontalDisplacementThisTick;
     private double maximumUpwardThisTick;
     private double tickStartX;
@@ -31,6 +32,15 @@ public final class SetbackGuard extends Check {
 
     public SetbackGuard(GrimPlayer player) {
         super(player);
+    }
+
+    /**
+     * Suppress hard setbacks briefly after a legitimate PvP attack or server knockback.
+     * Called by the combat and outgoing-velocity packet listeners.
+     */
+    public void markCombatActivity() {
+        int tick = GrimAPI.INSTANCE.getTickManager().currentTick;
+        combatExemptUntilTick = Math.max(combatExemptUntilTick, tick + 3);
     }
 
     /**
@@ -53,7 +63,7 @@ public final class SetbackGuard extends Check {
             tickStartY = player.y;
             tickStartZ = player.z;
         }
-        if (exemptMovementTick == tick) return false;
+        if (exemptMovementTick == tick || tick <= combatExemptUntilTick) return false;
 
         double dx = attemptedPosition.getX() - player.x;
         double dy = attemptedPosition.getY() - player.y;
