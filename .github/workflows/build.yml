@@ -1188,15 +1188,20 @@ jobs:
               "import ac.grim.grimac.checks.impl.combat.InvalidInteractTarget;\nimport ac.grim.grimac.checks.impl.movement.SetbackGuard;")
           replace_once(packet_attack, "        if (isInvalidEntity(event, player, entityId)) return;",
               "        if (isInvalidEntity(event, player, entityId)) return;\n"
-              "        SetbackGuard setbackGuard = player.checkManager.get(SetbackGuard.class);\n"
-              "        if (setbackGuard != null) setbackGuard.markCombatActivity();")
+              "        PacketEntity target = player.compensatedEntities.getEntity(entityId);\n"
+              "        if (target != null && target.getType() == EntityTypes.PLAYER) {\n"
+              "            SetbackGuard setbackGuard = player.checkManager.get(SetbackGuard.class);\n"
+              "            if (setbackGuard != null) setbackGuard.markCombatActivity();\n"
+              "        }")
 
           replace_once(knockback, "import ac.grim.grimac.checks.CheckData;",
               "import ac.grim.grimac.checks.CheckData;\nimport ac.grim.grimac.checks.impl.movement.SetbackGuard;")
           replace_once(knockback, "            Vector3d playerVelocity = velocity.getVelocity();",
-              "            SetbackGuard setbackGuard = player.checkManager.get(SetbackGuard.class);\n"
-              "            if (setbackGuard != null) setbackGuard.markCombatActivity();\n"
-              "            Vector3d playerVelocity = velocity.getVelocity();")
+              "            Vector3d playerVelocity = velocity.getVelocity();\n"
+              "            if (playerVelocity.getX() != 0.0 || playerVelocity.getY() != 0.0 || playerVelocity.getZ() != 0.0) {\n"
+              "                SetbackGuard setbackGuard = player.checkManager.get(SetbackGuard.class);\n"
+              "                if (setbackGuard != null) setbackGuard.markCombatActivity();\n"
+              "            }")
 
 
           no_slow_a = root / "common/src/main/java/ac/grim/grimac/checks/impl/movement/NoSlowA.java"
