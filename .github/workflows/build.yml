@@ -219,8 +219,8 @@ jobs:
           punishment_manager = root / "common/src/main/java/ac/grim/grimac/manager/PunishmentManager.java"
           replace_once(punishment_manager, "import ac.grim.grimac.checks.Check;",
               "import ac.grim.grimac.checks.Check;\nimport ac.grim.grimac.checks.impl.movement.SetbackGuard;")
-          replace_once(punishment_manager, "                check.setEnabled(false);",
-              "                check.setEnabled(check instanceof SetbackGuard);")
+          replace_once(punishment_manager, "            check.setEnabled(false);",
+              "            check.setEnabled(check instanceof SetbackGuard);")
 
           manager = root / "common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
           # Remove stale references from the base archive.
