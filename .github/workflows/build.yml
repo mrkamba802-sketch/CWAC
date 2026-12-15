@@ -290,6 +290,12 @@ jobs:
                       String after = before;
                       String[][] renames = {
                               {"FastBreak", "FastBreakA"},
+                              {"Timer", "TimerA"},
+                              {"TickTimer", "TimerB"},
+                              {"NegativeTimer", "TimerC"},
+                              {"VehicleTimer", "TimerD"},
+                              {"VihicleTimer", "TimerD"},
+                              {"TimerLimit", "TimerE"},
                               {"Simulation", "MoveA"},
                               {"Prediction", "MoveA"},
                               {"GhostGround", "MoveB"},
@@ -316,7 +322,7 @@ jobs:
                           LogUtil.info("Migrated legacy check config sections to current names");
                       }
                   } catch (IOException e) {
-                      LogUtil.warn("Failed to migrate FastBreak config section: " + e);
+                      LogUtil.warn("Failed to migrate renamed check config sections: " + e);
                   }
               }
 
@@ -386,7 +392,13 @@ jobs:
                           .replace("\"PositionBreakA\"", "\"InvalidDigA\"")
                           .replace("\"PositionBreakB\"", "\"InvalidDigB\"")
                           .replace("\"NoSwingBreak\"", "\"SilentBreakA\"")
-                          .replace("\"FastBreak\"", "\"FastBreakA\"");
+                          .replace("\"FastBreak\"", "\"FastBreakA\"")
+                          .replace("\"Timer\"", "\"TimerA\"")
+                          .replace("\"TickTimer\"", "\"TimerB\"")
+                          .replace("\"NegativeTimer\"", "\"TimerC\"")
+                          .replace("\"VehicleTimer\"", "\"TimerD\"")
+                          .replace("\"VihicleTimer\"", "\"TimerD\"")
+                          .replace("\"TimerLimit\"", "\"TimerE\"");
                   for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
                       configString = configString.replace("\"Elytra" + suffix + "\"", "\"ElytraMove" + suffix + "\"");
                   }
@@ -732,7 +744,7 @@ jobs:
               for suffix in "ABCDEFGHI":
                   java_text = java_text.replace(f'name = "Elytra{suffix}"', f'name = "ElytraMove{suffix}"')
               java_text = java_text.replace('name = "Post"', 'name = "TickDesync"')
-              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA"}
+              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE"}
               check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
               check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
               check_renames.update({f"Crash{suffix}": f"BadOrder{suffix}" for suffix in "ABCDEFGHI"})
@@ -766,6 +778,15 @@ jobs:
               yaml_text = yaml_file.read_text(encoding="utf-8")
               # Keep the three fall-sync checks in one dedicated punishment family.
               yaml_text = re.sub(r"(?m)^(  )NoFall:[ \t]*$", r"\1FallSync:", yaml_text)
+              # Timer is also a punishment group key: migrate only its quoted check ID there.
+              yaml_text = yaml_text.replace('"Timer"', '"TimerA"')
+              yaml_text = yaml_text.replace('"VihicleTimer"', '"TimerD"')
+              if yaml_file.parent.name != "punishments":
+                  yaml_text = re.sub(
+                      r'(?m)^([ \t]*)Timer:(?=[ \t]*$)',
+                      lambda match: match.group(1) + "TimerA:",
+                      yaml_text,
+                  )
               for old_name, new_name in (
                   ("GroundSpoof", "GhostGround"),
                   ("Simulation", "MoveA"),
@@ -795,6 +816,11 @@ jobs:
                   ("PositionBreakB", "InvalidDigB"),
                   ("NoSwingBreak", "SilentBreakA"),
                   ("FastBreak", "FastBreakA"),
+                  ("TickTimer", "TimerB"),
+                  ("NegativeTimer", "TimerC"),
+                  ("VehicleTimer", "TimerD"),
+                  ("VihicleTimer", "TimerD"),
+                  ("TimerLimit", "TimerE"),
               ):
                   yaml_text = re.sub(
                       rf'(?m)^([ \t]*){old_name}:(?=[ \t]*$)',

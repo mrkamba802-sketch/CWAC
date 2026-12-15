@@ -31,11 +31,11 @@ Punishments:
   Timer:
     remove-violations-after: 300
     checks:
-      - "NegativeTimer"
-      - "TickTimer"
-      - "Timer"
-      - "TimerLimit"
-      - "VehicleTimer"
+      - "TimerA"
+      - "TimerB"
+      - "TimerC"
+      - "TimerD"
+      - "TimerE"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"

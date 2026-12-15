@@ -8,6 +8,7 @@ Only Russian (`ru.yml`) and English (`en.yml`) locale files are retained.
 - `StrafeA` and `StrafeB` are grouped under `Strafe`.
 - The existing movement, combat, inventory, and packet checks remain grouped by their current families.
 - Movement check labels are `MoveA` (formerly `Prediction`) and `MoveB` (formerly `GhostGround`). The fall-sync checks are `FallSync-A`, `FallSync-B`, and `FallSync-C` (formerly `NoFall`, `NoFallA`, and `NoFallB`), grouped under `FallSync`; existing config and punishment identifiers are migrated automatically.
+- Timer check labels are `Timer-A` through `Timer-E`: `Timer` → `TimerA`, `TickTimer` → `TimerB`, `NegativeTimer` → `TimerC`, `VehicleTimer` (including the legacy typo `VihicleTimer`) → `TimerD`, and `TimerLimit` → `TimerE`. The shared punishment group remains `Timer`; old config and punishment IDs migrate automatically.
 - The block-breaking check labels are `BadDig-A`, `BadDig-B`, `BadDig-C`, `PacketNuker-A`, `InvalidDig-A` / `InvalidDig-B`, `SilentBreak-A`, and `FastBreak-A`; old and intermediate punishment identifiers are migrated automatically.
 - Alert check names have no hover tooltip: existing `<hover:show_text>` markup is stripped at render time for both local and proxy alert templates, including older user configs.
 - `FastBreak-A` cancels the triggering dig packet and rejects repeat digging packets for the same block for one second, without teleporting the player or changing camera rotation.
