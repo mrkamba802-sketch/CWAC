@@ -14,7 +14,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java b/common/s
 diff --git a/common/src/main/java/ac/grim/grimac/GrimAPI.java b/common/src/main/java/ac/grim/grimac/GrimAPI.java
 --- a/common/src/main/java/ac/grim/grimac/GrimAPI.java
 +++ b/common/src/main/java/ac/grim/grimac/GrimAPI.java
-@@ -664,7 +664,10 @@ public final class GrimAPI {
+@@ -99,4 +99,7 @@ public final class GrimAPI {
      public void start() {
          checkInitialized();
  
