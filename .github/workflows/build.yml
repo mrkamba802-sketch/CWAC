@@ -187,6 +187,13 @@ jobs:
                   raise SystemExit(f"Expected one patch anchor in {path}, found {count}: {old[:90]!r}")
               path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
+          grim_api = root / "common/src/main/java/ac/grim/grimac/GrimAPI.java"
+          replace_once(grim_api, "initManager.start();",
+              "if (configManager.getConfig() == null) {\n"
+              "            throw new IllegalStateException(\"Grim cannot start because its configuration is unavailable; check the preceding 'Failed to reload config' log and the YAML files in the plugin data folder.\");\n"
+              "        }\n"
+              "        initManager.start();")
+
           manager = root / "common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
           # Remove stale references from the base archive.
           manager_text = manager.read_text(encoding="utf-8")
