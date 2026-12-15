@@ -401,7 +401,7 @@ jobs:
                               {"PositionBreakA", "BadDigF"},
                               {"InvalidDigA", "BadDigF"},
                               {"PositionBreakB", "BadDigK"},
-                              {"InvalidDigB", "BadDigK"}
+                              {"InvalidDigB", "BadDigK"},
                               {"RotationBreak", "BadDigL"},
                               {"WrongBreak", "BadDigG"},
                               {"AirLiquidPlace", "BadDigH"}
@@ -633,9 +633,9 @@ jobs:
                           .replace("\"InvalidDigB\"", "\"BadDigK\"")
                           .replace("\"NoSwingBreak\"", "\"BadDigE\"")
                           .replace("\"SilentBreakA\"", "\"BadDigE\"")
-                          .replace("\\\"RotationBreak\\\"", "\\\"BadDigL\\\"")
-                          .replace("\\\"WrongBreak\\\"", "\\\"BadDigG\\\"")
-                          .replace("\\\"AirLiquidPlace\\\"", "\\\"BadDigH\\\"")
+                          .replace("\"RotationBreak\"", "\"BadDigL\"")
+                          .replace("\"WrongBreak\"", "\"BadDigG\"")
+                          .replace("\"AirLiquidPlace\"", "\"BadDigH\"")
                           .replace("\"FastBreak\"", "\"FastBreakA\"")
                           .replace("\"Timer\"", "\"TimerA\"")
                           .replace("\"TickTimer\"", "\"TimerB\"")
