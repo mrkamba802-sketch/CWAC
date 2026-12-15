@@ -107,9 +107,13 @@ jobs:
           patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/hard-setback-freeze.patch"
           echo "Applying half-block movement guard to SetbackBlocker."
           patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/setback-half-block-limit.patch"
+          echo "Adding fail-fast handling for an unavailable Grim configuration."
+          patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/fail-fast-config-init.patch"
           grep -q 'stableKey = "grim.inventory.auto_swap_c"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/inventory/AutoSwapC.java"
           grep -q 'name = "AutoClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
           grep -q 'name = "SetbackGuard"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
+          grep -q 'Initial Grim configuration load failed' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java"
+          grep -q 'Grim cannot start because its configuration is unavailable' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimAPI.java"
 
           python3 - "$PROJECT_DIR" <<'PY'
           from pathlib import Path
