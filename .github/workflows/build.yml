@@ -339,6 +339,26 @@ jobs:
                           }
                           after = after + (after.endsWith("\n") ? "" : "\n") + chainMarker + "\n";
                       }
+                      String chainMarkerV2 = "# CWAC config check-name migration: combat groups v2";
+                      if (!after.contains(chainMarkerV2)) {
+                          String[][] chainedRenamesV2 = {
+                                  {"BackTrack", "BackTrackA"},
+                                  {"BackTrackA", "BackTrackB"},
+                                  {"HitBox", "HitBoxA"},
+                                  {"WallHit", "HitTrace"},
+                                  {"MobRaytrace", "MobRaytraceA"},
+                                  {"PacketNukerA", "BadDigD"}
+                          };
+                          for (int i = 0; i < chainedRenamesV2.length; i++) {
+                              Pattern sourceHeader = Pattern.compile(
+                                      "(?m)^([ \\\\t]*)" + Pattern.quote(chainedRenamesV2[i][0]) + ":[ \\\\t]*$");
+                              after = sourceHeader.matcher(after).replaceAll("$1__CWAC_COMBAT_RENAME_" + i + "__:");
+                          }
+                          for (int i = 0; i < chainedRenamesV2.length; i++) {
+                              after = after.replace("__CWAC_COMBAT_RENAME_" + i + "__", chainedRenamesV2[i][1]);
+                          }
+                          after = after + (after.endsWith("\\n") ? "" : "\\n") + chainMarkerV2 + "\\n";
+                      }
                       if (!after.equals(before)) {
                           Files.writeString(config.toPath(), after);
                           LogUtil.info("Migrated legacy check config sections to current names");
@@ -420,7 +440,7 @@ jobs:
                           .replace("\"NegativeTimer\"", "\"TimerC\"")
                           .replace("\"VehicleTimer\"", "\"TimerD\"")
                           .replace("\"VihicleTimer\"", "\"TimerD\"")
-                          .replace(""TimerLimit"", ""TimerE"");
+                          .replace("\"TimerLimit\"", "\"TimerE\"");
                   String punishmentChainMarker = "# CWAC punishment check-name migration: NoSlow and Reach v1";
                   if (!configString.contains(punishmentChainMarker)) {
                       String[][] chainedPunishmentIds = {
@@ -444,6 +464,34 @@ jobs:
                       }
                       configString = configString + (configString.endsWith("\n") ? "" : "\n")
                               + punishmentChainMarker + "\n";
+                  }
+
+                  String combatPunishmentMarker = "# CWAC punishment check-name migration: combat groups v2";
+                  if (!configString.contains(combatPunishmentMarker)) {
+                      String[][] backtrackIds = {
+                              {"BackTrack", "BackTrackA"},
+                              {"BackTrackA", "BackTrackB"}
+                      };
+                      for (int i = 0; i < backtrackIds.length; i++) {
+                          configString = configString.replace(
+                                  "\"" + backtrackIds[i][0] + "\"",
+                                  "\"__CWAC_BACKTRACK_ID_" + i + "__\"");
+                      }
+                      for (int i = 0; i < backtrackIds.length; i++) {
+                          configString = configString.replace(
+                                  "\"__CWAC_BACKTRACK_ID_" + i + "__\"",
+                                  "\"" + backtrackIds[i][1] + "\"");
+                      }
+                      configString = configString
+                              .replace("  HitBox:", "  HitBoxA:")
+                              .replace("\"HitBox\"", "\"HitBoxA\"")
+                              .replace("  WallHit:", "  HitTrace:")
+                              .replace("\"WallHit\"", "\"HitTrace\"")
+                              .replace("  MobRaytrace:", "  MobRaytraceA:")
+                              .replace("\"MobRaytrace\"", "\"MobRaytraceA\"")
+                              .replace("\"PacketNukerA\"", "\"BadDigD\"");
+                      configString = configString + (configString.endsWith("\\n") ? "" : "\\n")
+                              + combatPunishmentMarker + "\\n";
                   }
 
                   for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
@@ -791,7 +839,7 @@ jobs:
               for suffix in "ABCDEFGHI":
                   java_text = java_text.replace(f'name = "Elytra{suffix}"', f'name = "ElytraMove{suffix}"')
               java_text = java_text.replace('name = "Post"', 'name = "TickDesync"')
-              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE", "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB", "NoSlowB": "NoSlowC", "NoSlowC": "NoSlowD", "Reach": "ReachA", "ReachA": "ReachB", "ReachB": "ReachC"}
+              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE", "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB", "NoSlowB": "NoSlowC", "NoSlowC": "NoSlowD", "Reach": "ReachA", "ReachA": "ReachB", "ReachB": "ReachC", "BackTrack": "BackTrackA", "BackTrackA": "BackTrackB", "HitBox": "HitBoxA", "WallHit": "HitTrace", "MobRaytrace": "MobRaytraceA", "PacketNukerA": "BadDigD"}
               check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
               check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
               check_renames.update({f"Crash{suffix}": f"BadOrder{suffix}" for suffix in "ABCDEFGHI"})
@@ -872,6 +920,10 @@ jobs:
                   ("VehicleTimer", "TimerD"),
                   ("VihicleTimer", "TimerD"),
                   ("TimerLimit", "TimerE"),
+                  ("HitBox", "HitBoxA"),
+                  ("WallHit", "HitTrace"),
+                  ("MobRaytrace", "MobRaytraceA"),
+                  ("PacketNukerA", "BadDigD"),
               ):
                   yaml_text = re.sub(
                       rf'(?m)^([ \t]*){old_name}:(?=[ \t]*$)',
@@ -928,6 +980,36 @@ jobs:
                           )
                   yaml_text = yaml_text.rstrip() + "\n" + marker + "\n"
 
+              backtrack_ids = {"BackTrack": "BackTrackA", "BackTrackA": "BackTrackB"}
+              backtrack_marker = (
+                  "# CWAC config check-name migration: combat groups v2"
+                  if yaml_file.parent.name == "config"
+                  else "# CWAC punishment check-name migration: combat groups v2"
+              )
+              if yaml_file.parent.name in ("config", "punishments") and backtrack_marker not in yaml_text:
+                  placeholders = {
+                      old_name: f"__CWAC_BACKTRACK_ID_{index}__"
+                      for index, old_name in enumerate(backtrack_ids)
+                  }
+                  for old_name, placeholder in placeholders.items():
+                      yaml_text = yaml_text.replace(f'"{old_name}"', f'"{placeholder}"')
+                      if yaml_file.parent.name == "config":
+                          yaml_text = re.sub(
+                              rf'(?m)^([ \\\\t]*){re.escape(old_name)}:(?=[ \\\\t]*$)',
+                              lambda match: match.group(1) + placeholder + ":",
+                              yaml_text,
+                          )
+                  for old_name, new_name in backtrack_ids.items():
+                      placeholder = placeholders[old_name]
+                      yaml_text = yaml_text.replace(f'"{placeholder}"', f'"{new_name}"')
+                      if yaml_file.parent.name == "config":
+                          yaml_text = re.sub(
+                              rf'(?m)^([ \\\\t]*){re.escape(placeholder)}:(?=[ \\\\t]*$)',
+                              lambda match: match.group(1) + new_name + ":",
+                              yaml_text,
+                          )
+                  yaml_text = yaml_text.rstrip() + "\\\\n" + backtrack_marker + "\\\\n"
+
               yaml_text = re.sub(
                   r'(?m)^(\s*-\s*")\d+:\d+ (\[(?:alert|proxy)\])("\s*)$',
                   r'\g<1>1:1 \g<2>\g<3>',
@@ -961,8 +1043,8 @@ jobs:
               "AirStuck": "AirStuck:\n    threshold: 0.03",
               "ReachB": "ReachB:\n    packet-silence-ticks: 12\n    maximum-ping-ms: 250\n    minimum-predicted-fall-speed: 0.12\n    flag-cooldown-ticks: 4",
               "ReachC": "ReachC:\n    hitbox-margin: 0.18\n    extra-reach-tolerance: 0.08\n    flag-cooldown-ticks: 3",
-              "BackTrack": "BackTrack:\n    minimum-position-gap: 1.25\n    minimum-server-reach-excess: 0.75\n    maximum-client-reach-excess: 0.15\n    minimum-distance-gap: 0.75\n    hitbox-margin: 0.10\n    maximum-ping-ms: 180\n    required-attacks: 2\n    evidence-window-ticks: 6\n    flag-cooldown-ticks: 3",
-              "BackTrackA": "BackTrackA:\n    minimum-server-movement: 0.35\n    maximum-client-movement: 0.08\n    minimum-position-gap: 0.65\n    maximum-client-reach-excess: 0.15\n    minimum-server-reach-excess: 0.40\n    hitbox-margin: 0.10\n    maximum-ping-ms: 180\n    required-samples: 2\n    evidence-window-ticks: 6\n    flag-cooldown-ticks: 3",
+              "BackTrackA": "BackTrackA:\n    minimum-position-gap: 1.25\n    minimum-server-reach-excess: 0.75\n    maximum-client-reach-excess: 0.15\n    minimum-distance-gap: 0.75\n    hitbox-margin: 0.10\n    maximum-ping-ms: 180\n    required-attacks: 2\n    evidence-window-ticks: 6\n    flag-cooldown-ticks: 3",
+              "BackTrackB": "BackTrackB:\n    minimum-server-movement: 0.35\n    maximum-client-movement: 0.08\n    minimum-position-gap: 0.65\n    maximum-client-reach-excess: 0.15\n    minimum-server-reach-excess: 0.40\n    hitbox-margin: 0.10\n    maximum-ping-ms: 180\n    required-samples: 2\n    evidence-window-ticks: 6\n    flag-cooldown-ticks: 3",
               "AirStuckA": "AirStuckA:\n    packet-silence-ticks: 12\n    vertical-offset-threshold: 0.005\n    action-suppression-ticks: 18",
               "AirStuckB": "AirStuckB:\n    predicted-y-threshold: 0.10\n    maximum-actual-y: 0.035\n    minimum-offset: 0.0025\n    window: 8\n    required-samples: 6",
               "HighJumpA": "HighJumpA:\n    vertical-excess-threshold: 0.12",
@@ -1066,7 +1148,7 @@ jobs:
 
               # Replace existing sections by top-level YAML section boundaries; append them when absent.
               config_lines = config_text.splitlines()
-              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrack", "BackTrackA", "AutoClickerA", "MorePacketsA", "AuraA", "AuraB", "AutoTotem", "AuraC"):
+              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrackA", "BackTrackB", "AutoClickerA", "MorePacketsA", "AuraA", "AuraB", "AutoTotem", "AuraC"):
                   starts = [i for i, line in enumerate(config_lines) if line == key + ":"]
                   if len(starts) > 1:
                       raise SystemExit(f"Found duplicate {key} config sections in {config_path}")
@@ -1148,7 +1230,7 @@ jobs:
               for source_name, parent_name, child_name in (
                   ("ReachB", "ReachA", "ReachB"),
                   ("ReachC", "ReachA", "ReachC"),
-                  ("BackTrackA", "BackTrack", "BackTrackA"),
+                  ("BackTrackB", "BackTrackA", "BackTrackB"),
               ):
                   body = take_top_level_section(source_name)
                   if body is None:

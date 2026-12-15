@@ -327,35 +327,35 @@ Punishments:
   BackTrack:
     remove-violations-after: 300
     checks:
-      - "BackTrack"
       - "BackTrackA"
+      - "BackTrackB"
     commands:
       - "1:1 [alert]"
       - "2:1 [log]"
       - "2:1 [webhook]"
       - "2:1 [proxy]"
-  HitBox:
+  HitBoxA:
     remove-violations-after: 300
     checks:
-      - "HitBox"
+      - "HitBoxA"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "5:3 [webhook]"
       - "5:3 [proxy]"
-  WallHit:
+  HitTrace:
     remove-violations-after: 300
     checks:
-      - "WallHit"
+      - "HitTrace"
     commands:
       - "1:1 [alert]"
       - "10:5 [log]"
       - "10:5 [webhook]"
       - "10:5 [proxy]"
-  MobRaytrace:
+  MobRaytraceA:
     remove-violations-after: 300
     checks:
-      - "MobRaytrace"
+      - "MobRaytraceA"
     commands:
       - "1:1 [alert]"
       - "15:10 [log]"
@@ -412,7 +412,7 @@ Punishments:
       - "BadDigA"
       - "FastBreakA"
       - "BadDigC"
-      - "PacketNukerA"
+      - "BadDigD"
       - "SilentBreakA"
       - "InvalidDigA"
       - "InvalidDigB"
@@ -604,3 +604,4 @@ Punishments:
       - "20:10 [webhook]"
       - "20:10 [proxy]"
 # CWAC punishment check-name migration: NoSlow and Reach v1
+# CWAC punishment check-name migration: combat groups v2
