@@ -105,11 +105,11 @@ jobs:
           patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/nofall-scaled-damage.patch"
           echo "Applying strict two-second setback freeze."
           patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/hard-setback-freeze.patch"
+          echo "Applying half-block movement guard to SetbackBlocker."
+          patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/setback-half-block-limit.patch"
           grep -q 'stableKey = "grim.inventory.auto_swap_c"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/inventory/AutoSwapC.java"
           grep -q 'name = "AutoClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
           grep -q 'name = "SetbackGuard"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
-          grep -q 'SetbackGuard.class, new SetbackGuard(player)' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
-          grep -q 'guard.enforceMovementLimits' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java"
 
           python3 - "$PROJECT_DIR" <<'PY'
           from pathlib import Path
@@ -189,6 +189,8 @@ jobs:
           manager_text = manager_text.replace("import ac.grim.grimac.checks.impl.inventory.AutoSwapA;\n", "")
           manager_text = manager_text.replace("                .put(AutoSwapA.class, new AutoSwapA(player))\n", "")
           manager.write_text(manager_text, encoding="utf-8")
+          replace_once(manager, "import ac.grim.grimac.checks.impl.movement.SetbackBlocker;",
+              "import ac.grim.grimac.checks.impl.movement.SetbackGuard;\\nimport ac.grim.grimac.checks.impl.movement.SetbackBlocker;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
               "import ac.grim.grimac.checks.impl.aim.AimA;\nimport ac.grim.grimac.checks.impl.aim.AimB;\nimport ac.grim.grimac.checks.impl.aim.AimF;\nimport ac.grim.grimac.checks.impl.baritone.BaritoneA;\n\nimport ac.grim.grimac.checks.impl.aim.AimDuplicateLook;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.aim.AimDuplicateLook;",
@@ -205,6 +207,8 @@ jobs:
               ".put(NoFall.class, new NoFall(player))\n                .put(NoFallA.class, new NoFallA(player))\n                .put(NoFallB.class, new NoFallB(player))")
           replace_once(manager, ".put(AimProcessor.class, new AimProcessor(player))",
               ".put(AimProcessor.class, new AimProcessor(player))\n                .put(AimA.class, new AimA(player))\n                .put(AimB.class, new AimB(player))\n                .put(RonexNewChecks.AimC.class, new RonexNewChecks.AimC(player))\n                .put(RonexNewChecks.AimD.class, new RonexNewChecks.AimD(player))\n                .put(RonexNewChecks.AimE.class, new RonexNewChecks.AimE(player))\n                .put(AimF.class, new AimF(player))\n                .put(BaritoneA.class, new BaritoneA(player))")
+          replace_once(manager, ".put(SetbackBlocker.class, new SetbackBlocker(player))",
+              ".put(SetbackGuard.class, new SetbackGuard(player))\\n                .put(SetbackBlocker.class, new SetbackBlocker(player))")
           replace_once(manager, ".put(NoSlow.class, new NoSlow(player))",
               ".put(NoSlow.class, new NoSlow(player))\n                .put(NoSlowA.class, new NoSlowA(player))\n                .put(NoSlowB.class, new NoSlowB(player))\n                .put(NoSlowC.class, new NoSlowC(player))\n                .put(NoWebA.class, new NoWebA(player))\n                .put(NoWebB.class, new NoWebB(player))\n                .put(AirStuck.class, new AirStuck(player))\n                .put(AirStuckA.class, new AirStuckA(player))\n                .put(AirStuckB.class, new AirStuckB(player))\n                .put(AirStuckC.class, new AirStuckC(player))\n                .put(HighJumpA.class, new HighJumpA(player))\n                .put(VoidClip.class, new VoidClip(player))\n                .put(StrafeA.class, new StrafeA(player))\n                .put(StrafeB.class, new StrafeB(player))")
 
@@ -1585,6 +1589,8 @@ jobs:
 
           print("Applied combat Reach/BackTrack checks, AutoTotem checks, grouped punishments, non-experimental custom checks, version 1.0.0, AirStuck watchdog, config defaults, unbolded alerts, and ru/en-only locales.")
           PY
+          grep -q 'SetbackGuard.class, new SetbackGuard(player)' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
+          grep -q 'guard.enforceMovementLimits' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java"
 
       - name: Build only the Bukkit/Paper plugin
         shell: bash
