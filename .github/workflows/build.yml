@@ -319,10 +319,57 @@ jobs:
           config_manager = root / "common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
           replace_once(config_manager, "import java.util.regex.Pattern;",
               "import java.util.LinkedHashSet;\nimport java.util.regex.Matcher;\nimport java.util.regex.Pattern;")
+          replace_once(config_manager,
+              "            if (!after.equals(before)) {\n"
+              "                Files.writeString(punishments.toPath(), after);\n"
+              "                LogUtil.info(\"Added missing WallHit/EntityPierce punishment groups to punishments.yml\");\n"
+              "            }\n",
+              "            if (!after.equals(before)) {\n"
+              "                String yamlError = yamlValidationError(\"punishments.yml (WallHit/EntityPierce migration)\", after);\n"
+              "                if (yamlError != null) {\n"
+              "                    LogUtil.warn(\"Skipped WallHit/EntityPierce migration; original punishments.yml was preserved: \" + yamlError);\n"
+              "                    return;\n"
+              "                }\n"
+              "                Files.writeString(punishments.toPath(), after);\n"
+              "                LogUtil.info(\"Added missing WallHit/EntityPierce punishment groups to punishments.yml\");\n"
+              "            }\n")
+          replace_once(config_manager, "            config.loadAll();",
+              "            validateYamlFile(getConfigFile(\"config.yml\"));\n"
+              "            validateYamlFile(getConfigFile(\"messages.yml\"));\n"
+              "            validateYamlFile(getConfigFile(\"discord.yml\"));\n"
+              "            validateYamlFile(getConfigFile(\"punishments.yml\"));\n"
+              "            validateYamlFile(getConfigFile(\"database.yml\"));\n"
+              "            for (String id : BACKEND_IDS) validateYamlFile(getConfigFile(\"databases/\" + id + \".yml\"));\n"
+              "            config.loadAll();")
           replace_once(config_manager, "        ensureLightningCombatPunishments();",
               "        ensureLightningCombatPunishments();\n        ensureCustomCheckPunishmentGroups();\n        ensureFastBreakConfigName();")
 
           config_manager_helpers = r"""
+              private static String yamlValidationError(String source, String contents) {
+                  try {
+                      org.yaml.snakeyaml.LoaderOptions options = new org.yaml.snakeyaml.LoaderOptions();
+                      org.yaml.snakeyaml.Yaml yaml = new org.yaml.snakeyaml.Yaml(
+                              new org.yaml.snakeyaml.constructor.SafeConstructor(options));
+                      yaml.load(contents);
+                      return null;
+                  } catch (org.yaml.snakeyaml.error.YAMLException e) {
+                      return source + ": " + e.getMessage();
+                  }
+              }
+
+              private static void validateYamlFile(File file) {
+                  if (!file.exists()) return;
+                  try {
+                      String contents = Files.readString(file.toPath());
+                      String error = yamlValidationError(file.getName(), contents);
+                      if (error != null) {
+                          throw new IllegalStateException("Invalid YAML configuration: " + error);
+                      }
+                  } catch (IOException e) {
+                      throw new IllegalStateException("Could not read YAML configuration " + file.getName(), e);
+                  }
+              }
+
               private void ensureFastBreakConfigName() {
                   File config = getConfigFile("config.yml");
                   if (!config.exists()) return;
@@ -484,6 +531,11 @@ jobs:
                       }
                       after = cleanedConfig.toString();
                       if (!after.equals(before)) {
+                          String yamlError = yamlValidationError("config.yml (check-name migration)", after);
+                          if (yamlError != null) {
+                              LogUtil.warn("Skipped check-name migration; original config.yml was preserved: " + yamlError);
+                              return;
+                          }
                           Files.writeString(config.toPath(), after);
                           LogUtil.info("Migrated legacy check config sections to current names");
                       }
@@ -499,6 +551,11 @@ jobs:
                       String before = Files.readString(punishments.toPath());
                       String after = ensureCustomCheckPunishmentGroups(before);
                       if (!after.equals(before)) {
+                          String yamlError = yamlValidationError("punishments.yml (CWanticheat check-group migration)", after);
+                          if (yamlError != null) {
+                              LogUtil.warn("Skipped CWanticheat punishment migration; original punishments.yml was preserved: " + yamlError);
+                              return;
+                          }
                           Files.writeString(punishments.toPath(), after);
                           LogUtil.info("Added missing CWanticheat check groups to punishments.yml");
                       }
@@ -1628,6 +1685,8 @@ jobs:
           grep -q 'CWanticheat startup aborted: initial configuration is unavailable' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimAPI.java"
           grep -q 'if (!GrimAPI.INSTANCE.start())' "$PROJECT_DIR/bukkit/src/main/java/ac/grim/grimac/platform/bukkit/GrimACBukkitLoaderPlugin.java"
           grep -q 'awaitUninterruptibly' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/init/stop/TerminatePacketEvents.java"
+          grep -q 'yamlValidationError' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
+          grep -q 'Invalid YAML configuration' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
 
       - name: Build only the Bukkit/Paper plugin
         shell: bash
