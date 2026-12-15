@@ -351,13 +351,13 @@ jobs:
                           };
                           for (int i = 0; i < chainedRenamesV2.length; i++) {
                               Pattern sourceHeader = Pattern.compile(
-                                      "(?m)^([ \\\\t]*)" + Pattern.quote(chainedRenamesV2[i][0]) + ":[ \\\\t]*$");
+                                      "(?m)^([ \\t]*)" + Pattern.quote(chainedRenamesV2[i][0]) + ":[ \\t]*$");
                               after = sourceHeader.matcher(after).replaceAll("$1__CWAC_COMBAT_RENAME_" + i + "__:");
                           }
                           for (int i = 0; i < chainedRenamesV2.length; i++) {
                               after = after.replace("__CWAC_COMBAT_RENAME_" + i + "__", chainedRenamesV2[i][1]);
                           }
-                          after = after + (after.endsWith("\\n") ? "" : "\\n") + chainMarkerV2 + "\\n";
+                          after = after + (after.endsWith("\n") ? "" : "\n") + chainMarkerV2 + "\n";
                       }
                       if (!after.equals(before)) {
                           Files.writeString(config.toPath(), after);
@@ -490,8 +490,8 @@ jobs:
                               .replace("  MobRaytrace:", "  MobRaytraceA:")
                               .replace("\"MobRaytrace\"", "\"MobRaytraceA\"")
                               .replace("\"PacketNukerA\"", "\"BadDigD\"");
-                      configString = configString + (configString.endsWith("\\n") ? "" : "\\n")
-                              + combatPunishmentMarker + "\\n";
+                      configString = configString + (configString.endsWith("\n") ? "" : "\n")
+                              + combatPunishmentMarker + "\n";
                   }
 
                   for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
@@ -995,7 +995,7 @@ jobs:
                       yaml_text = yaml_text.replace(f'"{old_name}"', f'"{placeholder}"')
                       if yaml_file.parent.name == "config":
                           yaml_text = re.sub(
-                              rf'(?m)^([ \\\\t]*){re.escape(old_name)}:(?=[ \\\\t]*$)',
+                              rf'(?m)^([ \t]*){re.escape(old_name)}:(?=[ \t]*$)',
                               lambda match: match.group(1) + placeholder + ":",
                               yaml_text,
                           )
@@ -1004,11 +1004,11 @@ jobs:
                       yaml_text = yaml_text.replace(f'"{placeholder}"', f'"{new_name}"')
                       if yaml_file.parent.name == "config":
                           yaml_text = re.sub(
-                              rf'(?m)^([ \\\\t]*){re.escape(placeholder)}:(?=[ \\\\t]*$)',
+                              rf'(?m)^([ \t]*){re.escape(placeholder)}:(?=[ \t]*$)',
                               lambda match: match.group(1) + new_name + ":",
                               yaml_text,
                           )
-                  yaml_text = yaml_text.rstrip() + "\\\\n" + backtrack_marker + "\\\\n"
+                  yaml_text = yaml_text.rstrip() + "\n" + backtrack_marker + "\n"
 
               yaml_text = re.sub(
                   r'(?m)^(\s*-\s*")\d+:\d+ (\[(?:alert|proxy)\])("\s*)$',
