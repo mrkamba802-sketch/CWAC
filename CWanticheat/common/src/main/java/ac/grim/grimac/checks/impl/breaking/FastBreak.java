@@ -11,6 +11,8 @@ import ac.grim.grimac.player.GrimPlayer;
 import ac.grim.grimac.utils.anticheat.update.BlockBreak;
 import ac.grim.grimac.utils.math.GrimMath;
 import ac.grim.grimac.utils.nmsutil.BlockBreakSpeed;
+import ac.grim.grimac.utils.viaversion.ViaVersionUtil;
+import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
@@ -87,7 +89,7 @@ public class FastBreak extends Check implements BlockBreakListener, PacketReceiv
 
         if (blockBreak.action == DiggingAction.START_DIGGING) {
             long now = System.currentTimeMillis();
-            StateType type = player.getClientMiningBlockType(blockBreak.block);
+            StateType type = clientMiningBlockType(blockBreak.block);
             if (type.isAir() || EXEMPT_STATES.contains(type)) {
                 clearTarget();
                 return;
@@ -192,8 +194,24 @@ public class FastBreak extends Check implements BlockBreakListener, PacketReceiv
         maximumBlockDamage = 0;
     }
 
+    private StateType clientMiningBlockType(WrappedBlockState state) {
+        StateType type = state.getType();
+        ClientVersion version = player.getClientVersion();
+        if (type.isAir()
+                || version.isNewerThanOrEquals(PacketEvents.getAPI().getServerManager().getVersion().toClientVersion())) {
+            return type;
+        }
+        if (!ViaVersionUtil.isAvailable || player.getViaUserConnection() == null) {
+            return WrappedBlockState.getDefaultState(version, type).getType();
+        }
+        return WrappedBlockState.getByGlobalId(
+                version,
+                player.getViaTranslatedClientBlockID(state.getGlobalId())
+        ).getType();
+    }
+
     private StateType observedType(WrappedBlockState state) {
-        return state.getGlobalId() == target.serverStateId ? target.clientType : player.getClientMiningBlockType(state);
+        return state.getGlobalId() == target.serverStateId ? target.clientType : clientMiningBlockType(state);
     }
 
     private double currentDamage() {
