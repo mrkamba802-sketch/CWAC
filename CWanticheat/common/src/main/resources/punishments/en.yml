@@ -408,10 +408,10 @@ Punishments:
   Break:
     remove-violations-after: 300
     checks:
-      - "AirBreak"
-      - "ReachBreak"
+      - "BadDigB"
+      - "BadDigA"
       - "FastBreakA"
-      - "BadBreak"
+      - "BadDigC"
       - "PacketNukerA"
       - "SilentBreakA"
       - "InvalidDigA"
