@@ -1,28 +1,28 @@
 Punishments:
-  Prediction:
+  MoveA:
     remove-violations-after: 300
     checks:
-      - "Prediction"
+      - "MoveA"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "100:100 [webhook]"
       - "100:100 [proxy]"
-  GhostGround:
+  MoveB:
     remove-violations-after: 300
     checks:
-      - "GhostGround"
+      - "MoveB"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "100:100 [webhook]"
       - "100:100 [proxy]"
-  NoFall:
+  FallSync:
     remove-violations-after: 300
     checks:
-      - "NoFall"
-      - "NoFallA"
-      - "NoFallB"
+      - "FallSyncA"
+      - "FallSyncB"
+      - "FallSyncC"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
