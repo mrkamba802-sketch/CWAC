@@ -404,6 +404,25 @@ jobs:
                           }
                           after = after + (after.endsWith("\n") ? "" : "\n") + chainMarkerV4 + "\n";
                       }
+                      String chainMarkerV5 = "# CWAC config check-name migration: AirStuck and Baritone v5";
+                      if (!after.contains(chainMarkerV5)) {
+                          String[][] renamedSectionsV5 = {
+                                  {"AirStuckA", "AirStuckB"},
+                                  {"AirStuckB", "AirStuckC"},
+                                  {"Baritone", "BaritoneA"},
+                                  {"BaritoneA", "BaritoneB"},
+                                  {"BaritoneB", "BaritoneC"}
+                          };
+                          for (int i = 0; i < renamedSectionsV5.length; i++) {
+                              Pattern sourceHeader = Pattern.compile(
+                                      "(?m)^([ \\t]*)" + Pattern.quote(renamedSectionsV5[i][0]) + ":[ \\t]*$");
+                              after = sourceHeader.matcher(after).replaceAll("$1__CWAC_AIRSTUCK_BARITONE_" + i + "__:");
+                          }
+                          for (int i = 0; i < renamedSectionsV5.length; i++) {
+                              after = after.replace("__CWAC_AIRSTUCK_BARITONE_" + i + "__", renamedSectionsV5[i][1]);
+                          }
+                          after = after + (after.endsWith("\n") ? "" : "\n") + chainMarkerV5 + "\n";
+                      }
                       String[] configLines = after.split("\\n", -1);
                       StringBuilder cleanedConfig = new StringBuilder(after.length());
                       boolean skippingRetiredSection = false;
@@ -617,6 +636,42 @@ jobs:
                       }
                   }
 
+                  if (!configString.contains("\"AirStuckD\"")) {
+                      String[][] airStuckIdsV5 = {
+                              {"AirStuck", "AirStuckA"},
+                              {"AirStuckA", "AirStuckB"},
+                              {"AirStuckB", "AirStuckC"},
+                              {"AirStuckC", "AirStuckD"}
+                      };
+                      for (int i = 0; i < airStuckIdsV5.length; i++) {
+                          configString = configString.replace(
+                                  "\"" + airStuckIdsV5[i][0] + "\"",
+                                  "\"__CWAC_AIRSTUCK_ID_" + i + "__\"");
+                      }
+                      for (int i = 0; i < airStuckIdsV5.length; i++) {
+                          configString = configString.replace(
+                                  "\"__CWAC_AIRSTUCK_ID_" + i + "__\"",
+                                  "\"" + airStuckIdsV5[i][1] + "\"");
+                      }
+                  }
+                  if (!configString.contains("\"BaritoneC\"")) {
+                      String[][] baritoneIdsV5 = {
+                              {"Baritone", "BaritoneA"},
+                              {"BaritoneA", "BaritoneB"},
+                              {"BaritoneB", "BaritoneC"}
+                      };
+                      for (int i = 0; i < baritoneIdsV5.length; i++) {
+                          configString = configString.replace(
+                                  "\"" + baritoneIdsV5[i][0] + "\"",
+                                  "\"__CWAC_BARITONE_ID_" + i + "__\"");
+                      }
+                      for (int i = 0; i < baritoneIdsV5.length; i++) {
+                          configString = configString.replace(
+                                  "\"__CWAC_BARITONE_ID_" + i + "__\"",
+                                  "\"" + baritoneIdsV5[i][1] + "\"");
+                      }
+                  }
+
                   for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
                       configString = configString.replace("\"Elytra" + suffix + "\"", "\"ElytraMove" + suffix + "\"");
                   }
@@ -646,7 +701,7 @@ jobs:
                   String[][] groups = {
                           {"Aim", "AimA", "AimB", "AimC", "AimD", "AimE", "AimF", "AimK", "AimSnapA"},
                           {"Scaffold", "ScaffoldA", "ScaffoldB", "ScaffoldC", "ScaffoldD"},
-                          {"Baritone", "BaritoneA", "BaritoneB"},
+                          {"Baritone", "BaritoneA", "BaritoneB", "BaritoneC"},
                           {"ElytraAim", "ElytraAimA", "ElytraAimB"},
                           {"ElytraMove", "ElytraMoveA", "ElytraMoveB", "ElytraMoveC", "ElytraMoveD", "ElytraMoveE", "ElytraMoveF", "ElytraMoveG", "ElytraMoveH", "ElytraMoveI"},
                           {"TickDesyncA", "TickDesyncA"},
@@ -655,7 +710,7 @@ jobs:
                           {"FallSync", "FallSyncA", "FallSyncB", "FallSyncC"},
                           {"NoSlow", "NoSlowA", "NoSlowB", "NoSlowC"},
                           {"NoWeb", "NoWebA", "NoWebB"},
-                          {"AirStuck", "AirStuck", "AirStuckA", "AirStuckB", "AirStuckC"},
+                          {"AirStuck", "AirStuckA", "AirStuckB", "AirStuckC", "AirStuckD"},
                           {"HighJump", "HighJumpA"},
                           {"VoidClipA", "VoidClipA"},
                           {"Strafe", "StrafeA", "StrafeB"},
@@ -695,19 +750,94 @@ jobs:
                   }
                   result = removeRetiredPunishmentEntries(result);
                   result = result.replaceAll("(?m)^# CWAC punishment check-name migration:.*\\R?", "");
-                  return forceEveryFlagAlerts(result);
+                  return forceEveryCommandOneToOne(result);
               }
 
-              private static String forceEveryFlagAlerts(String configString) {
+              private static String forceEveryCommandOneToOne(String configString) {
                   Matcher matcher = Pattern.compile(
-                          "(?m)^(\\s*-\\s*\")\\d+:\\d+ (\\[(?:alert|proxy)\\])(\"\\s*)$").matcher(configString);
+                          "(?m)^(\\s*-\\s*\")\\d+:\\d+ (\\[(?:alert|log|webhook|proxy)\\])(\"\\s*)$").matcher(configString);
                   StringBuffer updated = new StringBuffer();
                   while (matcher.find()) {
                       String replacement = matcher.group(1) + "1:1 " + matcher.group(2) + matcher.group(3);
                       matcher.appendReplacement(updated, Matcher.quoteReplacement(replacement));
                   }
                   matcher.appendTail(updated);
-                  return updated.toString();
+                  String[] lines = updated.toString().split("\\n", -1);
+                  java.util.ArrayList<String> output = new java.util.ArrayList<>();
+                  java.util.ArrayList<String> group = null;
+                  boolean inPunishments = false;
+                  for (String line : lines) {
+                      if (line.trim().equals("Punishments:")) {
+                          if (group != null) {
+                              output.addAll(normalizePunishmentGroupCommands(group));
+                              group = null;
+                          }
+                          inPunishments = true;
+                          output.add(line);
+                          continue;
+                      }
+                      if (inPunishments && line.matches("^  [A-Za-z0-9_-]+:[ \\t]*$")) {
+                          if (group != null) output.addAll(normalizePunishmentGroupCommands(group));
+                          group = new java.util.ArrayList<>();
+                          group.add(line);
+                          continue;
+                      }
+                      if (inPunishments && !line.isEmpty() && !Character.isWhitespace(line.charAt(0))) {
+                          if (group != null) {
+                              output.addAll(normalizePunishmentGroupCommands(group));
+                              group = null;
+                          }
+                          inPunishments = false;
+                          output.add(line);
+                          continue;
+                      }
+                      if (group != null) group.add(line);
+                      else output.add(line);
+                  }
+                  if (group != null) output.addAll(normalizePunishmentGroupCommands(group));
+                  return String.join("\\n", output);
+              }
+
+              private static java.util.List<String> normalizePunishmentGroupCommands(java.util.List<String> source) {
+                  java.util.ArrayList<String> lines = new java.util.ArrayList<>(source);
+                  int commandHeader = -1;
+                  for (int i = 0; i < lines.size(); i++) {
+                      if (lines.get(i).matches("^    commands:[ \\t]*$")) {
+                          commandHeader = i;
+                          break;
+                      }
+                  }
+                  if (commandHeader < 0) {
+                      int insert = lines.size();
+                      while (insert > 0 && lines.get(insert - 1).trim().isEmpty()) insert--;
+                      lines.add(insert++, "    commands:");
+                      for (String action : new String[]{"alert", "log", "webhook", "proxy"}) {
+                          lines.add(insert++, "      - \"1:1 [" + action + "]\"");
+                      }
+                      return lines;
+                  }
+                  int commandEnd = lines.size();
+                  for (int i = commandHeader + 1; i < lines.size(); i++) {
+                      if (lines.get(i).matches("^    [A-Za-z0-9_-]+:[ \\t]*$")) {
+                          commandEnd = i;
+                          break;
+                      }
+                  }
+                  java.util.HashSet<String> seen = new java.util.HashSet<>();
+                  for (int i = commandHeader + 1; i < commandEnd; i++) {
+                      String line = lines.get(i).trim();
+                      for (String action : new String[]{"alert", "log", "webhook", "proxy"}) {
+                          if (line.equals("- \"1:1 [" + action + "]\"")) seen.add(action);
+                      }
+                  }
+                  int insert = commandEnd;
+                  while (insert > commandHeader + 1 && lines.get(insert - 1).trim().isEmpty()) insert--;
+                  java.util.ArrayList<String> missing = new java.util.ArrayList<>();
+                  for (String action : new String[]{"alert", "log", "webhook", "proxy"}) {
+                      if (!seen.contains(action)) missing.add("      - \"1:1 [" + action + "]\"");
+                  }
+                  lines.addAll(insert, missing);
+                  return lines;
               }
 
 
@@ -948,7 +1078,7 @@ jobs:
               for suffix in "ABCDEFGHI":
                   java_text = java_text.replace(f'name = "Elytra{suffix}"', f'name = "ElytraMove{suffix}"')
               java_text = java_text.replace('name = "Post"', 'name = "TickDesync"')
-              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE", "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB", "NoSlowB": "NoSlowC", "NoSlowC": "NoSlowD", "Reach": "ReachA", "ReachA": "ReachB", "ReachB": "ReachC", "BackTrack": "BackTrackA", "BackTrackA": "BackTrackB", "HitBox": "HitBoxA", "WallHit": "HitTraceA", "HitTrace": "HitTraceA", "Post": "TickDesyncA", "TickDesync": "TickDesyncA", "MobRaytrace": "MobRaytraceA", "PacketNukerA": "BadDigD", "VoidClip": "VoidClipA", "BlockReach": "BlockReachA", "TransactionOrder": "PacketPingA", "Phase": "WallClipA", "AimDuplicateLook": "AimK", "AimModulo360": "AimSnapA"}
+              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE", "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB", "NoSlowB": "NoSlowC", "NoSlowC": "NoSlowD", "Reach": "ReachA", "ReachA": "ReachB", "ReachB": "ReachC", "BackTrack": "BackTrackA", "BackTrackA": "BackTrackB", "HitBox": "HitBoxA", "WallHit": "HitTraceA", "HitTrace": "HitTraceA", "Post": "TickDesyncA", "TickDesync": "TickDesyncA", "MobRaytrace": "MobRaytraceA", "PacketNukerA": "BadDigD", "VoidClip": "VoidClipA", "BlockReach": "BlockReachA", "TransactionOrder": "PacketPingA", "Phase": "WallClipA", "AimDuplicateLook": "AimK", "AimModulo360": "AimSnapA", "AirStuck": "AirStuckA", "AirStuckA": "AirStuckB", "AirStuckB": "AirStuckC", "AirStuckC": "AirStuckD", "Baritone": "BaritoneA", "BaritoneA": "BaritoneB", "BaritoneB": "BaritoneC"}
               check_renames.update({f"PacketOrder{suffix}": f"PacketFlow{suffix}" for suffix in "ABCDEFGHIJKLMNOP"})
               check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
               check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
@@ -1137,8 +1267,67 @@ jobs:
                           )
                   yaml_text = yaml_text.rstrip() + "\n" + backtrack_marker + "\n"
 
+              if yaml_file.parent.name == "config":
+                  movement_baritone_marker = "# CWAC config check-name migration: AirStuck and Baritone v5"
+                  if movement_baritone_marker not in yaml_text:
+                      renamed_sections_v5 = {
+                          "AirStuckA": "AirStuckB",
+                          "AirStuckB": "AirStuckC",
+                          "Baritone": "BaritoneA",
+                          "BaritoneA": "BaritoneB",
+                          "BaritoneB": "BaritoneC",
+                      }
+                      placeholders = {
+                          old_name: f"__CWAC_AIRSTUCK_BARITONE_{index}__"
+                          for index, old_name in enumerate(renamed_sections_v5)
+                      }
+                      for old_name, placeholder in placeholders.items():
+                          yaml_text = re.sub(
+                              rf'(?m)^([ \t]*){re.escape(old_name)}:(?=[ \t]*$)',
+                              lambda match, token=placeholder: match.group(1) + token + ":",
+                              yaml_text,
+                          )
+                      for old_name, new_name in renamed_sections_v5.items():
+                          yaml_text = re.sub(
+                              rf'(?m)^([ \t]*){re.escape(placeholders[old_name])}:(?=[ \t]*$)',
+                              lambda match, target=new_name: match.group(1) + target + ":",
+                              yaml_text,
+                          )
+                      yaml_text = yaml_text.rstrip() + "\n" + movement_baritone_marker + "\n"
+
+              if yaml_file.parent.name == "punishments":
+                  if '"AirStuckD"' not in yaml_text:
+                      air_stuck_ids = {
+                          "AirStuck": "AirStuckA",
+                          "AirStuckA": "AirStuckB",
+                          "AirStuckB": "AirStuckC",
+                          "AirStuckC": "AirStuckD",
+                      }
+                      placeholders = {
+                          old_name: f"__CWAC_AIRSTUCK_ID_{index}__"
+                          for index, old_name in enumerate(air_stuck_ids)
+                      }
+                      for old_name, placeholder in placeholders.items():
+                          yaml_text = yaml_text.replace(f'"{old_name}"', f'"{placeholder}"')
+                      for old_name, new_name in air_stuck_ids.items():
+                          yaml_text = yaml_text.replace(f'"{placeholders[old_name]}"', f'"{new_name}"')
+                  if '"BaritoneC"' not in yaml_text:
+                      baritone_ids = {
+                          "Baritone": "BaritoneA",
+                          "BaritoneA": "BaritoneB",
+                          "BaritoneB": "BaritoneC",
+                      }
+                      placeholders = {
+                          old_name: f"__CWAC_BARITONE_ID_{index}__"
+                          for index, old_name in enumerate(baritone_ids)
+                      }
+                      for old_name, placeholder in placeholders.items():
+                          yaml_text = yaml_text.replace(f'"{old_name}"', f'"{placeholder}"')
+                      for old_name, new_name in baritone_ids.items():
+                          yaml_text = yaml_text.replace(f'"{placeholders[old_name]}"', f'"{new_name}"')
+
               yaml_text = re.sub(
-                  r'(?m)^(\s*-\s*")\d+:\d+ (\[(?:alert|proxy)\])("\s*)$',
+                  r'(?m)^(\s*-\s*")\d+:\d+ (\[(?:alert|log|webhook|proxy)\])("\s*)$',
                   r'\g<1>1:1 \g<2>\g<3>',
                   yaml_text,
               )
@@ -1193,8 +1382,8 @@ jobs:
               "ReachC": "ReachC:\n    hitbox-margin: 0.18\n    extra-reach-tolerance: 0.08\n    flag-cooldown-ticks: 3",
               "BackTrackA": "BackTrackA:\n    minimum-position-gap: 1.25\n    minimum-server-reach-excess: 0.75\n    maximum-client-reach-excess: 0.15\n    minimum-distance-gap: 0.75\n    hitbox-margin: 0.10\n    maximum-ping-ms: 180\n    required-attacks: 2\n    evidence-window-ticks: 6\n    flag-cooldown-ticks: 3",
               "BackTrackB": "BackTrackB:\n    minimum-server-movement: 0.35\n    maximum-client-movement: 0.08\n    minimum-position-gap: 0.65\n    maximum-client-reach-excess: 0.15\n    minimum-server-reach-excess: 0.40\n    hitbox-margin: 0.10\n    maximum-ping-ms: 180\n    required-samples: 2\n    evidence-window-ticks: 6\n    flag-cooldown-ticks: 3",
-              "AirStuckA": "AirStuckA:\n    packet-silence-ticks: 12\n    vertical-offset-threshold: 0.005\n    action-suppression-ticks: 18",
-              "AirStuckB": "AirStuckB:\n    predicted-y-threshold: 0.10\n    maximum-actual-y: 0.035\n    minimum-offset: 0.0025\n    window: 8\n    required-samples: 6",
+              "AirStuckB": "AirStuckB:\n    packet-silence-ticks: 12\n    vertical-offset-threshold: 0.005\n    action-suppression-ticks: 18",
+              "AirStuckC": "AirStuckC:\n    predicted-y-threshold: 0.10\n    maximum-actual-y: 0.035\n    minimum-offset: 0.0025\n    window: 8\n    required-samples: 6",
               "HighJumpA": "HighJumpA:\n    vertical-excess-threshold: 0.12",
               "ScaffoldA": "ScaffoldA:\n    evidence-to-flag: 6",
               "AutoTotem": "AutoTotem:\n    a:\n        threshold: 100\n        debug: false\n    b:\n        min-samples: 3\n        max-sd: 50.0\n        max-mean: 500\n        debug: false\n    c:\n        debug: false",
@@ -1205,7 +1394,7 @@ jobs:
               "KillAuraB": "KillAuraB:\n    minimum-excess-degrees: 10.0\n    maximum-distance: 5.0\n    required-hits: 4\n    hit-window: 8",
               "KillAuraC": "KillAuraC:\n    maximum-distance: 5.0\n    required-hits: 3\n    hit-window: 6",
               "KillAuraD": "KillAuraD:\n    minimum-target-angle-degrees: 14.0\n    maximum-observed-turn-degrees: 5.0\n    maximum-distance: 6.0\n    maximum-attack-gap-ms: 250\n    window: 8\n    required-switches: 4",
-              "BaritoneA": "BaritoneA:\n    required-evidence: 16\n    max-pitch-step: 1.0",
+              "BaritoneB": "BaritoneB:\n    required-evidence: 16\n    max-pitch-step: 1.0",
               "VoidClipA": "VoidClipA:\n    vertical-error-threshold: 0.35\n    prediction-offset-threshold: 0.15\n    required-streak: 2",
               "StrafeA": "StrafeA:\n    horizontal-excess-threshold: 0.025\n    prediction-offset-threshold: 0.012\n    required-streak: 4",
               "StrafeB": "StrafeB:\n    lateral-error-threshold: 0.02\n    prediction-offset-threshold: 0.015\n    required-streak: 3",
@@ -1216,7 +1405,7 @@ jobs:
               "CriticalsA": "CriticalsA:\n    grounded-vertical-epsilon: 0.02\n    window-ms: 2000\n    required-attacks: 4",
               "TriggerBotA": "TriggerBotA:\n    maximum-aim-error: 0.55\n    reaction-window-ms: 45\n    sample-window-ms: 3000\n    minimum-attack-gap-ms: 65\n    required-attacks: 5",
               "ChestStealerA": "ChestStealerA:\n    window-ms: 250\n    max-clicks: 10\n    min-quick-moves: 6",
-              "BaritoneB": "BaritoneB:\n    required-turns: 6\n    minimum-turn-degrees: 12.0\n    maximum-turn-degrees: 90.0\n    maximum-angle-variation: 0.10\n    maximum-interval-variation: 0.15\n    minimum-speed: 0.08",
+              "BaritoneC": "BaritoneC:\n    required-turns: 6\n    minimum-turn-degrees: 12.0\n    maximum-turn-degrees: 90.0\n    maximum-angle-variation: 0.10\n    maximum-interval-variation: 0.15\n    minimum-speed: 0.08",
               "AutoFishA": "AutoFishA:\n    minimum-interval-ms: 35\n    maximum-interval-ms: 280\n    required-intervals: 5\n    maximum-variation: 0.75",
               "ElytraAimA": "ElytraAimA:\n    minimum-snap-degrees: 13.0\n    maximum-aim-error: 1.2\n    required-hits: 3\n    hit-window: 6",
               "ElytraAimB": "ElytraAimB:\n    minimum-target-movement: 0.10\n    maximum-spatial-error: 0.16\n    required-hits: 4\n    hit-window: 7",
@@ -1290,7 +1479,7 @@ jobs:
 
               # Replace existing sections by top-level YAML section boundaries; append them when absent.
               config_lines = config_text.splitlines()
-              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "VoidClipA", "BlockReachA", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrackA", "BackTrackB", "AutoClickerA", "MorePacketsA", "AutoTotem"):
+              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "VoidClipA", "BlockReachA", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "AirStuckC", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrackA", "BackTrackB", "AutoClickerA", "MorePacketsA", "AutoTotem"):
                   starts = [i for i, line in enumerate(config_lines) if line == key + ":"]
                   if len(starts) > 1:
                       raise SystemExit(f"Found duplicate {key} config sections in {config_path}")

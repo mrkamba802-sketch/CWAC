@@ -353,15 +353,15 @@ public final class RonexExtraChecks {
             lastTurnAt = 0L;
         }
         @Override public void onReload(ConfigManager config) {
-            requiredTurns = Math.max(6, (int) config.getDoubleElse("BaritoneB.required-turns", 6));
-            minimumTurnDegrees = Math.max(5.0, config.getDoubleElse("BaritoneB.minimum-turn-degrees", 12.0));
+            requiredTurns = Math.max(6, (int) config.getDoubleElse("BaritoneC.required-turns", 6));
+            minimumTurnDegrees = Math.max(5.0, config.getDoubleElse("BaritoneC.minimum-turn-degrees", 12.0));
             maximumTurnDegrees = Math.max(minimumTurnDegrees + 1.0,
-                    config.getDoubleElse("BaritoneB.maximum-turn-degrees", 90.0));
+                    config.getDoubleElse("BaritoneC.maximum-turn-degrees", 90.0));
             maximumAngleVariation = Math.max(0.02,
-                    config.getDoubleElse("BaritoneB.maximum-angle-variation", 0.10));
+                    config.getDoubleElse("BaritoneC.maximum-angle-variation", 0.10));
             maximumIntervalVariation = Math.max(0.02,
-                    config.getDoubleElse("BaritoneB.maximum-interval-variation", 0.15));
-            minimumSpeed = Math.max(0.04, config.getDoubleElse("BaritoneB.minimum-speed", 0.08));
+                    config.getDoubleElse("BaritoneC.maximum-interval-variation", 0.15));
+            minimumSpeed = Math.max(0.04, config.getDoubleElse("BaritoneC.minimum-speed", 0.08));
         }
     }
 

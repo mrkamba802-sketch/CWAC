@@ -3,7 +3,7 @@
 Only Russian (`ru.yml`) and English (`en.yml`) locale files are retained.
 
 - `AutoSwapA` and `GhostHandA` each have their own dedicated punishment group.
-- `BaritoneA` is grouped with the existing `Baritone` check.
+- `BaritoneA`, `BaritoneB`, and `BaritoneC` are grouped under the shared `Baritone` punishment group.
 - `VoidClipA` has its own punishment group.
 - `StrafeA` and `StrafeB` are grouped under `Strafe`.
 - The existing movement, combat, inventory, and packet checks remain grouped by their current families.
@@ -27,3 +27,7 @@ Both locale files include Grim's required `Punishments:` root key. On reload, th
 - Rename `VoidClip` → `VoidClipA`, `BlockReach` → `BlockReachA`, `TransactionOrder` → `PacketPingA`, and `Phase` → `WallClipA`. Rename `AimDuplicateLook` → `AimK` and `AimModulo360` → `AimSnapA` inside the `Aim` group. Existing config and punishment files migrate automatically while preserving settings and commands.
 
 - Removed the exact `BadDig` check and `AuraA`, `AuraB`, `AuraC` from implementation sources and runtime registration. The `BadDigA`–`BadDigD` checks remain. Their config defaults and punishment groups are removed; existing server files are cleaned on reload without appending migration comments.
+
+- Rename `AirStuck` → `AirStuckA`, `AirStuckA` → `AirStuckB`, `AirStuckB` → `AirStuckC`, and `AirStuckC` → `AirStuckD`. Keep the shared `AirStuck` config namespace for the original base check and former `AirStuckC` (now `AirStuckD`) check; migrate old `AirStuckA/B` config sections to `AirStuckB/C`.
+- Rename `Baritone` → `BaritoneA`, `BaritoneA` → `BaritoneB`, and `BaritoneB` → `BaritoneC`, keeping all three checks under the shared `Baritone` punishment group. Existing config and punishment IDs migrate simultaneously without cascading.
+- Every punishment group uses all four commands at `1:1`: `[alert]`, `[log]`, `[webhook]`, and `[proxy]`. Missing command channels are added during migration.
