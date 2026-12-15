@@ -133,10 +133,10 @@ Punishments:
   NoSlow:
     remove-violations-after: 300
     checks:
-      - "NoSlow"
       - "NoSlowA"
       - "NoSlowB"
       - "NoSlowC"
+      - "NoSlowD"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
@@ -316,9 +316,9 @@ Punishments:
   Reach:
     remove-violations-after: 300
     checks:
-      - "Reach"
       - "ReachA"
       - "ReachB"
+      - "ReachC"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
@@ -603,3 +603,4 @@ Punishments:
       - "1:1 [log]"
       - "20:10 [webhook]"
       - "20:10 [proxy]"
+# CWAC punishment check-name migration: NoSlow and Reach v1
