@@ -427,9 +427,9 @@ Punishments:
     remove-violations-after: 300
     checks:
       - "BadDigH"
-      - "DuplicateRotPlace"
-      - "FabricatedPlace"
-      - "FarPlace"
+      - "BadDigJ"
+      - "BadDigS"
+      - "BadDigQ"
       - "InvalidPlaceCursor"
       - "InvalidPlaceFace"
       - "MultiPlace"
