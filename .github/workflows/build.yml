@@ -404,7 +404,10 @@ jobs:
                               {"InvalidDigB", "BadDigK"},
                               {"RotationBreak", "BadDigL"},
                               {"WrongBreak", "BadDigG"},
-                              {"AirLiquidPlace", "BadDigH"}
+                              {"AirLiquidPlace", "BadDigH"},
+                              {"DuplicateRotPlace", "BadDigJ"},
+                              {"FabricatedPlace", "BadDigS"},
+                              {"FarPlace", "BadDigQ"}
                       };
                       for (String[] mapping : renames) {
                           Pattern targetHeader = Pattern.compile(
@@ -636,6 +639,9 @@ jobs:
                           .replace("\"RotationBreak\"", "\"BadDigL\"")
                           .replace("\"WrongBreak\"", "\"BadDigG\"")
                           .replace("\"AirLiquidPlace\"", "\"BadDigH\"")
+                          .replace("\"DuplicateRotPlace\"", "\"BadDigJ\"")
+                          .replace("\"FabricatedPlace\"", "\"BadDigS\"")
+                          .replace("\"FarPlace\"", "\"BadDigQ\"")
                           .replace("\"FastBreak\"", "\"FastBreakA\"")
                           .replace("\"Timer\"", "\"TimerA\"")
                           .replace("\"TickTimer\"", "\"TimerB\"")
@@ -1177,6 +1183,21 @@ jobs:
           if knockback_text.count(old_annotation) != 1:
               raise SystemExit("Expected one AntiKB annotation in KnockbackHandler")
           knockback.write_text(knockback_text.replace(old_annotation, new_annotation, 1), encoding="utf-8")
+          packet_attack = root / "common/src/main/java/ac/grim/grimac/events/packets/PacketPlayerAttack.java"
+          replace_once(packet_attack, "import ac.grim.grimac.checks.impl.combat.InvalidInteractTarget;",
+              "import ac.grim.grimac.checks.impl.combat.InvalidInteractTarget;\nimport ac.grim.grimac.checks.impl.movement.SetbackGuard;")
+          replace_once(packet_attack, "        if (isInvalidEntity(event, player, entityId)) return;",
+              "        if (isInvalidEntity(event, player, entityId)) return;\n"
+              "        SetbackGuard setbackGuard = player.checkManager.get(SetbackGuard.class);\n"
+              "        if (setbackGuard != null) setbackGuard.markCombatActivity();")
+
+          replace_once(knockback, "import ac.grim.grimac.checks.CheckData;",
+              "import ac.grim.grimac.checks.CheckData;\nimport ac.grim.grimac.checks.impl.movement.SetbackGuard;")
+          replace_once(knockback, "            Vector3d playerVelocity = velocity.getVelocity();",
+              "            SetbackGuard setbackGuard = player.checkManager.get(SetbackGuard.class);\n"
+              "            if (setbackGuard != null) setbackGuard.markCombatActivity();\n"
+              "            Vector3d playerVelocity = velocity.getVelocity();")
+
 
           no_slow_a = root / "common/src/main/java/ac/grim/grimac/checks/impl/movement/NoSlowA.java"
           no_slow_a_text = no_slow_a.read_text(encoding="utf-8")
@@ -1198,6 +1219,7 @@ jobs:
               java_text = java_text.replace('name = "Post"', 'name = "TickDesync"')
               check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "BadDigF", "InvalidDigA": "BadDigF", "PositionBreakB": "BadDigK", "InvalidDigB": "BadDigK", "NoSwingBreak": "BadDigE", "SilentBreakA": "BadDigE", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE", "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB", "NoSlowB": "NoSlowC", "NoSlowC": "NoSlowD", "Reach": "ReachA", "ReachA": "ReachB", "ReachB": "ReachC", "BackTrack": "BackTrackA", "BackTrackA": "BackTrackB", "HitBox": "HitBoxA", "WallHit": "HitTraceA", "HitTrace": "HitTraceA", "Post": "TickDesyncA", "TickDesync": "TickDesyncA", "MobRaytrace": "MobRaytraceA", "PacketNukerA": "BadDigD", "VoidClip": "VoidClipA", "BlockReach": "BlockReachA", "TransactionOrder": "PacketPingA", "Phase": "WallClipA", "AimDuplicateLook": "AimK", "AimModulo360": "AimSnapA", "AirStuck": "AirStuckA", "AirStuckA": "AirStuckB", "AirStuckB": "AirStuckC", "AirStuckC": "AirStuckD", "Baritone": "BaritoneA", "BaritoneA": "BaritoneB", "BaritoneB": "BaritoneC"}
               check_renames.update({"RotationBreak": "BadDigL", "WrongBreak": "BadDigG", "AirLiquidPlace": "BadDigH"})
+              check_renames.update({"DuplicateRotPlace": "BadDigJ", "FabricatedPlace": "BadDigS", "FarPlace": "BadDigQ"})
               check_renames.update({f"PacketOrder{suffix}": f"PacketFlow{suffix}" for suffix in "ABCDEFGHIJKLMNOP"})
               check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
               check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
@@ -1282,6 +1304,9 @@ jobs:
                   ("RotationBreak", "BadDigL"),
                   ("WrongBreak", "BadDigG"),
                   ("AirLiquidPlace", "BadDigH"),
+                  ("DuplicateRotPlace", "BadDigJ"),
+                  ("FabricatedPlace", "BadDigS"),
+                  ("FarPlace", "BadDigQ"),
                   ("FastBreak", "FastBreakA"),
                   ("TickTimer", "TimerB"),
                   ("NegativeTimer", "TimerC"),
@@ -1727,6 +1752,12 @@ jobs:
           grep -q 'name = "BadDigL"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/breaking/RotationBreak.java"
           grep -q 'name = "BadDigG"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/breaking/WrongBreak.java"
           grep -q 'name = "BadDigH"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/AirLiquidPlace.java"
+          grep -q 'name = "BadDigJ"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/DuplicateRotPlace.java"
+          grep -q 'name = "BadDigS"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/FabricatedPlace.java"
+          grep -q 'name = "BadDigQ"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/FarPlace.java"
+          grep -q 'markCombatActivity' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/events/packets/PacketPlayerAttack.java"
+          grep -q 'markCombatActivity' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/velocity/KnockbackHandler.java"
+          grep -q 'maximumHorizontalDisplacementThisTick' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
           grep -q 'firstBreadKB != null || player.likelyKB != null' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
           grep -q 'firstBreadExplosion != null || player.likelyExplosions != null' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
           grep -q 'Invalid YAML configuration' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/config/ConfigManagerFileImpl.java"
