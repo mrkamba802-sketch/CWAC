@@ -383,6 +383,26 @@ jobs:
                           }
                           after = after + (after.endsWith("\n") ? "" : "\n") + chainMarkerV3 + "\n";
                       }
+                      String chainMarkerV4 = "# CWAC config check-name migration: movement and aim v4";
+                      if (!after.contains(chainMarkerV4)) {
+                          String[][] renamedSectionsV4 = {
+                                  {"VoidClip", "VoidClipA"},
+                                  {"BlockReach", "BlockReachA"},
+                                  {"TransactionOrder", "PacketPingA"},
+                                  {"Phase", "WallClipA"},
+                                  {"AimDuplicateLook", "AimK"},
+                                  {"AimModulo360", "AimSnapA"}
+                          };
+                          for (int i = 0; i < renamedSectionsV4.length; i++) {
+                              Pattern sourceHeader = Pattern.compile(
+                                      "(?m)^([ \\t]*)" + Pattern.quote(renamedSectionsV4[i][0]) + ":[ \\t]*$");
+                              after = sourceHeader.matcher(after).replaceAll("$1__CWAC_MOVEMENT_AIM_RENAME_" + i + "__:");
+                          }
+                          for (int i = 0; i < renamedSectionsV4.length; i++) {
+                              after = after.replace("__CWAC_MOVEMENT_AIM_RENAME_" + i + "__", renamedSectionsV4[i][1]);
+                          }
+                          after = after + (after.endsWith("\n") ? "" : "\n") + chainMarkerV4 + "\n";
+                      }
                       if (!after.equals(before)) {
                           Files.writeString(config.toPath(), after);
                           LogUtil.info("Migrated legacy check config sections to current names");
@@ -551,6 +571,35 @@ jobs:
                               + packetPunishmentMarker + "\n";
                   }
 
+                  String movementAimPunishmentMarker = "# CWAC punishment check-name migration: movement and aim v4";
+                  if (!configString.contains(movementAimPunishmentMarker)) {
+                      String[][] renamedGroupsV4 = {
+                              {"VoidClip", "VoidClipA"},
+                              {"BlockReach", "BlockReachA"},
+                              {"TransactionOrder", "PacketPingA"},
+                              {"Phase", "WallClipA"},
+                              {"AimDuplicateLook", "AimK"},
+                              {"AimModulo360", "AimSnapA"}
+                      };
+                      for (int i = 0; i < renamedGroupsV4.length; i++) {
+                          Pattern sourceGroup = Pattern.compile(
+                                  "(?m)^([ \\t]*)" + Pattern.quote(renamedGroupsV4[i][0]) + ":[ \\t]*$");
+                          configString = sourceGroup.matcher(configString)
+                                  .replaceAll("$1__CWAC_MOVEMENT_AIM_GROUP_" + i + "__:");
+                          configString = configString.replace(
+                                  "\"" + renamedGroupsV4[i][0] + "\"",
+                                  "\"__CWAC_MOVEMENT_AIM_ID_" + i + "__\"");
+                      }
+                      for (int i = 0; i < renamedGroupsV4.length; i++) {
+                          configString = configString.replace("__CWAC_MOVEMENT_AIM_GROUP_" + i + "__", renamedGroupsV4[i][1]);
+                          configString = configString.replace(
+                                  "\"__CWAC_MOVEMENT_AIM_ID_" + i + "__\"",
+                                  "\"" + renamedGroupsV4[i][1] + "\"");
+                      }
+                      configString = configString + (configString.endsWith("\n") ? "" : "\n")
+                              + movementAimPunishmentMarker + "\n";
+                  }
+
                   for (String suffix : new String[]{"A", "B", "C", "D", "E", "F", "G", "H", "I"}) {
                       configString = configString.replace("\"Elytra" + suffix + "\"", "\"ElytraMove" + suffix + "\"");
                   }
@@ -578,7 +627,7 @@ jobs:
                   }
 
                   String[][] groups = {
-                          {"Aim", "AimA", "AimB", "AimC", "AimD", "AimE", "AimF"},
+                          {"Aim", "AimA", "AimB", "AimC", "AimD", "AimE", "AimF", "AimK", "AimSnapA"},
                           {"Scaffold", "ScaffoldA", "ScaffoldB", "ScaffoldC", "ScaffoldD"},
                           {"Baritone", "BaritoneA", "BaritoneB"},
                           {"ElytraAim", "ElytraAimA", "ElytraAimB"},
@@ -591,10 +640,12 @@ jobs:
                           {"NoWeb", "NoWebA", "NoWebB"},
                           {"AirStuck", "AirStuck", "AirStuckA", "AirStuckB", "AirStuckC"},
                           {"HighJump", "HighJumpA"},
-                          {"VoidClip", "VoidClip"},
+                          {"VoidClipA", "VoidClipA"},
                           {"Strafe", "StrafeA", "StrafeB"},
                           {"KillAura", "KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD"},
-                          {"BlockReach", "BlockReach"},
+                          {"BlockReachA", "BlockReachA"},
+                          {"PacketPingA", "PacketPingA"},
+                          {"WallClipA", "WallClipA"},
                           {"AutoCrystalA", "AutoCrystalA"},
                           {"CriticalsA", "CriticalsA"},
                           {"TriggerBotA", "TriggerBotA"},
@@ -898,7 +949,7 @@ jobs:
               for suffix in "ABCDEFGHI":
                   java_text = java_text.replace(f'name = "Elytra{suffix}"', f'name = "ElytraMove{suffix}"')
               java_text = java_text.replace('name = "Post"', 'name = "TickDesync"')
-              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE", "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB", "NoSlowB": "NoSlowC", "NoSlowC": "NoSlowD", "Reach": "ReachA", "ReachA": "ReachB", "ReachB": "ReachC", "BackTrack": "BackTrackA", "BackTrackA": "BackTrackB", "HitBox": "HitBoxA", "WallHit": "HitTraceA", "HitTrace": "HitTraceA", "Post": "TickDesyncA", "TickDesync": "TickDesyncA", "MobRaytrace": "MobRaytraceA", "PacketNukerA": "BadDigD"}
+              check_renames = {"EntityPierce": "MobRaytrace", "Simulation": "MoveA", "Prediction": "MoveA", "GhostGround": "MoveB", "NoFall": "FallSyncA", "NoFallA": "FallSyncB", "NoFallB": "FallSyncC", "FarBreak": "BadDigA", "ReachBreak": "BadDigA", "AirLiquidBreak": "BadDigB", "AirBreak": "BadDigB", "InvalidBreak": "BadDigC", "BadBreak": "BadDigC", "MultiBreak": "PacketNukerA", "PositionBreakA": "InvalidDigA", "PositionBreakB": "InvalidDigB", "NoSwingBreak": "SilentBreakA", "FastBreak": "FastBreakA", "Timer": "TimerA", "TickTimer": "TimerB", "NegativeTimer": "TimerC", "VehicleTimer": "TimerD", "VihicleTimer": "TimerD", "TimerLimit": "TimerE", "NoSlow": "NoSlowA", "NoSlowA": "NoSlowB", "NoSlowB": "NoSlowC", "NoSlowC": "NoSlowD", "Reach": "ReachA", "ReachA": "ReachB", "ReachB": "ReachC", "BackTrack": "BackTrackA", "BackTrackA": "BackTrackB", "HitBox": "HitBoxA", "WallHit": "HitTraceA", "HitTrace": "HitTraceA", "Post": "TickDesyncA", "TickDesync": "TickDesyncA", "MobRaytrace": "MobRaytraceA", "PacketNukerA": "BadDigD", "VoidClip": "VoidClipA", "BlockReach": "BlockReachA", "TransactionOrder": "PacketPingA", "Phase": "WallClipA", "AimDuplicateLook": "AimK", "AimModulo360": "AimSnapA"}
               check_renames.update({f"PacketOrder{suffix}": f"PacketFlow{suffix}" for suffix in "ABCDEFGHIJKLMNOP"})
               check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
               check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
@@ -988,6 +1039,12 @@ jobs:
                   ("MobRaytrace", "MobRaytraceA"),
                   ("PacketNukerA", "BadDigD"),
                   ("PacketOrder", "PacketFlow"),
+                  ("VoidClip", "VoidClipA"),
+                  ("BlockReach", "BlockReachA"),
+                  ("TransactionOrder", "PacketPingA"),
+                  ("Phase", "WallClipA"),
+                  ("AimDuplicateLook", "AimK"),
+                  ("AimModulo360", "AimSnapA"),
               ):
                   yaml_text = re.sub(
                       rf'(?m)^([ \t]*){old_name}:(?=[ \t]*$)',
@@ -1129,10 +1186,10 @@ jobs:
               "KillAuraC": "KillAuraC:\n    maximum-distance: 5.0\n    required-hits: 3\n    hit-window: 6",
               "KillAuraD": "KillAuraD:\n    minimum-target-angle-degrees: 14.0\n    maximum-observed-turn-degrees: 5.0\n    maximum-distance: 6.0\n    maximum-attack-gap-ms: 250\n    window: 8\n    required-switches: 4",
               "BaritoneA": "BaritoneA:\n    required-evidence: 16\n    max-pitch-step: 1.0",
-              "VoidClip": "VoidClip:\n    vertical-error-threshold: 0.35\n    prediction-offset-threshold: 0.15\n    required-streak: 2",
+              "VoidClipA": "VoidClipA:\n    vertical-error-threshold: 0.35\n    prediction-offset-threshold: 0.15\n    required-streak: 2",
               "StrafeA": "StrafeA:\n    horizontal-excess-threshold: 0.025\n    prediction-offset-threshold: 0.012\n    required-streak: 4",
               "StrafeB": "StrafeB:\n    lateral-error-threshold: 0.02\n    prediction-offset-threshold: 0.015\n    required-streak: 3",
-              "BlockReach": "BlockReach:\n    maximum-distance: 6.0",
+              "BlockReachA": "BlockReachA:\n    maximum-distance: 6.0",
               "ScaffoldB": "ScaffoldB:\n    minimum-speed: 0.10\n    minimum-fall-speed: 0.24\n    maximum-interval-variation: 0.35\n    required-placements: 6",
               "ScaffoldC": "ScaffoldC:\n    minimum-speed: 0.08\n    maximum-distance: 5.0\n    window: 8\n    required: 5",
               "AutoCrystalA": "AutoCrystalA:\n    window-ms: 2000\n    required-cycles: 6",
@@ -1219,7 +1276,7 @@ jobs:
 
               # Replace existing sections by top-level YAML section boundaries; append them when absent.
               config_lines = config_text.splitlines()
-              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrackA", "BackTrackB", "AutoClickerA", "MorePacketsA", "AuraA", "AuraB", "AutoTotem", "AuraC"):
+              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "VoidClipA", "BlockReachA", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrackA", "BackTrackB", "AutoClickerA", "MorePacketsA", "AuraA", "AuraB", "AutoTotem", "AuraC"):
                   starts = [i for i, line in enumerate(config_lines) if line == key + ":"]
                   if len(starts) > 1:
                       raise SystemExit(f"Found duplicate {key} config sections in {config_path}")

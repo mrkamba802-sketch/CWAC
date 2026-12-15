@@ -4,7 +4,7 @@ Only Russian (`ru.yml`) and English (`en.yml`) locale files are retained.
 
 - `AutoSwapA` and `GhostHandA` each have their own dedicated punishment group.
 - `BaritoneA` is grouped with the existing `Baritone` check.
-- `VoidClip` has its own punishment group.
+- `VoidClipA` has its own punishment group.
 - `StrafeA` and `StrafeB` are grouped under `Strafe`.
 - The existing movement, combat, inventory, and packet checks remain grouped by their current families.
 - Movement check labels are `MoveA` (formerly `Prediction`) and `MoveB` (formerly `GhostGround`). The fall-sync checks are `FallSync-A`, `FallSync-B`, and `FallSync-C` (formerly `NoFall`, `NoFallA`, and `NoFallB`), grouped under `FallSync`; existing config and punishment identifiers are migrated automatically.
@@ -23,3 +23,5 @@ Both locale files include Grim's required `Punishments:` root key. On reload, th
 
 - Rename `TickDesync` (formerly `Post`) → `TickDesyncA` (displayed as `TickDesync-A`).
 - Rename `PacketOrderA`–`PacketOrderP` → `PacketFlowA`–`PacketFlowP`, preserving their shared `PacketFlow` punishment group. Existing config and punishment files are migrated automatically.
+
+- Rename `VoidClip` → `VoidClipA`, `BlockReach` → `BlockReachA`, `TransactionOrder` → `PacketPingA`, and `Phase` → `WallClipA`. Rename `AimDuplicateLook` → `AimK` and `AimModulo360` → `AimSnapA` inside the `Aim` group. Existing config and punishment files migrate automatically while preserving settings and commands.
