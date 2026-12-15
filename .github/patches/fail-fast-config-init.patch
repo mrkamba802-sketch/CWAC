@@ -1,7 +1,7 @@
 diff --git a/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java b/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java
 --- a/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java
 +++ b/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java
-@@ -153,7 +153,10 @@ public class GrimExternalAPI implements GrimAbstractAPI, ConfigReloadObserver, StartableInitable {
+@@ -153,5 +153,8 @@ public class GrimExternalAPI implements GrimAbstractAPI, ConfigReloadObserver, StartableInitable {
      // on load, load the config & register the service
      public void load() {
          reload(configManagerFile);
@@ -14,7 +14,7 @@ diff --git a/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java b/common/s
 diff --git a/common/src/main/java/ac/grim/grimac/GrimAPI.java b/common/src/main/java/ac/grim/grimac/GrimAPI.java
 --- a/common/src/main/java/ac/grim/grimac/GrimAPI.java
 +++ b/common/src/main/java/ac/grim/grimac/GrimAPI.java
-@@ -664,6 +664,9 @@ public final class GrimAPI {
+@@ -664,7 +664,10 @@ public final class GrimAPI {
      public void start() {
          checkInitialized();
  
