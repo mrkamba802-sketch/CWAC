@@ -113,7 +113,6 @@ jobs:
           grep -q 'name = "AutoClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
           grep -q 'name = "SetbackGuard"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
           grep -q 'Initial Grim configuration load failed' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java"
-          grep -q 'Grim cannot start because its configuration is unavailable' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimAPI.java"
 
           python3 - "$PROJECT_DIR" <<'PY'
           from pathlib import Path
@@ -1602,6 +1601,7 @@ jobs:
           PY
           grep -q 'SetbackGuard.class, new SetbackGuard(player)' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/manager/CheckManager.java"
           grep -q 'guard.enforceMovementLimits' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackBlocker.java"
+          grep -q 'Grim cannot start because its configuration is unavailable' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimAPI.java"
 
       - name: Build only the Bukkit/Paper plugin
         shell: bash
