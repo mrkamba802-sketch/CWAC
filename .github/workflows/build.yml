@@ -109,7 +109,9 @@ jobs:
           echo "Adding fail-fast handling for an unavailable Grim configuration."
           patch --batch --forward -p1 -d "$PROJECT_DIR" < "$GITHUB_WORKSPACE/.github/patches/fail-fast-config-init.patch"
           grep -q 'stableKey = "grim.inventory.auto_swap_c"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/inventory/AutoSwapC.java"
-          grep -q 'name = "AutoClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
+          grep -q 'name = "ClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
+          ! grep -q 'name = "AutoClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
+          grep -q 'public static class AutoClickerA' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
           grep -q 'Initial Grim configuration load failed' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java"
 
           python3 - "$PROJECT_DIR" <<'PY'
@@ -1213,7 +1215,17 @@ jobs:
               check_renames.update({"RotationBreak": "BadDigL", "WrongBreak": "BadDigG", "AirLiquidPlace": "BadDigH"})
               check_renames.update({"DuplicateRotPlace": "BadDigJ", "FabricatedPlace": "BadDigS", "FarPlace": "BadDigQ"})
               check_renames.update({"InvalidPlaceCursor": "BadDigW", "InvalidPlaceFace": "BadDigR", "MultiPlace": "BadDigT", "PositionPlace": "BadDigY"})
-              check_renames.update({"RotationPlace": "BadDigU", "MultiInteractA": "CombatA", "MultiInteractB": "CombatB", "InvalidInteractCursor": "CombatC", "InvalidInteractTarget": "CombatD", "SelfInteract": "CombatE", "AutoClickerA": "ClickerA"})
+              # Public @CheckData identifiers for checks supplied by the upstream Grim source.
+              # The source archive is rewritten here, then verified below before compilation.
+              check_renames.update({
+                  "RotationPlace": "BadDigU",
+                  "MultiInteractA": "CombatA",
+                  "MultiInteractB": "CombatB",
+                  "InvalidInteractCursor": "CombatC",
+                  "InvalidInteractTarget": "CombatD",
+                  "SelfInteract": "CombatE",
+                  "AutoClickerA": "ClickerA",
+              })
               check_renames.update({f"PacketOrder{suffix}": f"PacketFlow{suffix}" for suffix in "ABCDEFGHIJKLMNOP"})
               check_renames.update({f"Chat{suffix}": f"ChatPacket{suffix}" for suffix in "ABCD"})
               check_renames.update({f"Exploit{suffix}": f"PacketExploit{suffix}" for suffix in "AB"})
@@ -1785,6 +1797,14 @@ jobs:
           for check_name in BadDigU CombatA CombatB CombatC CombatD CombatE ClickerA; do
             if ! grep -R -q "name = \"$check_name\"" "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl"; then
               echo "::error::Renamed check identifier was not applied: $check_name"
+              exit 1
+            fi
+          done
+
+          # Fail the build if any old public CheckData identifier survives source preparation.
+          for old_check_name in RotationPlace MultiInteractA MultiInteractB InvalidInteractCursor InvalidInteractTarget SelfInteract AutoClickerA; do
+            if grep -R -F -q "@CheckData(name = \"$old_check_name\"" "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl"; then
+              echo "::error::Old CheckData identifier still present: $old_check_name"
               exit 1
             fi
           done

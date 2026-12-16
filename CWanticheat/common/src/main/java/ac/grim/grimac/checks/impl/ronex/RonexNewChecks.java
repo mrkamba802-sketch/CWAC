@@ -73,7 +73,7 @@ public final class RonexNewChecks {
         return count;
     }
 
-    @CheckData(name = "AutoClickerA", stableKey = "cwanticheat.combat.auto_clicker_a", experimental = false
+    @CheckData(name = "ClickerA", stableKey = "cwanticheat.combat.auto_clicker_a", experimental = false
             description = "Repeatedly near-identical main-hand swing intervals")
     public static class AutoClickerA extends Check implements PacketReceiveListener {
         private final Deque<Long> intervals = new ArrayDeque<>();
