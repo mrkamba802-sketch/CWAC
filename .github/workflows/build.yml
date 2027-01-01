@@ -112,6 +112,8 @@ jobs:
           grep -q 'name = "ClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
           ! grep -q 'name = "AutoClickerA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
           grep -q 'public static class AutoClickerA' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/ronex/RonexNewChecks.java"
+          grep -q 'name = "FlyA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/FlyA.java"
+          grep -q 'name = "SpeedA"' "$SOURCE_OVERLAY/ac/grim/grimac/checks/impl/movement/SpeedA.java"
           grep -q 'Initial Grim configuration load failed' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/GrimExternalAPI.java"
 
           python3 - "$PROJECT_DIR" <<'PY'
@@ -232,7 +234,7 @@ jobs:
           replace_once(manager, "import ac.grim.grimac.checks.impl.groundspoof.NoFall;",
               "import ac.grim.grimac.checks.impl.groundspoof.NoFall;\nimport ac.grim.grimac.checks.impl.groundspoof.NoFallA;\nimport ac.grim.grimac.checks.impl.groundspoof.NoFallB;")
           replace_once(manager, "import ac.grim.grimac.checks.impl.movement.NoSlow;",
-              "import ac.grim.grimac.checks.impl.movement.AirStuck;\nimport ac.grim.grimac.checks.impl.movement.AirStuckA;\nimport ac.grim.grimac.checks.impl.movement.AirStuckB;\nimport ac.grim.grimac.checks.impl.movement.AirStuckC;\nimport ac.grim.grimac.checks.impl.inventory.InventoryH;\nimport ac.grim.grimac.checks.impl.movement.HighJumpA;\nimport ac.grim.grimac.checks.impl.movement.NoSlow;\nimport ac.grim.grimac.checks.impl.movement.StrafeA;\nimport ac.grim.grimac.checks.impl.movement.StrafeB;\nimport ac.grim.grimac.checks.impl.movement.VoidClip;\nimport ac.grim.grimac.checks.impl.movement.NoSlowA;\nimport ac.grim.grimac.checks.impl.movement.NoSlowB;\nimport ac.grim.grimac.checks.impl.movement.NoSlowC;\nimport ac.grim.grimac.checks.impl.movement.NoWebA;\nimport ac.grim.grimac.checks.impl.movement.NoWebB;")
+              "import ac.grim.grimac.checks.impl.movement.AirStuck;\nimport ac.grim.grimac.checks.impl.movement.AirStuckA;\nimport ac.grim.grimac.checks.impl.movement.AirStuckB;\nimport ac.grim.grimac.checks.impl.movement.AirStuckC;\nimport ac.grim.grimac.checks.impl.inventory.InventoryH;\nimport ac.grim.grimac.checks.impl.movement.HighJumpA;\nimport ac.grim.grimac.checks.impl.movement.FlyA;\nimport ac.grim.grimac.checks.impl.movement.NoSlow;\nimport ac.grim.grimac.checks.impl.movement.SpeedA;\nimport ac.grim.grimac.checks.impl.movement.StrafeA;\nimport ac.grim.grimac.checks.impl.movement.StrafeB;\nimport ac.grim.grimac.checks.impl.movement.VoidClip;\nimport ac.grim.grimac.checks.impl.movement.NoSlowA;\nimport ac.grim.grimac.checks.impl.movement.NoSlowB;\nimport ac.grim.grimac.checks.impl.movement.NoSlowC;\nimport ac.grim.grimac.checks.impl.movement.NoWebA;\nimport ac.grim.grimac.checks.impl.movement.NoWebB;")
           replace_once(manager, ".put(Reach.class, new Reach(player))",
                ".put(Reach.class, new Reach(player))\n                .put(ReachA.class, new ReachA(player))\n                .put(ReachB.class, new ReachB(player))\n                .put(BackTrack.class, new BackTrack(player))\n                .put(BackTrackA.class, new BackTrackA(player))\n                .put(KillAuraA.class, new KillAuraA(player))\n                .put(KillAuraB.class, new KillAuraB(player))\n                .put(KillAuraC.class, new KillAuraC(player))")
           replace_once(manager, ".put(NoFall.class, new NoFall(player))",
@@ -240,7 +242,7 @@ jobs:
           replace_once(manager, ".put(AimProcessor.class, new AimProcessor(player))",
               ".put(AimProcessor.class, new AimProcessor(player))\n                .put(AimA.class, new AimA(player))\n                .put(AimB.class, new AimB(player))\n                .put(RonexNewChecks.AimC.class, new RonexNewChecks.AimC(player))\n                .put(RonexNewChecks.AimD.class, new RonexNewChecks.AimD(player))\n                .put(RonexNewChecks.AimE.class, new RonexNewChecks.AimE(player))\n                .put(AimF.class, new AimF(player))\n                .put(BaritoneA.class, new BaritoneA(player))")
           replace_once(manager, ".put(NoSlow.class, new NoSlow(player))",
-              ".put(NoSlow.class, new NoSlow(player))\n                .put(NoSlowA.class, new NoSlowA(player))\n                .put(NoSlowB.class, new NoSlowB(player))\n                .put(NoSlowC.class, new NoSlowC(player))\n                .put(NoWebA.class, new NoWebA(player))\n                .put(NoWebB.class, new NoWebB(player))\n                .put(AirStuck.class, new AirStuck(player))\n                .put(AirStuckA.class, new AirStuckA(player))\n                .put(AirStuckB.class, new AirStuckB(player))\n                .put(AirStuckC.class, new AirStuckC(player))\n                .put(HighJumpA.class, new HighJumpA(player))\n                .put(VoidClip.class, new VoidClip(player))\n                .put(StrafeA.class, new StrafeA(player))\n                .put(StrafeB.class, new StrafeB(player))")
+              ".put(NoSlow.class, new NoSlow(player))\n                .put(NoSlowA.class, new NoSlowA(player))\n                .put(NoSlowB.class, new NoSlowB(player))\n                .put(NoSlowC.class, new NoSlowC(player))\n                .put(NoWebA.class, new NoWebA(player))\n                .put(NoWebB.class, new NoWebB(player))\n                .put(AirStuck.class, new AirStuck(player))\n                .put(AirStuckA.class, new AirStuckA(player))\n                .put(AirStuckB.class, new AirStuckB(player))\n                .put(AirStuckC.class, new AirStuckC(player))\n                .put(HighJumpA.class, new HighJumpA(player))\n                .put(VoidClip.class, new VoidClip(player))\n                .put(StrafeA.class, new StrafeA(player))\n                .put(StrafeB.class, new StrafeB(player))\n                .put(FlyA.class, new FlyA(player))\n                .put(SpeedA.class, new SpeedA(player))")
 
           ground_spoof = root / "common/src/main/java/ac/grim/grimac/checks/impl/prediction/GroundSpoof.java"
           replace_once(ground_spoof,
@@ -837,6 +839,8 @@ jobs:
                           {"HighJump", "HighJumpA"},
                           {"VoidClipA", "VoidClipA"},
                           {"Strafe", "StrafeA", "StrafeB"},
+                          {"Fly", "FlyA"},
+                          {"Speed", "SpeedA"},
                           {"KillAura", "KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD"},
                           {"BlockReachA", "BlockReachA"},
                           {"PacketPingA", "PacketPingA"},
@@ -1583,6 +1587,8 @@ jobs:
               "VoidClipA": "VoidClipA:\n    vertical-error-threshold: 0.35\n    prediction-offset-threshold: 0.15\n    required-streak: 2",
               "StrafeA": "StrafeA:\n    horizontal-excess-threshold: 0.025\n    prediction-offset-threshold: 0.012\n    required-streak: 4",
               "StrafeB": "StrafeB:\n    lateral-error-threshold: 0.02\n    prediction-offset-threshold: 0.015\n    required-streak: 3",
+              "FlyA": "FlyA:\n    predicted-fall-speed-threshold: 0.12\n    maximum-actual-fall-speed: 0.035\n    vertical-excess-threshold: 0.16\n    prediction-offset-threshold: 0.025\n    required-evidence: 4",
+              "SpeedA": "SpeedA:\n    minimum-actual-speed: 0.12\n    horizontal-excess-threshold: 0.045\n    prediction-offset-threshold: 0.018\n    required-evidence: 5",
               "BlockReachA": "BlockReachA:\n    maximum-distance: 6.0",
               "ScaffoldB": "ScaffoldB:\n    minimum-speed: 0.10\n    minimum-fall-speed: 0.24\n    maximum-interval-variation: 0.35\n    required-placements: 6",
               "ScaffoldC": "ScaffoldC:\n    minimum-speed: 0.08\n    maximum-distance: 5.0\n    window: 8\n    required: 5",
@@ -1664,7 +1670,7 @@ jobs:
 
               # Replace existing sections by top-level YAML section boundaries; append them when absent.
               config_lines = config_text.splitlines()
-              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "VoidClipA", "BlockReachA", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "AirStuckC", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrackA", "BackTrackB", "ClickerA", "MorePacketsA", "AutoTotem"):
+              for key in ("KillAuraA", "KillAuraB", "KillAuraC", "KillAuraD", "VoidClipA", "BlockReachA", "AimA", "AimC", "AimD", "AimE", "AimF", "ScaffoldA", "ScaffoldD", "AirStuckB", "AirStuckC", "NoSlowB", "NoSlowC", "NoSlowD", "ReachB", "ReachC", "BackTrackA", "BackTrackB", "ClickerA", "MorePacketsA", "AutoTotem", "FlyA", "SpeedA"):
                   starts = [i for i, line in enumerate(config_lines) if line == key + ":"]
                   if len(starts) > 1:
                       raise SystemExit(f"Found duplicate {key} config sections in {config_path}")
@@ -1743,10 +1749,18 @@ jobs:
                   nested_lines = [child_header] + ["    " + line for line in body if line.strip()]
                   config_lines[parent_end:parent_end] = [""] + nested_lines
 
+              for parent_name in ("Fly", "Speed"):
+                  if not any(line == parent_name + ":" for line in config_lines):
+                      if config_lines and config_lines[-1].strip():
+                          config_lines.append("")
+                      config_lines.append(parent_name + ":")
+
               for source_name, parent_name, child_name in (
                   ("ReachB", "ReachA", "ReachB"),
                   ("ReachC", "ReachA", "ReachC"),
                   ("BackTrackB", "BackTrackA", "BackTrackB"),
+                  ("FlyA", "Fly", "FlyA"),
+                  ("SpeedA", "Speed", "SpeedA"),
               ):
                   body = take_top_level_section(source_name)
                   if body is None:
@@ -1764,7 +1778,7 @@ jobs:
                       if locale_file.stem not in ("en", "ru"):
                           locale_file.unlink()
 
-          print("Applied combat Reach/BackTrack checks, AutoTotem checks, grouped punishments, non-experimental custom checks, version 1.0.0, AirStuck watchdog, config defaults, unbolded alerts, and ru/en-only locales.")
+          print("Applied combat Reach/BackTrack checks, Fly-A and Speed-A checks, AutoTotem checks, grouped punishments, non-experimental custom checks, version 1.0.0, AirStuck watchdog, config defaults, unbolded alerts, and ru/en-only locales.")
           PY
           ! test -e "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/movement/SetbackGuard.java"
           ! grep -R -q 'SetbackGuard.class' "$PROJECT_DIR/common/src/main/java"
@@ -1794,7 +1808,7 @@ jobs:
           grep -q 'name = "BadDigR"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/InvalidPlaceFace.java"
           grep -q 'name = "BadDigT"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/MultiPlace.java"
           grep -q 'name = "BadDigY"' "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl/scaffolding/PositionPlace.java"
-          for check_name in BadDigU CombatA CombatB CombatC CombatD CombatE ClickerA; do
+          for check_name in BadDigU CombatA CombatB CombatC CombatD CombatE ClickerA FlyA SpeedA; do
             if ! grep -R -q "name = \"$check_name\"" "$PROJECT_DIR/common/src/main/java/ac/grim/grimac/checks/impl"; then
               echo "::error::Renamed check identifier was not applied: $check_name"
               exit 1
@@ -1896,6 +1910,8 @@ jobs:
             ac/grim/grimac/checks/impl/movement/VoidClip.class \
             ac/grim/grimac/checks/impl/movement/StrafeA.class \
             ac/grim/grimac/checks/impl/movement/StrafeB.class \
+            ac/grim/grimac/checks/impl/movement/FlyA.class \
+            ac/grim/grimac/checks/impl/movement/SpeedA.class \
             ac/grim/grimac/checks/impl/ronex/RonexExtraChecks\$BlockReach.class \
             ac/grim/grimac/checks/impl/ronex/RonexExtraChecks\$ScaffoldB.class \
             ac/grim/grimac/checks/impl/ronex/RonexExtraChecks\$ScaffoldC.class \

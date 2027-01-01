@@ -1,4 +1,22 @@
 Punishments:
+  Fly:
+    remove-violations-after: 300
+    checks:
+      - "FlyA"
+    commands:
+      - "1:1 [alert]"
+      - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  Speed:
+    remove-violations-after: 300
+    checks:
+      - "SpeedA"
+    commands:
+      - "1:1 [alert]"
+      - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   MoveA:
     remove-violations-after: 300
     checks:

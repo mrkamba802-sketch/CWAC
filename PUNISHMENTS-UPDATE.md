@@ -6,6 +6,7 @@ Only Russian (`ru.yml`) and English (`en.yml`) locale files are retained.
 - `BaritoneA`, `BaritoneB`, and `BaritoneC` are grouped under the shared `Baritone` punishment group.
 - `VoidClipA` has its own punishment group.
 - `StrafeA` and `StrafeB` are grouped under `Strafe`.
+- `FlyA` (displayed as `Fly-A`) is grouped under `Fly`; `SpeedA` (displayed as `Speed-A`) is grouped under `Speed`.
 - The existing movement, combat, inventory, and packet checks remain grouped by their current families.
 - Movement check labels are `MoveA` (formerly `Prediction`) and `MoveB` (formerly `GhostGround`). The fall-sync checks are `FallSync-A`, `FallSync-B`, and `FallSync-C` (formerly `NoFall`, `NoFallA`, and `NoFallB`), grouped under `FallSync`; existing config and punishment identifiers are migrated automatically.
 - Timer check labels are `Timer-A` through `Timer-E`: `Timer` → `TimerA`, `TickTimer` → `TimerB`, `NegativeTimer` → `TimerC`, `VehicleTimer` (including the legacy typo `VihicleTimer`) → `TimerD`, and `TimerLimit` → `TimerE`. The shared punishment group remains `Timer`; old config and punishment IDs migrate automatically.
