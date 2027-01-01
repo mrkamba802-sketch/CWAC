@@ -1,130 +1,138 @@
-# %check_name% - name of the check
-# %description% - description of the check
-# %vl% - violations
-# %verbose% - extra information
-# %player% - player name
-# [alert] - special command to alert
-# [webhook] - special command to alert to discord webhook
-# [proxy] - special command to alert to other servers connected to your proxy (BungeeCord/Velocity)
-# Every registered @CheckData check is listed exactly once in its own family section.
-
 Punishments:
-  Prediction:
+  Fly:
     remove-violations-after: 300
     checks:
-      - "Prediction"
+      - "FlyA"
     commands:
-      - "100:40 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "100:100 [webhook]"
-      - "100:100 [proxy]"
-  GroundSpoof:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  Speed:
     remove-violations-after: 300
     checks:
-      - "GroundSpoof"
+      - "SpeedA"
     commands:
-      - "100:40 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "100:100 [webhook]"
-      - "100:100 [proxy]"
-  NoFall:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  MoveA:
     remove-violations-after: 300
     checks:
-      - "NoFall"
-      - "NoFallA"
-      - "NoFallB"
+      - "MoveA"
     commands:
-      - "100:40 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "100:100 [webhook]"
-      - "100:100 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  MoveB:
+    remove-violations-after: 300
+    checks:
+      - "MoveB"
+    commands:
+      - "1:1 [alert]"
+      - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  FallSync:
+    remove-violations-after: 300
+    checks:
+      - "FallSyncA"
+      - "FallSyncB"
+      - "FallSyncC"
+    commands:
+      - "1:1 [alert]"
+      - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Timer:
     remove-violations-after: 300
     checks:
-      - "NegativeTimer"
-      - "TickTimer"
-      - "Timer"
-      - "TimerLimit"
-      - "VehicleTimer"
+      - "TimerA"
+      - "TimerB"
+      - "TimerC"
+      - "TimerD"
+      - "TimerE"
     commands:
-      - "100:40 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "100:100 [webhook]"
-      - "100:100 [proxy]"
-  BadPackets:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  Protocol:
     remove-violations-after: 300
     checks:
-      - "BadPacketsA"
-      - "BadPacketsB"
-      - "BadPacketsC"
-      - "BadPacketsD"
-      - "BadPacketsE"
-      - "BadPacketsF"
-      - "BadPacketsG"
-      - "BadPacketsH"
-      - "BadPacketsI"
-      - "BadPacketsJ"
-      - "BadPacketsK"
-      - "BadPacketsL"
-      - "BadPacketsM"
-      - "BadPacketsN"
-      - "BadPacketsO"
-      - "BadPacketsP"
-      - "BadPacketsQ"
-      - "BadPacketsR"
-      - "BadPacketsS"
-      - "BadPacketsU"
-      - "BadPacketsV"
-      - "BadPacketsW"
-      - "BadPacketsX"
-      - "BadPacketsY"
-      - "BadPacketsZ"
+      - "ProtocolA"
+      - "ProtocolB"
+      - "ProtocolC"
+      - "ProtocolD"
+      - "ProtocolE"
+      - "ProtocolF"
+      - "ProtocolG"
+      - "ProtocolH"
+      - "ProtocolI"
+      - "ProtocolJ"
+      - "ProtocolK"
+      - "ProtocolL"
+      - "ProtocolM"
+      - "ProtocolN"
+      - "ProtocolO"
+      - "ProtocolP"
+      - "ProtocolQ"
+      - "ProtocolR"
+      - "ProtocolS"
+      - "ProtocolU"
+      - "ProtocolV"
+      - "ProtocolW"
+      - "ProtocolX"
+      - "ProtocolY"
+      - "ProtocolZ"
     commands:
-      - "20:20 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "40:40 [webhook]"
-      - "40:40 [proxy]"
-  PacketOrder:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  PacketFlow:
     remove-violations-after: 300
     checks:
-      - "PacketOrderA"
-      - "PacketOrderB"
-      - "PacketOrderC"
-      - "PacketOrderD"
-      - "PacketOrderE"
-      - "PacketOrderF"
-      - "PacketOrderG"
-      - "PacketOrderH"
-      - "PacketOrderI"
-      - "PacketOrderJ"
-      - "PacketOrderK"
-      - "PacketOrderL"
-      - "PacketOrderM"
-      - "PacketOrderN"
-      - "PacketOrderO"
-      - "PacketOrderP"
+      - "PacketFlowA"
+      - "PacketFlowB"
+      - "PacketFlowC"
+      - "PacketFlowD"
+      - "PacketFlowE"
+      - "PacketFlowF"
+      - "PacketFlowG"
+      - "PacketFlowH"
+      - "PacketFlowI"
+      - "PacketFlowJ"
+      - "PacketFlowK"
+      - "PacketFlowL"
+      - "PacketFlowM"
+      - "PacketFlowN"
+      - "PacketFlowO"
+      - "PacketFlowP"
     commands:
-      - "20:20 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "40:40 [webhook]"
-      - "40:40 [proxy]"
-  Crash:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  BadOrder:
     remove-violations-after: 300
     checks:
-      - "CrashA"
-      - "CrashB"
-      - "CrashC"
-      - "CrashD"
-      - "CrashE"
-      - "CrashF"
-      - "CrashG"
-      - "CrashH"
-      - "CrashI"
+      - "BadOrderA"
+      - "BadOrderB"
+      - "BadOrderC"
+      - "BadOrderD"
+      - "BadOrderE"
+      - "BadOrderF"
+      - "BadOrderG"
+      - "BadOrderH"
+      - "BadOrderI"
     commands:
-      - "20:20 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "40:40 [webhook]"
-      - "40:40 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Sprint:
     remove-violations-after: 300
     checks:
@@ -136,43 +144,43 @@ Punishments:
       - "SprintF"
       - "SprintG"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   NoSlow:
     remove-violations-after: 300
     checks:
-      - "NoSlow"
       - "NoSlowA"
       - "NoSlowB"
       - "NoSlowC"
+      - "NoSlowD"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   AirStuck:
     remove-violations-after: 300
     checks:
-      - "AirStuck"
       - "AirStuckA"
       - "AirStuckB"
       - "AirStuckC"
+      - "AirStuckD"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   HighJump:
     remove-violations-after: 300
     checks:
       - "HighJumpA"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Scaffold:
     remove-violations-after: 300
     checks:
@@ -181,20 +189,20 @@ Punishments:
       - "ScaffoldC"
       - "ScaffoldD"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   NoWeb:
     remove-violations-after: 300
     checks:
       - "NoWebA"
       - "NoWebB"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   KillAura:
     remove-violations-after: 300
     checks:
@@ -203,97 +211,97 @@ Punishments:
       - "KillAuraC"
       - "KillAuraD"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
-  Chat:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  ChatPacket:
     remove-violations-after: 300
     checks:
-      - "ChatA"
-      - "ChatB"
-      - "ChatC"
-      - "ChatD"
+      - "ChatPacketA"
+      - "ChatPacketB"
+      - "ChatPacketC"
+      - "ChatPacketD"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
-  Elytra:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  ElytraMove:
     remove-violations-after: 300
     checks:
-      - "ElytraA"
-      - "ElytraB"
-      - "ElytraC"
-      - "ElytraD"
-      - "ElytraE"
-      - "ElytraF"
-      - "ElytraG"
-      - "ElytraH"
-      - "ElytraI"
+      - "ElytraMoveA"
+      - "ElytraMoveB"
+      - "ElytraMoveC"
+      - "ElytraMoveD"
+      - "ElytraMoveE"
+      - "ElytraMoveF"
+      - "ElytraMoveG"
+      - "ElytraMoveH"
+      - "ElytraMoveI"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
-  MultiActions:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  ComboAction:
     remove-violations-after: 300
     checks:
-      - "MultiActionsA"
-      - "MultiActionsB"
-      - "MultiActionsC"
-      - "MultiActionsD"
-      - "MultiActionsE"
-      - "MultiActionsF"
-      - "MultiActionsG"
+      - "ComboActionA"
+      - "ComboActionB"
+      - "ComboActionC"
+      - "ComboActionD"
+      - "ComboActionE"
+      - "ComboActionF"
+      - "ComboActionG"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Velocity:
     remove-violations-after: 300
     checks:
       - "VelocityA"
     commands:
-      - "5:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:20 [webhook]"
-      - "20:20 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Explosion:
     remove-violations-after: 300
     checks:
       - "AntiExplosion"
     commands:
-      - "5:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:20 [webhook]"
-      - "20:20 [proxy]"
-  Post:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  TickDesyncA:
     remove-violations-after: 300
     checks:
-      - "Post"
+      - "TickDesyncA"
     commands:
-      - "20:20 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "40:40 [webhook]"
-      - "40:40 [proxy]"
-  Inventory:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  InvMove:
     remove-violations-after: 300
     checks:
-      - "InventoryA"
-      - "InventoryB"
-      - "InventoryC"
-      - "InventoryD"
-      - "InventoryE"
-      - "InventoryF"
-      - "InventoryG"
-      - "InventoryH"
+      - "InvMoveA"
+      - "InvMoveB"
+      - "InvMoveC"
+      - "InvMoveD"
+      - "InvMoveE"
+      - "InvMoveF"
+      - "InvMoveG"
+      - "InvMoveH"
     commands:
-      - "10:10 [alert]"
-      - "10:10 [log]"
-      - "20:20 [webhook]"
-      - "20:20 [proxy]"
+      - "1:1 [alert]"
+      - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   AutoTotem:
     remove-violations-after: 300
     checks:
@@ -301,73 +309,76 @@ Punishments:
       - "AutoTotemB"
       - "AutoTotemC"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
-  AutoSwapA:
-    remove-violations-after: 300
-    checks:
-      - "AutoSwapA"
-    commands:
-      - "10:10 [alert]"
-      - "10:10 [log]"
-      - "20:20 [webhook]"
-      - "20:20 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   AutoSwapC:
     remove-violations-after: 300
     checks:
       - "AutoSwapC"
     commands:
-      - "10:10 [alert]"
-      - "10:10 [log]"
-      - "20:20 [webhook]"
-      - "20:20 [proxy]"
+      - "1:1 [alert]"
+      - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   GhostHandA:
     remove-violations-after: 300
     checks:
       - "GhostHandA"
     commands:
-      - "10:10 [alert]"
-      - "10:10 [log]"
-      - "20:20 [webhook]"
-      - "20:20 [proxy]"
+      - "1:1 [alert]"
+      - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Reach:
     remove-violations-after: 300
     checks:
-      - "Reach"
+      - "ReachA"
+      - "ReachB"
+      - "ReachC"
     commands:
       - "1:1 [alert]"
       - "1:1 [log]"
       - "1:1 [webhook]"
       - "1:1 [proxy]"
-  Hitboxes:
+  BackTrack:
     remove-violations-after: 300
     checks:
-      - "Hitboxes"
+      - "BackTrackA"
+      - "BackTrackB"
     commands:
-      - "5:3 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "5:3 [webhook]"
-      - "5:3 [proxy]"
-  WallHit:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  HitBoxA:
     remove-violations-after: 300
     checks:
-      - "WallHit"
+      - "HitBoxA"
     commands:
-      - "10:5 [alert]"
-      - "10:5 [log]"
-      - "10:5 [webhook]"
-      - "10:5 [proxy]"
-  EntityPierce:
+      - "1:1 [alert]"
+      - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  HitTraceA:
     remove-violations-after: 300
     checks:
-      - "EntityPierce"
+      - "HitTraceA"
     commands:
-      - "15:10 [alert]"
-      - "15:10 [log]"
-      - "15:10 [webhook]"
-      - "15:10 [proxy]"
+      - "1:1 [alert]"
+      - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  MobRaytraceA:
+    remove-violations-after: 300
+    checks:
+      - "MobRaytraceA"
+    commands:
+      - "1:1 [alert]"
+      - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Vehicle:
     remove-violations-after: 300
     checks:
@@ -378,94 +389,96 @@ Punishments:
       - "VehicleE"
       - "VehicleF"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Baritone:
     remove-violations-after: 300
     checks:
-      - "Baritone"
       - "BaritoneA"
       - "BaritoneB"
+      - "BaritoneC"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
-  VoidClip:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  VoidClipA:
     remove-violations-after: 300
     checks:
-      - "VoidClip"
+      - "VoidClipA"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Strafe:
     remove-violations-after: 300
     checks:
       - "StrafeA"
       - "StrafeB"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Break:
     remove-violations-after: 300
     checks:
-      - "AirLiquidBreak"
-      - "FarBreak"
-      - "FastBreak"
-      - "InvalidBreak"
-      - "MultiBreak"
-      - "NoSwingBreak"
-      - "PositionBreakA"
-      - "PositionBreakB"
-      - "RotationBreak"
-      - "WrongBreak"
+      - "BadDigB"
+      - "BadDigA"
+      - "FastBreakA"
+      - "BadDigC"
+      - "BadDigD"
+      - "BadDigE"
+      - "BadDigF"
+      - "BadDigK"
+      - "BadDigL"
+      - "BadDigG"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Place:
     remove-violations-after: 300
     checks:
-      - "AirLiquidPlace"
-      - "DuplicateRotPlace"
-      - "FabricatedPlace"
-      - "FarPlace"
-      - "InvalidPlaceCursor"
-      - "InvalidPlaceFace"
-      - "MultiPlace"
-      - "PositionPlace"
-      - "RotationPlace"
+      - "BadDigH"
+      - "BadDigJ"
+      - "BadDigS"
+      - "BadDigQ"
+      - "BadDigW"
+      - "BadDigR"
+      - "BadDigT"
+      - "BadDigY"
+      - "BadDigU"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   MultiInteract:
     remove-violations-after: 300
     checks:
-      - "MultiInteractA"
-      - "MultiInteractB"
+      - "CombatA"
+      - "CombatB"
     commands:
-      - "20:40 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Interaction:
     remove-violations-after: 300
     checks:
-      - "InvalidInteractCursor"
-      - "InvalidInteractTarget"
-      - "SelfInteract"
+      - "CombatC"
+      - "CombatD"
+      - "CombatE"
     commands:
-      - "20:20 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "40:40 [webhook]"
-      - "40:40 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   Aim:
     remove-violations-after: 300
     checks:
@@ -475,138 +488,120 @@ Punishments:
       - "AimD"
       - "AimE"
       - "AimF"
-      - "AimDuplicateLook"
-      - "AimModulo360"
+      - "AimK"
+      - "AimSnapA"
     commands:
-      - "20:40 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-  AutoClickerA:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  ClickerA:
     remove-violations-after: 300
     checks:
-      - "AutoClickerA"
+      - "ClickerA"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   MorePacketsA:
     remove-violations-after: 300
     checks:
       - "MorePacketsA"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
-  Aura:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  PacketExploit:
     remove-violations-after: 300
     checks:
-      - "AuraA"
-      - "AuraB"
-      - "AuraC"
+      - "PacketExploitA"
+      - "PacketExploitB"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
-  Exploit:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  WallClipA:
     remove-violations-after: 300
     checks:
-      - "ExploitA"
-      - "ExploitB"
+      - "WallClipA"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
-  Phase:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  PacketPingA:
     remove-violations-after: 300
     checks:
-      - "Phase"
+      - "PacketPingA"
     commands:
-      - "100:40 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "100:100 [webhook]"
-      - "100:100 [proxy]"
-  TransactionOrder:
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
+  BlockReachA:
     remove-violations-after: 300
     checks:
-      - "TransactionOrder"
+      - "BlockReachA"
     commands:
-      - "20:20 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "40:40 [webhook]"
-      - "40:40 [proxy]"
-  BlockReach:
-    remove-violations-after: 300
-    checks:
-      - "BlockReach"
-    commands:
-      - "10:5 [alert]"
-      - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   AutoCrystalA:
     remove-violations-after: 300
     checks:
       - "AutoCrystalA"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   CriticalsA:
     remove-violations-after: 300
     checks:
       - "CriticalsA"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   TriggerBotA:
     remove-violations-after: 300
     checks:
       - "TriggerBotA"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   ChestStealerA:
     remove-violations-after: 300
     checks:
       - "ChestStealerA"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   AutoFishA:
     remove-violations-after: 300
     checks:
       - "AutoFishA"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
-  BadDig:
-    remove-violations-after: 300
-    checks:
-      - "BadDig"
-    commands:
-      - "10:5 [alert]"
-      - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"
   ElytraAim:
     remove-violations-after: 300
     checks:
       - "ElytraAimA"
       - "ElytraAimB"
     commands:
-      - "10:5 [alert]"
+      - "1:1 [alert]"
       - "1:1 [log]"
-      - "20:10 [webhook]"
-      - "20:10 [proxy]"
+      - "1:1 [webhook]"
+      - "1:1 [proxy]"

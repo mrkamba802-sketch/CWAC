@@ -73,7 +73,7 @@ public final class RonexNewChecks {
         return count;
     }
 
-    @CheckData(name = "AutoClickerA", stableKey = "cwanticheat.combat.auto_clicker_a", experimental = false
+    @CheckData(name = "ClickerA", stableKey = "cwanticheat.combat.auto_clicker_a", experimental = false
             description = "Repeatedly near-identical main-hand swing intervals")
     public static class AutoClickerA extends Check implements PacketReceiveListener {
         private final Deque<Long> intervals = new ArrayDeque<>();
@@ -627,104 +627,7 @@ public final class RonexNewChecks {
         }
     }
 
-    @CheckData(name = "AuraA", stableKey = "cwanticheat.combat.aura_a", experimental = false
-            description = "Correlates attack packet order, target ray misses, occlusion, shield use, and sprint reset state")
-    public static class AuraA extends AimHitCheck implements PacketReceiveListener {
-        private final Deque<Boolean> attackWindow = new ArrayDeque<>();
-        private boolean swingReady;
-        private long lastSprintStopAt;
-        private int window, requiredEvidence;
-        private double maximumDistance;
 
-        public AuraA(GrimPlayer player) {
-            super(player);
-            swingReady = player.getClientVersion().isNewerThan(ClientVersion.V_1_8);
-        }
 
-        @Override
-        public void onPacketReceive(PacketReceiveEvent event) {
-            long now = System.nanoTime();
-            if (isSwing(event)) {
-                swingReady = true;
-                return;
-            }
-            if (event.getPacketType() == PacketType.Play.Client.ENTITY_ACTION) {
-                if (new WrapperPlayClientEntityAction(event).getAction()
-                        == WrapperPlayClientEntityAction.Action.STOP_SPRINTING) {
-                    lastSprintStopAt = now;
-                }
-                return;
-            }
-            if (event.isCancelled()) return;
-            int targetId = attackedEntityId(event);
-            if (targetId < 0 || player.inVehicle() || player.getSetbackTeleportUtil().insideUnloadedChunk()) return;
-            PacketEntity target = player.compensatedEntities.entityMap.get(targetId);
-            if (target == null || !target.isLivingEntity || target.isDead) return;
-            SimpleCollisionBox box = target.getPossibleCollisionBoxes();
-            if (box == null) return;
 
-            Ray ray = Ray.from(player, player.x, player.y + player.getEyeHeight(),
-                    player.z, player.yaw, player.pitch);
-            boolean rayHit = box.intersectsRay(ray, 0.0F, (float) maximumDistance) != null;
-            double centerX = (box.minX + box.maxX) * 0.5;
-            double centerY = box.minY + (box.maxY - box.minY) * 0.5;
-            double centerZ = (box.minZ + box.maxZ) * 0.5;
-            double upperY = box.minY + (box.maxY - box.minY) * 0.72;
-            boolean blocked = occluded(centerX, centerY, centerZ)
-                    && occluded(centerX, upperY, centerZ);
-            boolean shieldUse = player.packetStateData.isSlowedByUsingItem()
-                    && isItem(player.inventory.getItemInHand(player.packetStateData.itemInUseHand), "shield");
-            boolean invalidSwingOrder = !swingReady;
-            boolean sprintResetMissing = player.isSprinting
-                    && (lastSprintStopAt == 0L || now - lastSprintStopAt > 250_000_000L);
-            boolean suspicious = shieldUse || blocked
-                    || (invalidSwingOrder && !rayHit)
-                    || (sprintResetMissing && !rayHit);
-            addWindowSample(attackWindow, suspicious, window);
-            swingReady = false;
-
-            if (attackWindow.size() == window && countTrue(attackWindow) >= requiredEvidence) {
-                flag("aura-inconsistent-attacks=" + countTrue(attackWindow) + "/" + window
-                        + " ray-hit=" + rayHit + " blocked=" + blocked
-                        + " shield-use=" + shieldUse + " swing-order=" + !invalidSwingOrder
-                        + " sprint-reset-missing=" + sprintResetMissing);
-                attackWindow.clear();
-            } else if (!suspicious) {
-                reward();
-            }
-        }
-
-        private boolean occluded(double targetX, double targetY, double targetZ) {
-            double eyeX = player.x;
-            double eyeY = player.y + player.getEyeHeight();
-            double eyeZ = player.z;
-            double dx = targetX - eyeX;
-            double dy = targetY - eyeY;
-            double dz = targetZ - eyeZ;
-            double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (distance < 0.1 || distance > maximumDistance) return false;
-            int steps = Math.max(2, (int) Math.ceil(distance * 12.0));
-            for (int i = 1; i < steps - 2; i++) {
-                double t = (double) i / steps;
-                int x = (int) Math.floor(eyeX + dx * t);
-                int y = (int) Math.floor(eyeY + dy * t);
-                int z = (int) Math.floor(eyeZ + dz * t);
-                if (!player.compensatedWorld.isChunkLoaded(x >> 4, z >> 4)) return false;
-                if (player.compensatedWorld.getBlock(new Vector3i(x, y, z)).getType().isBlocking()) return true;
-            }
-            return false;
-        }
-
-        @Override
-        public void onReload(@NotNull ConfigManager config) {
-            window = Math.max(4, config.getIntElse(getConfigName() + ".window", 7));
-            requiredEvidence = Math.max(2,
-                    config.getIntElse(getConfigName() + ".required-evidence", 3));
-            maximumDistance = Math.max(3.0,
-                    config.getDoubleElse(getConfigName() + ".maximum-distance", 5.5));
-            if (attackWindow != null) attackWindow.clear();
-            lastSprintStopAt = 0L;
-            swingReady = player.getClientVersion().isNewerThan(ClientVersion.V_1_8);
-        }
-    }
 }
